@@ -4,8 +4,10 @@
     { id: "overview", label: "Overview" },
     { id: "options", label: "Options" },
     { id: "stocks", label: "Stocks" },
-    { id: "lowfloat", label: "Low Float" },
+    { id: "mag7", label: "Mag 7" },
+    { id: "pillars", label: "5 Pillars", short: "Pillars" },
   ];
+  const SNAPSHOT_MS = 5 * 60 * 1000;
 
   const CANDLE_UP = "#26c6da";
   const CANDLE_DOWN = "#e8eef5";
@@ -18,22 +20,19 @@
     filters: {
       options: emptyFilters(),
       stocks: emptyFilters(),
-      lowfloat: emptyLfFilters(),
     },
     sort: {
       options: { key: "alert_time_et", dir: "desc" },
       stocks: { key: "alert_time_et", dir: "desc" },
-      lowfloat: { key: "date_et", dir: "desc" },
     },
-    lfMoveTab: "all",
+    mag7: null,
+    mag7Err: null,
+    fivePillars: null,
+    fivePillarsErr: null,
   };
 
   function emptyFilters() {
     return { ticker: "", status: "", side: "", rating: "", firstHit: "", from: "", to: "" };
-  }
-
-  function emptyLfFilters() {
-    return { ticker: "", session: "", catalyst: "", from: "", to: "" };
   }
 
   const workspace = () => document.getElementById("workspace");
@@ -151,15 +150,14 @@
     return m ? m[1] : "";
   }
 
-  function lfTime(alert) {
-    if (alert?.date_et && alert?.time_et) return `${alert.date_et} ${alert.time_et}`;
-    return alert?.date_et || "";
-  }
-
   function parseHash() {
     const raw = (location.hash || "#overview").replace(/^#/, "");
     const [tab, id] = raw.split("/");
-    if (TABS.some((t) => t.id === tab)) {
+    if (tab === "lowfloat") {
+      // Low Float was replaced by 5 Pillars; keep old hashes working.
+      state.tab = "pillars";
+      state.selectedId = null;
+    } else if (TABS.some((t) => t.id === tab)) {
       state.tab = tab;
       state.selectedId = id || null;
     } else {
@@ -178,7 +176,6 @@
   function botOf(alertId) {
     if (String(alertId).startsWith("OSS-")) return "options";
     if (String(alertId).startsWith("SSS-")) return "stocks";
-    if (String(alertId).startsWith("LF-")) return "lowfloat";
     return null;
   }
 
@@ -186,8 +183,7 @@
     const data = state.data;
     if (!data || !alertId) return null;
     const hit = data.options.alerts.find((a) => a.alert_id === alertId)
-      || data.stocks.alerts.find((a) => a.alert_id === alertId)
-      || (data.lowfloat?.alerts || []).find((a) => a.alert_id === alertId);
+      || data.stocks.alerts.find((a) => a.alert_id === alertId);
     return hit || null;
   }
 
@@ -209,11 +205,70 @@
     }
   }
 
+  async function fetchJson(path) {
+    const res = await fetch(`${path}?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`Could not load ${path} (${res.status})`);
+    return res.json();
+  }
+
+  async function loadSnapshots() {
+    try {
+      const data = await fetchJson("data/mag7.json");
+      if (!data || typeof data !== "object" || !Array.isArray(data.names) || data.names.length < 1) {
+        throw new Error("Invalid mag7.json");
+      }
+      state.mag7 = data;
+      state.mag7Err = null;
+    } catch (err) {
+      state.mag7Err = err.message || String(err);
+    }
+    try {
+      const data = await fetchJson("data/five-pillars.json");
+      if (!data || typeof data !== "object" || !Array.isArray(data.meets5) || !Array.isArray(data.nearMiss)) {
+        throw new Error("Invalid five-pillars.json");
+      }
+      state.fivePillars = data;
+      state.fivePillarsErr = null;
+    } catch (err) {
+      state.fivePillarsErr = err.message || String(err);
+    }
+  }
+
+  function startSnapshotPoll() {
+    setInterval(() => {
+      if (document.hidden) return;
+      loadSnapshots().then(() => {
+        if (state.tab === "mag7" || state.tab === "pillars") render();
+        else {
+          renderNav();
+          renderStatus();
+        }
+      });
+    }, SNAPSHOT_MS);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) return;
+      loadSnapshots().then(() => {
+        if (state.tab === "mag7" || state.tab === "pillars") render();
+        else {
+          renderNav();
+          renderStatus();
+        }
+      });
+    });
+  }
+
   function renderNav() {
     const ossN = state.data?.options?.summary?.alerts ?? 0;
     const sssN = state.data?.stocks?.summary?.alerts ?? 0;
-    const lfN = state.data?.lowfloat?.summary?.alerts ?? 0;
-    const counts = { overview: ossN + sssN + lfN, options: ossN, stocks: sssN, lowfloat: lfN };
+    const magN = state.mag7?.names?.length;
+    const fpN = state.fivePillars?.meets5?.length;
+    const counts = {
+      overview: ossN + sssN,
+      options: ossN,
+      stocks: sssN,
+      mag7: magN == null ? "—" : magN,
+      pillars: fpN == null ? "—" : fpN,
+    };
     const side = document.getElementById("side-nav");
     const mobile = document.getElementById("mobile-tabs");
     const buttons = TABS.map((tab) => {
@@ -224,7 +279,8 @@
     }).join("");
     const mobileBtns = TABS.map((tab) => {
       const active = state.tab === tab.id ? "active" : "";
-      return `<button type="button" class="${active}" data-tab="${tab.id}">${escapeHtml(tab.label)}</button>`;
+      const label = tab.short || tab.label;
+      return `<button type="button" class="${active}" data-tab="${tab.id}">${escapeHtml(label)}</button>`;
     }).join("");
     side.innerHTML = buttons;
     mobile.innerHTML = mobileBtns;
@@ -246,7 +302,8 @@
       <span class="pill snap">PAPER TRADES</span>
       <span class="pill">Options ${d.options.summary.alerts}</span>
       <span class="pill">Stocks ${d.stocks.summary.alerts}</span>
-      <span class="pill">Low Float ${d.lowfloat?.summary?.alerts ?? 0}</span>
+      <span class="pill snap">Mag 7 ${state.mag7 ? "snapshot" : (state.mag7Err ? "error" : "…")}</span>
+      <span class="pill snap">5 Pillars ${state.fivePillars ? (state.fivePillars.meets5 || []).length : (state.fivePillarsErr ? "error" : "…")}</span>
       <span class="status-asof">As of ${escapeHtml(d.asOfET)}</span>
     `;
   }
@@ -288,14 +345,7 @@
 
   function sortAlerts(alerts, sort) {
     const copy = alerts.slice();
-    copy.sort((a, b) => {
-      if (sort.key === "date_et" && (a.date_et || a.time_et)) {
-        const cmp = compareValues({ t: lfTime(a) }, { t: lfTime(b) }, "t", sort.dir);
-        if (cmp) return cmp;
-        return compareValues(a, b, "alert_id", sort.dir);
-      }
-      return compareValues(a, b, sort.key, sort.dir);
-    });
+    copy.sort((a, b) => compareValues(a, b, sort.key, sort.dir));
     return copy;
   }
 
@@ -321,16 +371,6 @@
 
   function renderFilters(kind, alerts) {
     const f = state.filters[kind];
-    if (kind === "lowfloat") {
-      return `<div class="filters" data-filters="${kind}">
-        ${optionSelect(`${kind}-ticker`, "Ticker", f.ticker, uniqueValues(alerts, "ticker"))}
-        ${optionSelect(`${kind}-session`, "Session", f.session, uniqueValues(alerts, "session"))}
-        ${optionSelect(`${kind}-catalyst`, "Catalyst", f.catalyst, uniqueValues(alerts, "catalyst_tag"))}
-        ${dateInput(`${kind}-from`, "From", f.from)}
-        ${dateInput(`${kind}-to`, "To", f.to)}
-        <button type="button" class="btn" data-clear-filters="${kind}">Clear</button>
-      </div>`;
-    }
     const firstHits = uniqueValues(alerts, "first_hit");
     const firstOpts = firstHits.map((v) => ({ value: v, label: v }));
     firstOpts.push({ value: "__none__", label: "None yet" });
@@ -372,7 +412,7 @@
     const clear = $(`[data-clear-filters="${kind}"]`, box);
     if (clear) {
       clear.addEventListener("click", () => {
-        state.filters[kind] = kind === "lowfloat" ? emptyLfFilters() : emptyFilters();
+        state.filters[kind] = emptyFilters();
         render();
       });
     }
@@ -430,10 +470,6 @@
       return;
     }
     const kind = botOf(alert.alert_id);
-    if (kind === "lowfloat") {
-      renderLowFloatDrawer(alert);
-      return;
-    }
     const title = `${alert.alert_id} · ${dash(alert.ticker)} ${dash(alert.side)}`;
     const levels = kind === "options" ? optionLevels(alert) : stockLevels(alert);
     const exits = exitBlocks(alert, kind);
@@ -551,52 +587,6 @@
     root.addEventListener("click", (event) => {
       if (event.target === root) closeDrawer();
     });
-  }
-
-  function renderLowFloatDrawer(alert) {
-    const root = drawer();
-    const title = `${alert.alert_id} · ${dash(alert.ticker)}`;
-    const href = alert.news_url
-      ? `<a href="${escapeHtml(alert.news_url)}" target="_blank" rel="noopener noreferrer">Source</a>`
-      : "—";
-    root.hidden = false;
-    root.innerHTML = `<div class="drawer-card" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}">
-      <div class="drawer-top">
-        <div>
-          <h2>${escapeHtml(title)}</h2>
-          <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-            <span class="chip">${escapeHtml(dash(alert.session))}</span>
-            ${moveDayChip(alert)}
-            <span class="chip">${escapeHtml(dash(alert.catalyst_tag))}</span>
-            <span class="pill">NEWS ALERT</span>
-          </div>
-        </div>
-        <button type="button" class="drawer-close" data-close-drawer aria-label="Close">×</button>
-      </div>
-      <div class="section-label">Headline</div>
-      <p style="margin:0 0 8px;font-size:13px;color:var(--text)">${escapeHtml(dash(alert.news_headline))}</p>
-      <p style="margin:0 0 12px;font-size:12px">${href}</p>
-      <div class="section-label">Price since alert</div>
-      ${renderPriceChart(alert, "lowfloat")}
-      <div class="section-label">Details</div>
-      <dl class="kv">
-        ${kv("Alert time", etStamp(lfTime(alert)))}
-        ${kv("Session", alert.session)}
-        ${kv("Price at alert", formatNumber(alert.price_at_alert, 2))}
-        ${kv("Float (M)", isBlank(alert.float_m) ? "—" : formatNumber(alert.float_m, 2))}
-        ${kv("Rel. volume", isBlank(alert.rel_vol) ? "—" : `${formatNumber(alert.rel_vol, 0)}x`)}
-        ${kv("Catalyst", alert.catalyst_tag)}
-        ${kv("Move day", `${moveDayChip(alert)}${alert.move_day_basis ? ` <span class="dim">${escapeHtml(alert.move_day_basis)}</span>` : ""}`)}
-        ${kv("Next session close", alert.nextSessionClose != null ? `${formatNumber(alert.nextSessionClose, 2)}${alert.nextSessionCloseDate ? ` (${alert.nextSessionCloseDate})` : ""}` : "—")}
-        ${kv("Chg to next close", `<span class="${pnlClass(alert.chgToNextClosePct)}">${formatPct(alert.chgToNextClosePct)}</span>`)}
-        ${kv("High since alert", alert.highSinceAlert != null ? `${formatNumber(alert.highSinceAlert, 2)}${alert.highSinceAlertTime ? ` at ${alert.highSinceAlertTime}` : ""}` : "—")}
-        ${kv("High since alert %", `<span class="${pnlClass(alert.highSinceAlertPct)}">${formatPct(alert.highSinceAlertPct)}</span>`)}
-        ${kv("Last", formatNumber(alert.lastPrice, 2))}
-        ${kv("Chg to last", `<span class="${pnlClass(alert.chgToLastPct)}">${formatPct(alert.chgToLastPct)}</span>`)}
-      </dl>
-      <p class="panel-note" style="border:0;padding:8px 0 0">Low Float News Scout alerts are news scans, not paper trades. Performance is computed from Yahoo Finance bars stored when this page was built.</p>
-    </div>`;
-    bindDrawerClose(root);
   }
 
   function kv(label, value, cls = "") {
@@ -874,7 +864,7 @@
   function barsForAlert(alert, kind) {
     const pack = tickerCharts(alert.ticker);
     if (!pack) return { bars: [], interval: null };
-    const startRaw = kind === "lowfloat" ? lfTime(alert) : alert.alert_time_et;
+    const startRaw = alert.alert_time_et;
     const start = parseChartTime(startRaw);
     const padMs = 36 * 60 * 60 * 1000;
     const from = start ? new Date(start.getTime() - padMs) : null;
@@ -1000,7 +990,7 @@
       return `<line x1="${pad.l}" x2="${w - pad.r}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="${lv.color}" stroke-width="1.1" ${dash} />
         <text x="${w - pad.r + 4}" y="${yy + 3}" fill="${lv.color}" font-size="9" font-family="var(--mono)">${escapeHtml(lv.name)} ${formatNumber(lv.px, 2)}</text>`;
     }).join("");
-    const alertRaw = kind === "lowfloat" ? lfTime(alert) : alert.alert_time_et;
+    const alertRaw = alert.alert_time_et;
     const alertDt = parseChartTime(alertRaw);
     let alertMark = "";
     if (alertDt) {
@@ -1041,19 +1031,6 @@
   }
 
   function priceLevels(alert, kind) {
-    if (kind === "lowfloat") {
-      const rows = [{ name: "Alert", px: toPrice(alert.price_at_alert), color: "var(--amber)", dash: "4 3" }];
-      if (Number.isFinite(toPrice(alert.nextSessionClose))) {
-        rows.push({ name: "Next close", px: toPrice(alert.nextSessionClose), color: CANDLE_UP });
-      }
-      if (Number.isFinite(toPrice(alert.highSinceAlert))) {
-        rows.push({ name: "High since", px: toPrice(alert.highSinceAlert), color: "var(--accent)" });
-      }
-      if (Number.isFinite(toPrice(alert.lastPrice))) {
-        rows.push({ name: "Last", px: toPrice(alert.lastPrice), color: CANDLE_DOWN, dash: "2 2" });
-      }
-      return rows.filter((r) => Number.isFinite(r.px));
-    }
     if (kind === "options") {
       return [
         { name: "Stop", px: toPrice(alert.stop_level), color: CANDLE_DOWN, dash: "4 3" },
@@ -1082,23 +1059,6 @@
 
   function todayRows(list, kind) {
     if (!list.length) return `<div class="empty">No alerts dated ${escapeHtml(state.data.todayET)} ET.</div>`;
-    if (kind === "lowfloat") {
-      return `<div class="today-list">${list.map((a) => {
-        const pack = tickerCharts(a.ticker);
-        const sparkBars = (pack?.intraday && pack.intraday.length ? pack.intraday : pack?.daily) || [];
-        return `<div class="alert-row" data-alert-id="${escapeHtml(a.alert_id)}">
-          <div class="id">${escapeHtml(a.alert_id)}</div>
-          <div>
-            <div class="name-row"><span class="sym">${escapeHtml(dash(a.ticker))}</span> <span class="chip">${escapeHtml(dash(a.session))}</span> ${moveDayChip(a)}</div>
-            <div class="sub">${escapeHtml(etStamp(lfTime(a)))} · ${escapeHtml(dash(a.catalyst_tag))}</div>
-          </div>
-          <div class="right">
-            ${renderSparkline(sparkBars)}
-            <div class="mono ${pnlClass(a.highSinceAlertPct)}">${formatPct(a.highSinceAlertPct)}</div>
-          </div>
-        </div>`;
-      }).join("")}</div>`;
-    }
     return `<div class="today-list">${list.map((a) => {
       const pnl = kind === "options" ? a.pnl_usd : a.pnl_per_share;
       const pnlText = kind === "options" ? formatUsd(a.pnl_usd) : (isBlank(a.pnl_per_share) ? "—" : `${formatSigned(a.pnl_per_share, 4)} /sh`);
@@ -1152,7 +1112,7 @@
         </div>
         <section class="panel">
           <div class="panel-head"><h2>Today’s alerts</h2><span class="panel-updated">${escapeHtml(d.todayET)} ET</span></div>
-          <div class="panel-note">Options: ${d.today.options.length} · Stocks: ${d.today.stocks.length} · Low Float: ${(d.today.lowfloat || []).length}</div>
+          <div class="panel-note">Options: ${d.today.options.length} · Stocks: ${d.today.stocks.length}</div>
           <div class="overview-grid today-grid">
             <div>
               <div class="panel-head"><h2>Options</h2></div>
@@ -1161,10 +1121,6 @@
             <div>
               <div class="panel-head"><h2>Stocks</h2></div>
               ${todayRows(d.today.stocks, "stocks")}
-            </div>
-            <div>
-              <div class="panel-head"><h2>Low Float</h2></div>
-              ${todayRows(d.today.lowfloat || [], "lowfloat")}
             </div>
           </div>
         </section>
@@ -1326,190 +1282,307 @@
   }
 
 
-  function moveDayChipClass(label) {
-    if (label === "Day 1") return "move-day1";
-    if (label === "Day 2" || label === "Day 3") return "move-day23";
-    if (label === "Day 4+") return "move-day4";
-    return "move-unknown";
+  function formatCount(n) {
+    if (n == null || !Number.isFinite(toNum(n))) return "—";
+    const v = toNum(n);
+    const abs = Math.abs(v);
+    if (abs >= 1e9) return (v / 1e9).toFixed(abs >= 1e10 ? 1 : 2).replace(/\.0$/, "") + "B";
+    if (abs >= 1e6) return (v / 1e6).toFixed(abs >= 1e7 ? 1 : 2).replace(/\.0$/, "") + "M";
+    if (abs >= 1e3) return (v / 1e3).toFixed(abs >= 1e4 ? 1 : 2).replace(/\.0$/, "") + "K";
+    return Math.round(v).toLocaleString("en-US");
   }
 
-  function moveDayChip(alert) {
-    const label = alert.move_day || "Unknown";
-    const basis = alert.move_day_basis || "";
-    const title = basis ? ` title="${escapeHtml(basis)}"` : "";
-    return `<span class="chip ${moveDayChipClass(label)}"${title}>${escapeHtml(label)}</span>`;
+  function formatFloatM(n) {
+    if (n == null || !Number.isFinite(toNum(n))) return "—";
+    const v = toNum(n);
+    if (v >= 10) return v.toFixed(1).replace(/\.0$/, "") + "M";
+    if (v >= 1) return v.toFixed(2).replace(/0$/, "").replace(/\.0$/, "") + "M";
+    if (v >= 0.01) return v.toFixed(2) + "M";
+    return v.toFixed(3) + "M";
   }
 
-  function alertsForMoveTab(alerts, tab) {
-    if (tab === "day1") return alerts.filter((a) => a.move_day === "Day 1");
-    if (tab === "day23") return alerts.filter((a) => a.move_day === "Day 2" || a.move_day === "Day 3");
-    if (tab === "day4") return alerts.filter((a) => a.move_day === "Day 4+");
-    if (tab === "unknown") return alerts.filter((a) => a.move_day === "Unknown" || !a.move_day);
-    return alerts;
+  function formatRvol(n) {
+    if (n == null || !Number.isFinite(toNum(n))) return "—";
+    const v = toNum(n);
+    if (v >= 100) return v.toFixed(0) + "x";
+    if (v >= 10) return v.toFixed(1).replace(/\.0$/, "") + "x";
+    return v.toFixed(2).replace(/0$/, "").replace(/\.0$/, "") + "x";
   }
 
-  function moveTabStats(alerts) {
-    const nexts = alerts.filter((a) => typeof a.chgToNextClosePct === "number");
-    const highs = alerts.filter((a) => typeof a.highSinceAlertPct === "number");
-    const avg = (rows, key) => (rows.length ? rows.reduce((sum, a) => sum + a[key], 0) / rows.length : null);
-    return {
-      count: alerts.length,
-      avgNext: avg(nexts, "chgToNextClosePct"),
-      avgHigh: avg(highs, "highSinceAlertPct"),
-    };
+  function formatStockPx(n) {
+    if (n == null || !Number.isFinite(toNum(n))) return "—";
+    const v = toNum(n);
+    if (v >= 1) return "$" + v.toFixed(2);
+    if (v >= 0.1) return "$" + v.toFixed(3);
+    return "$" + v.toFixed(4);
   }
 
-  function renderMoveTabs(alerts) {
-    const counts = {
-      all: alerts.length,
-      day1: alerts.filter((a) => a.move_day === "Day 1").length,
-      day23: alerts.filter((a) => a.move_day === "Day 2" || a.move_day === "Day 3").length,
-      day4: alerts.filter((a) => a.move_day === "Day 4+").length,
-      unknown: alerts.filter((a) => a.move_day === "Unknown" || !a.move_day).length,
-    };
-    const tabs = [
-      { id: "all", label: "All" },
-      { id: "day1", label: "Day 1" },
-      { id: "day23", label: "Day 2-3 continuation" },
+  function formatMagPx(n, futures) {
+    if (n == null || !Number.isFinite(toNum(n))) return "—";
+    const v = toNum(n);
+    if (futures || Math.abs(v) >= 1000) {
+      return v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    return formatStockPx(v);
+  }
+
+  function m7ChgClass(n) {
+    if (n == null || !Number.isFinite(toNum(n)) || toNum(n) === 0) return "m7-flat";
+    return toNum(n) > 0 ? "m7-up" : "m7-down";
+  }
+
+  function m7SessionLabel(s) {
+    if (s === "premarket") return "Premarket";
+    if (s === "after-hours") return "After-hours";
+    if (s === "regular") return "Regular";
+    if (s === "futures") return "Futures";
+    if (s === "overnight") return "After-hours";
+    return s || "";
+  }
+
+  function newsBlock(n, extraNote) {
+    if (!n || !n.headline) return `<span class="mute">—</span>`;
+    const headline = n.url
+      ? `<a href="${escapeHtml(n.url)}" target="_blank" rel="noopener noreferrer" class="fp-headline">${escapeHtml(n.headline)}</a>`
+      : `<span class="fp-headline">${escapeHtml(n.headline)}</span>`;
+    const meta = [];
+    if (n.source) meta.push(n.source);
+    if (n.timeET) meta.push(n.timeET);
+    const metaHtml = meta.length ? `<div class="fp-news-meta mute">${escapeHtml(meta.join(" · "))}</div>` : "";
+    const note = extraNote ? `<div class="fp-news-meta mute">${escapeHtml(extraNote)}</div>` : "";
+    return `<div class="fp-news">${headline}${metaHtml}${note}</div>`;
+  }
+
+  function m7LevelsCell(row) {
+    const lv = row && row.levels;
+    if (!lv) return `<span class="mute">—</span>`;
+    const parts = [];
+    const pd = [];
+    if (lv.priorHigh != null) pd.push("H " + formatMagPx(lv.priorHigh));
+    if (lv.priorLow != null) pd.push("L " + formatMagPx(lv.priorLow));
+    if (lv.priorClose != null) pd.push("C " + formatMagPx(lv.priorClose));
+    if (pd.length) parts.push(`<div>Pd ${escapeHtml(pd.join("  "))}</div>`);
+    if (lv.extHigh != null && lv.extLow != null) {
+      const lab = lv.extLabel === "premarket" ? "PM" : (lv.extLabel === "after-hours" ? "AH" : (lv.extLabel || "Ext"));
+      parts.push(`<div>${escapeHtml(lab)} ${escapeHtml(formatMagPx(lv.extLow))}–${escapeHtml(formatMagPx(lv.extHigh))}</div>`);
+    }
+    const piv = (lv.pivots || []).filter((item) => item && item.level != null);
+    if (piv.length) {
+      parts.push(`<div class="mute">${escapeHtml(piv.map((item) => (item.name || "P") + " " + formatMagPx(item.level)).join("  ·  "))}</div>`);
+    }
+    if (!parts.length) return `<span class="mute">—</span>`;
+    return `<div class="m7-levels">${parts.join("")}</div>`;
+  }
+
+  function m7Row(row, i) {
+    const pxLab = (row.priceLabel && row.priceLabel !== "regular")
+      ? `<div class="m7-px-lab mute">${escapeHtml(m7SessionLabel(row.priceLabel) + (row.priceAsOfET ? " · " + row.priceAsOfET : ""))}</div>`
+      : (row.priceAsOfET ? `<div class="m7-px-lab mute">${escapeHtml(row.priceAsOfET)}</div>` : "");
+    const rvolCls = "num m7-rvol" + (row.rvolHighlight ? " m7-rvol-hot" : "");
+    const rvolTitle = row.rvol == null
+      ? "No usable Webull or cached same-window volume"
+      : ((row.rvolSource === "webull" ? "Webull same-window RVOL" : "Cached same-window RVOL") + (row.rvolLabel ? " (" + row.rvolLabel + ")" : ""));
+    return `<tr class="m7-row${i === 0 ? " m7-strong" : ""}">
+      <td class="num m7-rank">${i + 1}</td>
+      <td class="m7-ticker">
+        <a href="https://finance.yahoo.com/quote/${encodeURIComponent(row.symbol)}" target="_blank" rel="noopener noreferrer" class="fp-sym">${escapeHtml(row.symbol)}</a>
+        <div class="fp-name mute">${escapeHtml(row.name || "")}</div>
+      </td>
+      <td class="num m7-px"><div class="mono">${escapeHtml(formatMagPx(row.price))}</div>${pxLab}</td>
+      <td class="num ${m7ChgClass(row.changePct)}">${escapeHtml(formatPct(row.changePct))}</td>
+      <td class="${rvolCls}" title="${escapeHtml(rvolTitle)}">${escapeHtml(row.rvol == null ? "—" : formatRvol(row.rvol))}</td>
+      <td class="fp-news-td">${newsBlock(row.news)}</td>
+      <td class="m7-lv-td">${m7LevelsCell(row)}</td>
+    </tr>`;
+  }
+
+  function m7ContextCard(row) {
+    const sym = row.displaySymbol || row.symbol;
+    const ext = (row.priceLabel && row.priceLabel !== "regular")
+      ? `<div class="m7-px-lab mute">${escapeHtml(m7SessionLabel(row.priceLabel))}</div>`
+      : "";
+    return `<div class="m7-ctx-card">
+      <div class="m7-ctx-sym mute">${escapeHtml(sym)}</div>
+      <div class="m7-ctx-px mono">${escapeHtml(formatMagPx(row.price, row.symbol === "NQ=F"))}</div>
+      <div class="m7-ctx-chg ${m7ChgClass(row.changePct)}">${escapeHtml(formatPct(row.changePct))}</div>
+      <div class="m7-ctx-rvol${row.rvolHighlight ? " m7-rvol-hot" : " mute"}">RVOL ${escapeHtml(row.rvol == null ? "—" : formatRvol(row.rvol))}</div>
+      ${ext}
+    </div>`;
+  }
+
+  function renderMag7() {
+    const data = state.mag7;
+    const asOf = data && data.asOfET ? data.asOfET : null;
+    const err = state.mag7Err;
+    const stampBits = [];
+    if (asOf) stampBits.push("SNAPSHOT as of " + asOf);
+    else stampBits.push("SNAPSHOT");
+    if (data && data.windowLabel) stampBits.push(data.windowLabel);
+    if (err) stampBits.push("error: " + err);
+    const headTitle = data && data.strongest && data.weakest
+      ? `Scoreboard  ·  ${data.strongest} strongest, ${data.weakest} weakest`
+      : "Scoreboard";
+    let note = "Teal-cyan is up, white is down. Key levels are prior-day high / low / close, the premarket or after-hours range, and the nearest floor pivots.";
+    const rvol = data && data.rvol;
+    if (rvol) {
+      note += " RVOL: " + (rvol.source || "—");
+      if (rvol.window) note += " (" + rvol.window + ")";
+      if (rvol.asOfET) note += ", as of " + rvol.asOfET;
+      note += ".";
+    }
+    let body;
+    if (!data && err) {
+      body = `<div class="empty">Could not load the Mag 7 snapshot${asOf ? " (last as of " + escapeHtml(asOf) + ")" : ""}. ${escapeHtml(err)}</div>`;
+    } else if (!data || !(data.names || []).length) {
+      body = `<div class="empty">No Mag 7 prints in this snapshot${asOf ? " as of " + escapeHtml(asOf) : ""}.</div>`;
+    } else {
+      const ctx = (data.context || []).length
+        ? `<div class="m7-context">${data.context.map((row) => m7ContextCard(row)).join("")}</div>`
+        : "";
+      body = `${ctx}<div class="fp-table-wrap"><table class="data m7-table static-rows">
+        <thead><tr>
+          <th class="num">#</th><th>Name</th><th class="num">Last</th><th class="num">Change</th>
+          <th class="num">RVOL</th><th>News</th><th>Levels</th>
+        </tr></thead>
+        <tbody>${data.names.map((row, i) => m7Row(row, i)).join("")}</tbody>
+      </table></div>`;
+    }
+    const disclaimer = data && data.disclaimer
+      ? `<p class="page-lead fp-disclaimer">${escapeHtml(data.disclaimer)}</p>`
+      : "";
+    workspace().innerHTML = `<div class="stack" style="max-width:1280px">
+      <div>
+        <h1 class="page-head">Mag 7</h1>
+        <p class="page-lead">Magnificent 7 scoreboard from the Before the Bell brief: AAPL, MSFT, GOOGL, AMZN, META, NVDA and TSLA, ranked strongest to weakest, with SPY, QQQ and Nasdaq 100 futures for context. Last price uses premarket or after-hours prints when those sessions are open (or the last extended print after the close), percent is versus the prior regular close, and RVOL is the same clock window versus the prior 10 sessions. RVOL of 1.5× or more is highlighted. This is a snapshot, not a live feed.</p>
+      </div>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>${escapeHtml(headTitle)}</h2>
+          <span class="pill snap">Snapshot</span>
+          <span class="panel-updated">${escapeHtml(stampBits.join(" · "))}</span>
+        </div>
+        <div class="panel-note">${escapeHtml(note)}</div>
+        <div class="panel-body">${body}</div>
+      </section>
+      ${disclaimer}
+    </div>`;
+  }
+
+  function pillarLabels() {
+    return [
+      { id: "demand", short: "Demand" },
+      { id: "rvol", short: "RVOL" },
+      { id: "news", short: "News" },
+      { id: "price", short: "Price" },
+      { id: "float", short: "Float" },
     ];
-    if (counts.day4) tabs.push({ id: "day4", label: "Day 4+" });
-    if (counts.unknown) tabs.push({ id: "unknown", label: "Unknown" });
-    if (!tabs.some((t) => t.id === state.lfMoveTab)) state.lfMoveTab = "all";
-
-    const buttons = tabs.map((t) => {
-      const active = state.lfMoveTab === t.id ? " active" : "";
-      return `<button type="button" class="move-tab${active}" data-move-tab="${t.id}" role="tab" aria-selected="${state.lfMoveTab === t.id ? "true" : "false"}">${escapeHtml(t.label)} <span class="count">${counts[t.id]}</span></button>`;
-    }).join("");
-
-    const stats = tabs.map((t) => {
-      const s = moveTabStats(alertsForMoveTab(alerts, t.id));
-      const active = state.lfMoveTab === t.id ? " active" : "";
-      return `<button type="button" class="move-stat${active}" data-move-tab="${t.id}">
-        <div class="k">${escapeHtml(t.label)}</div>
-        <div class="v">${s.count} alert${s.count === 1 ? "" : "s"}</div>
-        <div class="d">Avg next close <span class="${pnlClass(s.avgNext)}">${formatPct(s.avgNext)}</span><br>Avg high since <span class="${pnlClass(s.avgHigh)}">${formatPct(s.avgHigh)}</span></div>
-      </button>`;
-    }).join("");
-
-    const note = state.data?.lowfloat?.summary?.moveDayNote
-      || "Day 1 is the first session of a move: the prior regular session was not up 20% or more and did not trade at least 5x its 20-day average volume, and there was no earlier low-float alert on that ticker in the prior 2 trading days. Day 2 and Day 3 are continuations. Premarket alerts belong to the coming session; after-hours alerts belong to the session that just closed.";
-
-    return `<div class="move-tabs" role="tablist" aria-label="Move day">${buttons}</div>
-      <div class="move-stats">${stats}</div>
-      <p class="panel-note move-note">${escapeHtml(note)}</p>`;
   }
 
-  function bindMoveTabs() {
-    workspace().querySelectorAll("[data-move-tab]").forEach((el) => {
-      el.addEventListener("click", () => {
-        const tab = el.getAttribute("data-move-tab");
-        if (!tab || tab === state.lfMoveTab) return;
-        state.lfMoveTab = tab;
-        render();
-      });
-    });
+  function pillarChips(row) {
+    const pillars = row.pillars || {};
+    return `<span class="fp-chips">${pillarLabels().map((item) => {
+      const ok = !!pillars[item.id];
+      return `<span class="chip ${ok ? "gate-ok" : "gate-bad"}" title="${escapeHtml(item.short + (ok ? " passed" : " missed"))}">${escapeHtml(item.short)}</span>`;
+    }).join("")}</span>`;
   }
 
-  function lowfloatTable(rows, sort) {
-    const body = rows.map((a) => {
-      const pack = tickerCharts(a.ticker);
-      const sparkBars = (pack?.intraday && pack.intraday.length ? pack.intraday : pack?.daily) || [];
-      const href = a.news_url
-        ? `<a href="${escapeHtml(a.news_url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Link</a>`
-        : "—";
-      const news = a.news_headline
-        ? (a.news_url
-          ? `<a href="${escapeHtml(a.news_url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${escapeHtml(a.news_headline)}</a>`
-          : escapeHtml(a.news_headline))
-        : href;
-      return `<tr data-alert-id="${escapeHtml(a.alert_id)}" class="${state.selectedId === a.alert_id ? "selected" : ""}">
-        <td>${escapeHtml(dash(a.ticker))}</td>
-        <td class="news-cell">${news}</td>
-        <td>${moveDayChip(a)}</td>
-        <td>${escapeHtml(dash(a.session))}</td>
-        <td class="num">${formatNumber(a.price_at_alert, 2)}</td>
-        <td class="num">${isBlank(a.float_m) ? "—" : formatNumber(a.float_m, 2)}</td>
-        <td class="num">${isBlank(a.rel_vol) ? "—" : formatNumber(a.rel_vol, 0)}</td>
-        <td>${escapeHtml(dash(a.catalyst_tag))}</td>
-        <td class="chart-cell">${renderSparkline(sparkBars)}</td>
-        <td class="num ${pnlClass(a.chgToNextClosePct)}">${formatPct(a.chgToNextClosePct)}</td>
-        <td class="num ${pnlClass(a.highSinceAlertPct)}">${formatPct(a.highSinceAlertPct)}</td>
-        <td class="num ${pnlClass(a.chgToLastPct)}">${formatPct(a.chgToLastPct)}</td>
-        <td class="mono">${escapeHtml(etStamp(lfTime(a)))}</td>
-        <td class="mono">${escapeHtml(a.alert_id)}</td>
-      </tr>`;
-    }).join("");
-    return `<div class="table-wrap"><table class="data">
+  function fpNewsCell(row) {
+    const extra = (row.pillars && row.pillars.news === false && row.news && row.news.headline)
+      ? "Older than the prior close — not counted"
+      : "";
+    return newsBlock(row.news, extra);
+  }
+
+  function fpRow(row, near) {
+    const pref = row.smallAccountPrice
+      ? ` <span class="chip" title="Inside the $1.50–$6 small-account preference from the video, not a hard gate.">small-acct pref</span>`
+      : "";
+    const rvolTitle = row.rvolSource === "yahoo-50d"
+      ? "Volume vs 50-day average (Yahoo Finance daily bars)"
+      : (row.rvolSource === "finviz-avg" ? "Volume vs Finviz average volume (typically ~3 months); 50-day bars were unavailable" : "");
+    const miss = (row.failed || []).map((id) => {
+      const hit = pillarLabels().find((item) => item.id === id);
+      return hit ? hit.short : id;
+    }).join(", ");
+    const last = near ? escapeHtml(miss || "—") : pillarChips(row);
+    return `<tr class="${near ? "fp-near" : "fp-hit"}">
+      <td class="fp-ticker">
+        <a href="https://finance.yahoo.com/quote/${encodeURIComponent(row.ticker)}" target="_blank" rel="noopener noreferrer" class="fp-sym">${escapeHtml(row.ticker)}</a>
+        <div class="fp-name mute">${escapeHtml(row.name || "")}</div>${pref}
+      </td>
+      <td class="num">${escapeHtml(formatStockPx(row.price))}</td>
+      <td class="num ${pnlClass(row.changePct)}">${escapeHtml(formatPct(row.changePct))}</td>
+      <td class="num" title="${escapeHtml(rvolTitle)}">${escapeHtml(formatRvol(row.rvol))}</td>
+      <td class="num">${escapeHtml(formatFloatM(row.floatMillion))}</td>
+      <td class="num">${escapeHtml(formatCount(row.volume))}</td>
+      <td class="fp-news-td">${fpNewsCell(row)}</td>
+      <td class="fp-miss">${last}</td>
+    </tr>`;
+  }
+
+  function fpTable(rows, near) {
+    if (!rows.length) return "";
+    return `<div class="fp-table-wrap"><table class="data fp-table static-rows">
       <thead><tr>
-        ${th("Ticker", "ticker", sort)}
-        ${th("News", "news_headline", sort)}
-        ${th("Move day", "move_day", sort)}
-        ${th("Session", "session", sort)}
-        ${th("Alert px", "price_at_alert", sort, "num")}
-        ${th("Float M", "float_m", sort, "num")}
-        ${th("RVOL", "rel_vol", sort, "num")}
-        ${th("Catalyst", "catalyst_tag", sort)}
-        <th>Chart</th>
-        ${th("Next close %", "chgToNextClosePct", sort, "num")}
-        ${th("High since %", "highSinceAlertPct", sort, "num")}
-        ${th("Last %", "chgToLastPct", sort, "num")}
-        ${th("Alert time", "date_et", sort)}
-        ${th("ID", "alert_id", sort)}
+        <th>Ticker</th><th class="num">Price</th><th class="num">Change</th><th class="num">RVOL</th>
+        <th class="num">Float</th><th class="num">Volume</th><th>News</th><th>${near ? "Missed" : "Pillars"}</th>
       </tr></thead>
-      <tbody>${body || `<tr><td colspan="15" class="empty">No alerts match these filters.</td></tr>`}</tbody>
+      <tbody>${rows.map((row) => fpRow(row, near)).join("")}</tbody>
     </table></div>`;
   }
 
-  function renderLowFloat() {
-    const pack = state.data.lowfloat || { alerts: [], summary: { alerts: 0, emptyNote: "Alerts will appear after the next Low Float News Scout scan." } };
-    const alerts = pack.alerts || [];
-    if (!alerts.length) {
-      workspace().innerHTML = `
-        <div class="stack">
-          <div>
-            <h1 class="page-head">Low Float News Scout</h1>
-            <p class="page-lead">News alerts on stocks with a float under about 20 million shares, priced $1 to $25, with breaking news and relative volume of at least 5x. These are not paper trades.</p>
-          </div>
-          <section class="panel">
-            <div class="empty-state">
-              <h2>No low-float alerts yet</h2>
-              <p>${escapeHtml(pack.summary.emptyNote || "Alerts will appear after the next Low Float News Scout scan.")}</p>
-            </div>
-          </section>
-        </div>`;
-      return;
+  function renderFivePillars() {
+    const data = state.fivePillars;
+    const asOf = data && data.asOfET ? data.asOfET : null;
+    const err = state.fivePillarsErr;
+    const stampBits = [];
+    if (asOf) stampBits.push("SNAPSHOT as of " + asOf);
+    else stampBits.push("SNAPSHOT");
+    if (data && data.session) stampBits.push(data.session);
+    if (err) stampBits.push("error: " + err);
+    const note = data && data.gates
+      ? "Demand > 10% (video 6:08) · RVOL ≥ 5× 50-day avg (6:14, 50-day at 3:49) · News since the prior close (6:14) · Price $2–$20 (6:25) · Float under 20M shares (6:30). The $1.50–$6 small-account band is a preference, not a hard gate."
+      : "Thresholds follow the five pillars spoken in the video.";
+    const meets = (data && data.meets5) || [];
+    let meetBody;
+    if (!data && err) {
+      meetBody = `<div class="empty">Could not load the 5 Pillars snapshot${asOf ? " (last as of " + escapeHtml(asOf) + ")" : ""}. ${escapeHtml(err)}</div>`;
+    } else if (!meets.length) {
+      meetBody = `<div class="empty">No US stocks met all five pillars as of ${escapeHtml(asOf || "the last snapshot")}. Near misses, if any, are listed below.</div>`;
+    } else {
+      meetBody = fpTable(meets, false);
     }
-    const moveFiltered = alertsForMoveTab(alerts, state.lfMoveTab);
-    const filtered = applyFilters(moveFiltered, state.filters.lowfloat);
-    const sorted = sortAlerts(filtered, state.sort.lowfloat);
-    const sum = pack.summary;
-    workspace().innerHTML = `
-      <div class="stack">
-        <div>
-          <h1 class="page-head">Low Float News Scout</h1>
-          <p class="page-lead">News alerts, not paper trades. Next-session close is the regular-session close after a premarket alert, or the next trading day after an after-hours alert. High-since and last prices come from Yahoo Finance bars stored when this page was built. Showing ${sorted.length} of ${alerts.length} alerts.</p>
+    const near = (data && data.nearMiss) || [];
+    const nearBody = near.length
+      ? fpTable(near, true)
+      : `<div class="empty">No 4-out-of-5 names in this snapshot${asOf ? " as of " + escapeHtml(asOf) : ""}.</div>`;
+    const disclaimer = data && data.disclaimer
+      ? `<p class="page-lead fp-disclaimer">${escapeHtml(data.disclaimer)}</p>`
+      : "";
+    workspace().innerHTML = `<div class="stack" style="max-width:1240px">
+      <div>
+        <h1 class="page-head">5 Pillars</h1>
+        <p class="page-lead">US-listed stocks that meet Ross Cameron's five pillars of stock selection from <a href="https://www.youtube.com/watch?v=su9N4hqxffM" target="_blank" rel="noopener noreferrer">this video</a>: up more than 10% on the day, relative volume at least 5× the 50-day average, a news catalyst since the prior regular close, a price between $2 and $20, and a float under 20 million shares. When a name has news, the headline, source, and time (ET) are shown. This is a snapshot, not a live scan.</p>
+      </div>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Meet all 5</h2>
+          <span class="pill snap">Snapshot</span>
+          <span class="panel-updated">${escapeHtml(stampBits.join(" · "))}</span>
         </div>
-        <div class="score-grid">
-          <div class="score-card"><div class="k">Alerts</div><div class="v">${sum.alerts}</div><div class="d">${sum.tickers} tickers · Premarket ${sum.bySession?.premarket || 0} · After hours ${sum.bySession?.afterhours || 0}</div></div>
-          <div class="score-card"><div class="k">Next-close win rate</div><div class="v">${escapeHtml(formatWinRate(sum.nextCloseWinRate, sum.nextCloseWinners, sum.withNextClose))}</div><div class="d">Share of alerts whose next regular-session close was above the alert price.</div></div>
-          <div class="score-card"><div class="k">Avg next-close chg</div><div class="v ${pnlClass(sum.avgChgToNextClosePct)}">${formatPct(sum.avgChgToNextClosePct)}</div><div class="d">Average percent change from the alert price to the next session close.</div></div>
-          <div class="score-card"><div class="k">Avg high since alert</div><div class="v ${pnlClass(sum.avgHighSinceAlertPct)}">${formatPct(sum.avgHighSinceAlertPct)}</div><div class="d">Average of each alert's high after the alert time, versus the alert price.</div></div>
+        <div class="panel-note">${escapeHtml(note)}</div>
+        <div class="panel-body">${meetBody}</div>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Near miss — 4 of 5</h2>
+          <span class="panel-updated">${near.length ? escapeHtml(String(near.length) + (near.length === 1 ? " name" : " names")) : ""}</span>
         </div>
-        <section class="panel">
-          <div class="panel-head"><h2>Next-close breakdown</h2></div>
-          ${renderWinLoss({ winners: sum.nextCloseWinners, losers: (sum.withNextClose || 0) - (sum.nextCloseWinners || 0), closedWithPnl: sum.withNextClose }, { title: "Next session close vs alert price", note: "A win means the next regular-session close was above the price in the alert. This is not a paper-trade P&amp;L." })}
-        </section>
-        <section class="panel">
-          <div class="panel-head"><h2>Alerts</h2><span class="panel-updated">${sorted.length} shown</span></div>
-          ${renderMoveTabs(alerts)}
-          ${renderFilters("lowfloat", alerts)}
-          ${lowfloatTable(sorted, state.sort.lowfloat)}
-        </section>
-      </div>`;
-    bindMoveTabs();
-    bindFilters("lowfloat");
-    bindSort("lowfloat");
-    bindAlertClicks();
+        <div class="panel-note">In the video, several trades were still taken at 4 out of 5, usually when the missing pillar was news. The missed pillar is marked on each row.</div>
+        <div class="panel-body">${nearBody}</div>
+      </section>
+      ${disclaimer}
+    </div>`;
   }
 
   function render() {
@@ -1523,7 +1596,8 @@
     if (state.tab === "overview") renderOverview();
     else if (state.tab === "options") renderBot("options");
     else if (state.tab === "stocks") renderBot("stocks");
-    else if (state.tab === "lowfloat") renderLowFloat();
+    else if (state.tab === "mag7") renderMag7();
+    else if (state.tab === "pillars") renderFivePillars();
     else renderOverview();
     if (state.selectedId) renderDrawer(state.selectedId);
     else {
@@ -1549,7 +1623,11 @@
   window.addEventListener("hashchange", () => render());
 
   loadData()
-    .then(() => render())
+    .then(async () => {
+      await loadSnapshots();
+      render();
+      startSnapshotPoll();
+    })
     .catch((err) => {
       statusBar().innerHTML = `<span class="err">${escapeHtml(err.message)}</span>`;
       workspace().innerHTML = `<div class="callout warn">${escapeHtml(err.message)}</div>`;

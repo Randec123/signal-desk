@@ -1,0 +1,762 @@
+#!/usr/bin/env python3
+"""Build data/five-pillars.json for the WickHound Signals 5 Pillars tab.
+
+Gates follow Ross Cameron's five pillars of stock selection as stated in
+https://www.youtube.com/watch?v=su9N4hqxffM (Day 1 of the $2k Webull
+small-account challenge, published Nov 30, 2026):
+
+  1. Demand: up more than 10% on the day (6:08)
+  2. Relative volume: at least 5x the 50-day average (6:14; 50-day at 3:49)
+  3. News catalyst: a headline (6:14). Counted here if published since the
+     prior regular-session close.
+  4. Price: between $2 and $20 (6:25). The $1.50–$6 small-account preference
+     (6:25–6:30) is a badge, not a hard gate.
+  5. Float: under 20 million shares (6:30)
+
+Free public data only: Finviz public screener (universe, float, volume),
+Yahoo Finance predefined gainers screener, Yahoo chart (50-day average
+volume), Yahoo Finance RSS headlines. No paid APIs.
+
+  python3 tools/build-five-pillars.py
+  python3 tools/build-five-pillars.py --out data/five-pillars.json
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+DEFAULT_OUT = ROOT / "data" / "five-pillars.json"
+ET_ZONE = ZoneInfo("America/New_York")
+UA = "Mozilla/5.0 (compatible; WickHoundSignals/1.0; +https://randec123.github.io/signal-desk/)"
+BROWSER_UA = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+)
+TIMEOUT = 20
+MAX_RETRIES = 3
+PAGE_SLEEP = 0.35
+ITEM_SLEEP = 0.12
+
+DEMAND_MIN_PCT = 10.0  # "up more than 10% on the day"
+RVOL_MIN = 5.0
+PRICE_MIN = 2.0
+PRICE_MAX = 20.0
+# Video (6:25): "I'd really prefer kind of more between like a $1.50 and $5, $6"
+SMALL_PRICE_MIN = 1.5
+SMALL_PRICE_MAX = 6.0
+FLOAT_MAX_M = 20.0
+
+VIDEO = {
+    "id": "su9N4hqxffM",
+    "title": "DAY 1 of My New Small Account Challenge ($2k Webull Account)",
+    "channel": "Ross Cameron - Warrior Trading",
+    "url": "https://www.youtube.com/watch?v=su9N4hqxffM",
+}
+
+# Common US market holidays 2025–2027 (weekdays). Weekends are skipped separately.
+HOLIDAYS = {
+    date(2025, 1, 1), date(2025, 1, 20), date(2025, 2, 17), date(2025, 4, 18),
+    date(2025, 5, 26), date(2025, 6, 19), date(2025, 7, 4), date(2025, 9, 1),
+    date(2025, 11, 27), date(2025, 12, 25),
+    date(2026, 1, 1), date(2026, 1, 19), date(2026, 2, 16), date(2026, 4, 3),
+    date(2026, 5, 25), date(2026, 6, 19), date(2026, 7, 3), date(2026, 9, 7),
+    date(2026, 11, 26), date(2026, 12, 25),
+    date(2027, 1, 1), date(2027, 1, 18), date(2027, 2, 15), date(2027, 3, 26),
+    date(2027, 5, 31), date(2027, 6, 18), date(2027, 7, 5), date(2027, 9, 6),
+    date(2027, 11, 25), date(2027, 12, 24),
+}
+
+GATES = {
+    "demand": {
+        "label": "Demand",
+        "rule": "Up more than 10% on the day versus the prior regular-session close",
+        "threshold": DEMAND_MIN_PCT,
+        "videoTime": "6:08",
+    },
+    "rvol": {
+        "label": "Relative volume",
+        "rule": "At least 5x the 50-day average volume",
+        "threshold": RVOL_MIN,
+        "avg": "50-day",
+        "videoTime": "6:14",
+        "avgVideoTime": "3:49",
+    },
+    "news": {
+        "label": "News catalyst",
+        "rule": "A headline published since the prior regular-session close",
+        "videoTime": "6:14",
+    },
+    "price": {
+        "label": "Price range",
+        "rule": "Between $2 and $20",
+        "min": PRICE_MIN,
+        "max": PRICE_MAX,
+        "videoTime": "6:25",
+        "smallAccountPrefer": {"min": SMALL_PRICE_MIN, "max": SMALL_PRICE_MAX, "videoTime": "6:25"},
+    },
+    "float": {
+        "label": "Float",
+        "rule": "Under 20 million shares",
+        "maxMillion": FLOAT_MAX_M,
+        "videoTime": "6:30",
+    },
+}
+
+DISCLAIMER = (
+    "Snapshot of public US-listed names, not a live feed and not financial advice. "
+    "Ross often still trades a 4-out-of-5 name when the missing pillar is news."
+)
+SOURCE = (
+    "Finviz public screener (universe, last price, session volume, reported float) "
+    "plus Yahoo Finance day-gainers / small-cap-gainers screeners, Yahoo chart "
+    "(50-day average volume), and Yahoo Finance RSS headlines."
+)
+
+
+def eprint(*args: object) -> None:
+    print(*args, file=sys.stderr)
+
+
+def now_et() -> datetime:
+    return datetime.now(ET_ZONE)
+
+
+def is_trading_day(d: date) -> bool:
+    return d.weekday() < 5 and d not in HOLIDAYS
+
+
+def previous_trading_day(d: date) -> date:
+    x = d - timedelta(days=1)
+    while not is_trading_day(x):
+        x -= timedelta(days=1)
+    return x
+
+
+def format_asof(dt: datetime) -> str:
+    hour = dt.strftime("%I").lstrip("0")
+    return f"{hour}{dt.strftime(':%M %p')} ET, {dt.strftime('%b')} {dt.day}, {dt.year}"
+
+
+def format_time_et(dt: datetime) -> str:
+    hour = dt.strftime("%I").lstrip("0")
+    return f"{hour}{dt.strftime(':%M %p')} ET"
+
+
+def session_info(now: datetime) -> dict:
+    d = now.date()
+    hm = now.hour * 60 + now.minute
+    if is_trading_day(d) and 4 * 60 <= hm < 9 * 60 + 30:
+        window = "premarket"
+        session_date = d
+    elif is_trading_day(d) and 9 * 60 + 30 <= hm < 16 * 60:
+        window = "regular"
+        session_date = d
+    elif is_trading_day(d) and 16 * 60 <= hm < 20 * 60:
+        window = "after-hours"
+        session_date = d
+    else:
+        window = "closed"
+        if is_trading_day(d) and hm >= 20 * 60:
+            session_date = d
+        elif hm < 4 * 60:
+            session_date = previous_trading_day(d)
+        else:
+            session_date = d if is_trading_day(d) else previous_trading_day(d)
+    prior = previous_trading_day(session_date)
+    prior_close = datetime(prior.year, prior.month, prior.day, 16, 0, tzinfo=ET_ZONE)
+    return {
+        "window": window,
+        "sessionDate": session_date.isoformat(),
+        "priorSessionDate": prior.isoformat(),
+        "priorCloseISO": prior_close.isoformat(),
+        "priorCloseET": format_asof(prior_close),
+    }
+
+
+def http_get(url: str, headers: dict[str, str] | None = None, timeout: int = TIMEOUT) -> bytes:
+    hdrs = {
+        "User-Agent": UA,
+        "Accept": "application/json, application/rss+xml, text/xml, text/html, */*",
+        "Accept-Language": "en-US,en;q=0.9",
+    }
+    if headers:
+        hdrs.update(headers)
+    last: Exception | None = None
+    for attempt in range(MAX_RETRIES):
+        try:
+            req = urllib.request.Request(url, headers=hdrs, method="GET")
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as err:
+            last = err
+            if err.code in (429, 500, 502, 503, 504) and attempt + 1 < MAX_RETRIES:
+                time.sleep(0.8 * (attempt + 1) * (2 if err.code == 429 else 1))
+                continue
+            raise
+        except (urllib.error.URLError, TimeoutError, OSError) as err:
+            last = err
+            time.sleep(0.4 * (attempt + 1))
+    raise last  # type: ignore[misc]
+
+
+def finviz_page(view: int, filt: str, start_row: int) -> dict:
+    q = urllib.parse.urlencode({
+        "v": str(view),
+        "f": filt,
+        "ft": "4",
+        "o": "-change",
+        "r": str(start_row),
+    })
+    url = "https://finviz.com/screener/stocks?" + q
+    raw = http_get(url, headers={"User-Agent": BROWSER_UA, "Referer": "https://finviz.com/"})
+    txt = raw.decode("utf-8", "replace")
+    for m in re.finditer(r"<script[^>]*>(.*?)</script>", txt, re.S):
+        s = m.group(1).strip()
+        if s.startswith("{") and "screenerType" in s and '"data"' in s:
+            return json.loads(s)
+    raise RuntimeError("Finviz page had no screener JSON: " + url)
+
+
+def finviz_all(view: int, filt: str) -> list[dict]:
+    rows: list[dict] = []
+    start = 1
+    total = None
+    while True:
+        data = finviz_page(view, filt, start)
+        chunk = (data.get("data") or {}).get("rows") or []
+        total = (data.get("data") or {}).get("totalCount")
+        if not chunk:
+            break
+        rows.extend(chunk)
+        eprint(f"finviz v{view} {len(rows)}/{total}")
+        if total is not None and len(rows) >= total:
+            break
+        if len(chunk) < 10 and total is None:
+            break
+        start = len(rows) + 1
+        time.sleep(PAGE_SLEEP)
+    return rows
+
+
+def parse_finviz_row(row: dict) -> dict | None:
+    text = row.get("text") or {}
+    nums = row.get("numbers") or {}
+    ticker = (text.get("ticker") or "").strip().upper()
+    if not ticker or not re.fullmatch(r"[A-Z][A-Z0-9.]{0,9}", ticker):
+        return None
+    stype = (text.get("securityType") or text.get("type") or "Stock").lower()
+    if stype and stype not in ("stock", "adr"):
+        return None
+    out = {
+        "ticker": ticker,
+        "name": text.get("company") or ticker,
+        "sector": text.get("sector") or None,
+        "industry": text.get("industry") or text.get("cardIndustry") or None,
+        "country": text.get("country") or None,
+        "exchange": text.get("exchange") or None,
+        "price": _f(nums.get("price")),
+        "prevClose": _f(nums.get("prevClose")),
+        "changePct": _f(nums.get("change")),
+        "volume": _f(nums.get("volume")),
+        "averageVolume": _f(nums.get("averageVolume")),
+        "relativeVolume": _f(nums.get("relativeVolume")),
+        "floatMillion": _f(nums.get("sharesFloat")),
+        "sharesOutstandingM": _f(nums.get("sharesOutstanding2")),
+        "source": "finviz",
+    }
+    if out["relativeVolume"] is None and out["volume"] and out["averageVolume"]:
+        if out["averageVolume"] > 0:
+            out["relativeVolume"] = out["volume"] / out["averageVolume"]
+    return out
+
+
+def _f(v) -> float | None:
+    if v is None or v == "":
+        return None
+    try:
+        n = float(v)
+    except (TypeError, ValueError):
+        return None
+    return n if n == n and n not in (float("inf"), float("-inf")) else None
+
+
+def merge_finviz(rows_141: list[dict], rows_131: list[dict]) -> dict[str, dict]:
+    by: dict[str, dict] = {}
+    for row in rows_141 + rows_131:
+        parsed = parse_finviz_row(row)
+        if not parsed:
+            continue
+        cur = by.get(parsed["ticker"])
+        if not cur:
+            by[parsed["ticker"]] = parsed
+            continue
+        for k, v in parsed.items():
+            if v is not None and (cur.get(k) is None or k in ("relativeVolume", "floatMillion", "averageVolume", "sharesOutstandingM", "exchange")):
+                if k in ("relativeVolume", "floatMillion", "averageVolume", "sharesOutstandingM", "exchange") and v is not None:
+                    cur[k] = v
+                elif cur.get(k) is None:
+                    cur[k] = v
+        if cur.get("relativeVolume") is None and cur.get("volume") and cur.get("averageVolume"):
+            if cur["averageVolume"] > 0:
+                cur["relativeVolume"] = cur["volume"] / cur["averageVolume"]
+    return by
+
+
+def yahoo_screener(scr_id: str, count: int = 250) -> list[dict]:
+    url = (
+        "https://query1.finance.yahoo.com/v1/finance/screener/predefined/saved"
+        f"?formatted=false&lang=en-US&region=US&scrIds={urllib.parse.quote(scr_id)}&count={count}"
+    )
+    raw = http_get(url, headers={"User-Agent": BROWSER_UA})
+    data = json.loads(raw)
+    results = ((data.get("finance") or {}).get("result") or [])
+    if not results:
+        return []
+    return results[0].get("quotes") or []
+
+
+def ingest_yahoo_quotes(by: dict[str, dict], quotes: list[dict], window: str) -> None:
+    for q in quotes:
+        if (q.get("quoteType") or "").upper() != "EQUITY":
+            continue
+        ticker = (q.get("symbol") or "").strip().upper()
+        if not ticker or not re.fullmatch(r"[A-Z][A-Z0-9.\-]{0,9}", ticker):
+            continue
+        price, change, volume = session_quote(q, window)
+        rec = by.get(ticker) or {
+            "ticker": ticker,
+            "name": q.get("shortName") or q.get("longName") or ticker,
+            "sector": None,
+            "industry": None,
+            "country": None,
+            "exchange": q.get("fullExchangeName") or q.get("exchange"),
+            "price": None,
+            "prevClose": _f(q.get("regularMarketPreviousClose")),
+            "changePct": None,
+            "volume": None,
+            "averageVolume": _f(q.get("averageDailyVolume3Month") or q.get("averageDailyVolume10Day")),
+            "relativeVolume": None,
+            "floatMillion": None,
+            "sharesOutstandingM": None,
+            "source": "yahoo",
+        }
+        if rec.get("name") in (None, ticker):
+            rec["name"] = q.get("shortName") or q.get("longName") or rec["name"]
+        if rec.get("exchange") is None:
+            rec["exchange"] = q.get("fullExchangeName") or q.get("exchange")
+        if rec.get("prevClose") is None:
+            rec["prevClose"] = _f(q.get("regularMarketPreviousClose"))
+        # Prefer Yahoo session price/change when we are in pre/post, or when Finviz is missing.
+        if price is not None and (rec.get("price") is None or window in ("premarket", "after-hours")):
+            rec["price"] = price
+        if change is not None and (rec.get("changePct") is None or window in ("premarket", "after-hours")):
+            rec["changePct"] = change
+        if volume is not None:
+            # In regular / closed, Finviz volume is fine; fill if missing.
+            if rec.get("volume") is None or window in ("premarket", "after-hours"):
+                rec["volume"] = volume
+        if rec.get("averageVolume") is None:
+            rec["averageVolume"] = _f(q.get("averageDailyVolume3Month") or q.get("averageDailyVolume10Day"))
+        so = _f(q.get("sharesOutstanding"))
+        if so and rec.get("sharesOutstandingM") is None:
+            rec["sharesOutstandingM"] = so / 1_000_000.0
+        if rec.get("relativeVolume") is None and rec.get("volume") and rec.get("averageVolume"):
+            if rec["averageVolume"] > 0:
+                rec["relativeVolume"] = rec["volume"] / rec["averageVolume"]
+        rec.setdefault("source", "yahoo")
+        by[ticker] = rec
+
+
+def session_quote(q: dict, window: str) -> tuple[float | None, float | None, float | None]:
+    pre_px, pre_chg, pre_vol = _f(q.get("preMarketPrice")), _f(q.get("preMarketChangePercent")), _f(q.get("preMarketVolume"))
+    post_px, post_chg, post_vol = _f(q.get("postMarketPrice")), _f(q.get("postMarketChangePercent")), _f(q.get("postMarketVolume"))
+    reg_px, reg_chg, reg_vol = _f(q.get("regularMarketPrice")), _f(q.get("regularMarketChangePercent")), _f(q.get("regularMarketVolume"))
+    full_chg = _f(q.get("fulldayChangePercent"))
+    if window == "premarket" and pre_px is not None:
+        return pre_px, pre_chg if pre_chg is not None else full_chg, pre_vol or reg_vol
+    if window == "after-hours":
+        # "On the day" is still the cash-session move; show the last extended print as price.
+        px = post_px if post_px is not None else reg_px
+        chg = reg_chg if reg_chg is not None else full_chg
+        vol = reg_vol
+        return px, chg, vol
+    return reg_px, reg_chg if reg_chg is not None else full_chg, reg_vol
+
+
+def yahoo_avg50(ticker: str) -> tuple[float | None, float | None]:
+    """Return (today's daily volume if present, 50-day average of prior completed days)."""
+    url = (
+        "https://query1.finance.yahoo.com/v8/finance/chart/"
+        + urllib.parse.quote(ticker)
+        + "?interval=1d&range=3mo"
+    )
+    raw = http_get(url, headers={"User-Agent": BROWSER_UA})
+    data = json.loads(raw)
+    result = ((data.get("chart") or {}).get("result") or [None])[0]
+    if not result:
+        return None, None
+    ts = result.get("timestamp") or []
+    quote = ((result.get("indicators") or {}).get("quote") or [{}])[0]
+    vols = quote.get("volume") or []
+    today = now_et().date()
+    completed: list[float] = []
+    today_vol = None
+    for i, t in enumerate(ts):
+        if i >= len(vols) or vols[i] in (None, 0):
+            continue
+        d = datetime.fromtimestamp(t, tz=ET_ZONE).date()
+        if d == today:
+            today_vol = float(vols[i])
+        elif d < today:
+            completed.append(float(vols[i]))
+    if len(completed) < 5:
+        return today_vol, (sum(completed) / len(completed) if completed else None)
+    window = completed[-50:]
+    return today_vol, sum(window) / len(window)
+
+
+def parse_rss_date(raw: str) -> datetime | None:
+    raw = (raw or "").strip()
+    for fmt in ("%a, %d %b %Y %H:%M:%S %z", "%a, %d %b %Y %H:%M:%S GMT"):
+        try:
+            if fmt.endswith("GMT") and raw.endswith("GMT"):
+                return datetime.strptime(raw, fmt).replace(tzinfo=ZoneInfo("UTC")).astimezone(ET_ZONE)
+            dt = datetime.strptime(raw, fmt)
+            return dt.astimezone(ET_ZONE)
+        except ValueError:
+            continue
+    return None
+
+
+def fetch_news(ticker: str, limit: int = 8) -> list[dict]:
+    url = (
+        "https://feeds.finance.yahoo.com/rss/2.0/headline?s="
+        + urllib.parse.quote(ticker)
+        + "&region=US&lang=en-US"
+    )
+    try:
+        raw = http_get(url, headers={"Accept": "application/rss+xml, application/xml, text/xml", "User-Agent": BROWSER_UA})
+        root = ET.fromstring(raw)
+    except (urllib.error.URLError, TimeoutError, OSError, ET.ParseError, urllib.error.HTTPError) as err:
+        eprint(f"rss {ticker}: {err}")
+        return []
+    items: list[dict] = []
+    for item in root.findall("./channel/item"):
+        title = " ".join((item.findtext("title") or "").split())
+        if not title:
+            continue
+        link = (item.findtext("link") or "").strip()
+        pub = parse_rss_date(item.findtext("pubDate") or "")
+        if pub is None:
+            continue
+        items.append({
+            "headline": title,
+            "url": link,
+            "source": "Yahoo Finance",
+            "timeET": format_time_et(pub),
+            "timeISO": pub.isoformat(),
+        })
+        if len(items) >= limit:
+            break
+    return items
+
+
+def pick_news(items: list[dict], prior_close: datetime) -> tuple[dict | None, bool]:
+    """Return (best headline to display, whether it counts as a catalyst)."""
+    if not items:
+        return None, False
+    fresh = []
+    for it in items:
+        try:
+            pub = datetime.fromisoformat(it["timeISO"])
+        except (KeyError, ValueError):
+            continue
+        if pub >= prior_close:
+            fresh.append(it)
+    if fresh:
+        return fresh[0], True
+    # Still show the most recent headline, but do not credit the news pillar.
+    return items[0], False
+
+
+def score(rec: dict, prior_close: datetime, news: dict | None, news_ok: bool) -> dict:
+    price = rec.get("price")
+    change = rec.get("changePct")
+    rvol = rec.get("rvol")
+    float_m = rec.get("floatMillion")
+    pillars = {
+        "demand": bool(change is not None and change > DEMAND_MIN_PCT),
+        "rvol": bool(rvol is not None and rvol >= RVOL_MIN),
+        "news": bool(news_ok),
+        "price": bool(price is not None and PRICE_MIN <= price <= PRICE_MAX),
+        "float": bool(float_m is not None and 0 < float_m < FLOAT_MAX_M),
+    }
+    failed = [k for k, v in pillars.items() if not v]
+    passed = 5 - len(failed)
+    small = bool(price is not None and SMALL_PRICE_MIN <= price <= SMALL_PRICE_MAX)
+    return {
+        "ticker": rec["ticker"],
+        "name": rec.get("name") or rec["ticker"],
+        "price": _round(price, 4),
+        "changePct": _round(change, 2),
+        "volume": int(rec["volume"]) if rec.get("volume") else None,
+        "avgVolume50d": int(rec["avgVolume50d"]) if rec.get("avgVolume50d") else None,
+        "rvol": _round(rvol, 2),
+        "rvolSource": rec.get("rvolSource"),
+        "floatMillion": _round(float_m, 2),
+        "session": rec.get("session"),
+        "exchange": rec.get("exchange"),
+        "country": rec.get("country"),
+        "smallAccountPrice": small,
+        "pillars": pillars,
+        "passed": passed,
+        "failed": failed,
+        "news": news,
+    }
+
+
+def _round(v: float | None, n: int) -> float | None:
+    if v is None:
+        return None
+    return round(float(v), n)
+
+
+def yahoo_float_m(ticker: str) -> float | None:
+    """Best-effort float in millions when Finviz did not report one."""
+    try:
+        import yfinance as yf  # optional
+    except ImportError:
+        return None
+    try:
+        info = yf.Ticker(ticker).get_info() or {}
+        fs = info.get("floatShares")
+        if fs and float(fs) > 0:
+            return float(fs) / 1_000_000.0
+    except Exception as err:
+        eprint(f"float {ticker}: {err}")
+    return None
+
+
+def shortlist(rec: dict) -> bool:
+    """Decide whether to spend a Yahoo chart + RSS request on this name."""
+    change = rec.get("changePct") or 0
+    if change <= DEMAND_MIN_PCT:
+        return False
+    price = rec.get("price")
+    rvol = rec.get("relativeVolume")
+    float_m = rec.get("floatMillion")
+    price_ok = price is not None and PRICE_MIN <= price <= PRICE_MAX
+    price_near = price is not None and 1.0 <= price <= 30.0
+    rvol_ok = rvol is not None and rvol >= RVOL_MIN
+    rvol_near = rvol is not None and rvol >= 2.0
+    float_ok = float_m is not None and 0 < float_m < FLOAT_MAX_M
+    float_near = float_m is None or float_m < 40
+    # Always enrich names that already look like 3+ quantitative pillars, or
+    # a strong rvol runner that might only miss price or float.
+    quant = int(True) + int(bool(price_ok)) + int(bool(rvol_ok)) + int(bool(float_ok))
+    if quant >= 3:
+        return True
+    if rvol_ok and price_near and float_near:
+        return True
+    if price_ok and float_ok and rvol_near:
+        return True
+    return False
+
+
+def build() -> dict:
+    now = now_et()
+    sess = session_info(now)
+    prior_close = datetime.fromisoformat(sess["priorCloseISO"])
+    window = sess["window"]
+    eprint(f"session {window} {sess['sessionDate']} prior close {sess['priorCloseET']}")
+
+    by: dict[str, dict] = {}
+    finviz_ok = False
+    try:
+        rows_141 = finviz_all(141, "ta_change_u10")
+        time.sleep(PAGE_SLEEP)
+        rows_131 = finviz_all(131, "ta_change_u10")
+        by = merge_finviz(rows_141, rows_131)
+        finviz_ok = True
+        eprint(f"finviz universe {len(by)}")
+    except Exception as err:
+        eprint(f"finviz failed: {err}")
+
+    yahoo_ok = False
+    for scr in ("day_gainers", "small_cap_gainers"):
+        try:
+            quotes = yahoo_screener(scr)
+            ingest_yahoo_quotes(by, quotes, window if window != "closed" else "after-hours")
+            yahoo_ok = True
+            eprint(f"yahoo {scr} {len(quotes)} (universe now {len(by)})")
+        except Exception as err:
+            eprint(f"yahoo {scr} failed: {err}")
+        time.sleep(0.3)
+
+    if not by:
+        raise RuntimeError("No universe from Finviz or Yahoo screeners")
+
+    for rec in by.values():
+        rec["session"] = "regular" if window in ("closed", "after-hours") else window
+        if rec.get("relativeVolume") is None and rec.get("volume") and rec.get("averageVolume"):
+            if rec["averageVolume"] > 0:
+                rec["relativeVolume"] = rec["volume"] / rec["averageVolume"]
+
+    targets = [rec for rec in by.values() if shortlist(rec)]
+    eprint(f"shortlist {len(targets)} of {len(by)} for 50-day RVOL + news")
+
+    for i, rec in enumerate(sorted(targets, key=lambda r: -(r.get("changePct") or 0))):
+        ticker = rec["ticker"]
+        try:
+            today_vol, avg50 = yahoo_avg50(ticker)
+            if avg50 and avg50 > 0:
+                vol = today_vol if today_vol else rec.get("volume")
+                if vol:
+                    rec["avgVolume50d"] = avg50
+                    rec["rvol"] = vol / avg50
+                    rec["rvolSource"] = "yahoo-50d"
+                    if rec.get("volume") is None:
+                        rec["volume"] = today_vol
+        except Exception as err:
+            eprint(f"chart {ticker}: {err}")
+        if rec.get("rvol") is None:
+            if rec.get("relativeVolume") is not None:
+                rec["rvol"] = rec["relativeVolume"]
+                rec["rvolSource"] = "finviz-avg"
+        if rec.get("floatMillion") is None:
+            fm = yahoo_float_m(ticker)
+            if fm is not None:
+                rec["floatMillion"] = fm
+                rec["floatSource"] = "yahoo"
+        time.sleep(ITEM_SLEEP)
+        if (i + 1) % 15 == 0:
+            eprint(f"  enriched {i + 1}/{len(targets)}")
+
+    # News only for names that can still make 4/5 or 5/5 once news is scored.
+    news_targets = []
+    for rec in targets:
+        if rec.get("rvol") is None and rec.get("relativeVolume") is not None:
+            rec["rvol"] = rec["relativeVolume"]
+            rec["rvolSource"] = rec.get("rvolSource") or "finviz-avg"
+        tmp = score(rec, prior_close, None, False)
+        # Quantitative pillars excluding news
+        quant_passed = sum(1 for k in ("demand", "rvol", "price", "float") if tmp["pillars"][k])
+        if quant_passed >= 3:
+            news_targets.append(rec)
+
+    eprint(f"news targets {len(news_targets)}")
+    news_map: dict[str, tuple[dict | None, bool]] = {}
+    for i, rec in enumerate(news_targets):
+        items = fetch_news(rec["ticker"])
+        news_map[rec["ticker"]] = pick_news(items, prior_close)
+        time.sleep(ITEM_SLEEP)
+        if (i + 1) % 15 == 0:
+            eprint(f"  news {i + 1}/{len(news_targets)}")
+
+    meets5: list[dict] = []
+    near: list[dict] = []
+    considered = {r["ticker"] for r in news_targets} | {r["ticker"] for r in targets if (r.get("changePct") or 0) > DEMAND_MIN_PCT}
+    # Score the news-target set (and any leftover shortlist names) into lists.
+    seen: set[str] = set()
+    for rec in sorted(by.values(), key=lambda r: -(r.get("changePct") or 0)):
+        ticker = rec["ticker"]
+        if ticker in seen:
+            continue
+        if rec.get("rvol") is None and rec.get("relativeVolume") is not None:
+            rec["rvol"] = rec["relativeVolume"]
+            rec["rvolSource"] = rec.get("rvolSource") or "finviz-avg"
+        news, news_ok = news_map.get(ticker, (None, False))
+        row = score(rec, prior_close, news, news_ok)
+        # Only emit rows we actually evaluated enough to trust, or that clearly pass 4+ quantitative.
+        if ticker not in news_map and row["passed"] < 4:
+            continue
+        seen.add(ticker)
+        if row["passed"] == 5:
+            meets5.append(row)
+        elif row["passed"] == 4:
+            near.append(row)
+
+    meets5.sort(key=lambda r: (-(r.get("changePct") or 0), -(r.get("rvol") or 0)))
+    near.sort(key=lambda r: (-r["passed"], -(r.get("changePct") or 0), -(r.get("rvol") or 0)))
+
+    notes = [
+        "Demand, relative volume, price, and float follow the thresholds spoken in the video. "
+        "News is a yes/no pillar there; a headline counts here if it was published after the prior regular-session close.",
+        "The $1.50–$6 small-account price mention at 6:25 is a preference, not a hard gate. Names in that band are tagged.",
+        "When a 50-day Yahoo volume average is unavailable, RVOL falls back to Finviz average volume (typically about 3 months) and is labeled finviz-avg.",
+        "In premarket, RVOL is premarket volume divided by the 50-day full-day average, so it often reads low before the cash open.",
+        "A 4-out-of-5 near miss is listed separately. In the video, several trades were taken at 4/5 with no news catalyst.",
+    ]
+    if not finviz_ok:
+        notes.append("Finviz was unavailable for this build; universe and float may be incomplete.")
+    if not yahoo_ok:
+        notes.append("Yahoo screeners were unavailable for this build.")
+
+    return {
+        "asOfET": format_asof(now),
+        "asOfISO": now.isoformat(),
+        "session": window,
+        "sessionDate": sess["sessionDate"],
+        "priorCloseET": sess["priorCloseET"],
+        "source": SOURCE,
+        "disclaimer": DISCLAIMER,
+        "video": VIDEO,
+        "gates": GATES,
+        "notes": notes,
+        "universeCount": len(by),
+        "meets5": meets5,
+        "nearMiss": near,
+    }
+
+
+
+
+def maybe_build_mag7() -> None:
+    """Best-effort: also refresh the Mag 7 snapshot so the 30-min morning
+    routine that only invokes this script still writes data/mag7.json for WickHound Signals."""
+    script = Path(__file__).resolve().parent / "build-mag7.py"
+    if not script.exists():
+        return
+    import subprocess
+    r = subprocess.run([sys.executable, str(script)], cwd=str(Path(__file__).resolve().parent.parent))
+    if r.returncode != 0:
+        eprint("mag7 snapshot build failed; five-pillars was still written")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Build the WickHound Signals 5 Pillars snapshot JSON")
+    parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--skip-mag7", action="store_true", help="Do not also build data/mag7.json")
+    args = parser.parse_args()
+    data = build()
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = args.out.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    # Sanity
+    assert data.get("asOfET") and "ET" in data["asOfET"]
+    assert isinstance(data.get("meets5"), list) and isinstance(data.get("nearMiss"), list)
+    tmp.replace(args.out)
+    eprint(
+        f"wrote {args.out} as of {data['asOfET']}: "
+        f"{len(data['meets5'])} meet 5/5, {len(data['nearMiss'])} near-miss 4/5 "
+        f"(universe {data['universeCount']})"
+    )
+    if not args.skip_mag7:
+        maybe_build_mag7()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
