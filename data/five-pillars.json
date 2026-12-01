@@ -1,6 +1,6 @@
 {
-  "asOfET": "10:26 AM ET, Dec 1, 2026",
-  "asOfISO": "2026-12-01T10:26:59.006804-05:00",
+  "asOfET": "10:43 AM ET, Dec 1, 2026",
+  "asOfISO": "2026-12-01T10:43:22.369860-05:00",
   "session": "regular",
   "sessionDate": "2026-12-01",
   "priorCloseET": "4:00 PM ET, Nov 30, 2026",
@@ -53,22 +53,22 @@
   },
   "notes": [
     "Demand, relative volume, price, and float follow the thresholds spoken in the video. News is a yes/no pillar there; a headline counts here if it was published after the prior regular-session close.",
-    "The $1.50–$6 small-account price mention at 6:25 is a preference, not a hard gate. Names in that band are tagged.",
-    "When a 50-day Yahoo volume average is unavailable, RVOL falls back to Finviz average volume (typically about 3 months) and is labeled finviz-avg.",
+    "Demand uses the extended-hours last price versus the prior regular-session close in premarket and after hours.",
+    "When a 50-day Yahoo volume average is unavailable, RVOL falls back to Finviz average volume and is labeled finviz-avg.",
     "In premarket, RVOL is premarket volume divided by the 50-day full-day average, so it often reads low before the cash open.",
-    "A 4-out-of-5 near miss is listed separately. In the video, several trades were taken at 4/5 with no news catalyst."
+    "This snapshot was written by the 3-of-5 alert scanner. A 3-out-of-5 watch list is in meets3."
   ],
-  "universeCount": 288,
+  "universeCount": 525,
   "meets5": [
     {
       "ticker": "BIAF",
       "name": "BioAffinity Technologies Inc",
-      "price": 2.0508,
-      "changePct": 38.57,
-      "volume": 4478815,
+      "price": 2.215,
+      "changePct": 49.66,
+      "volume": 12924534,
       "avgVolume50d": 873996,
-      "rvol": 5.43,
-      "rvolSource": "yahoo-50d",
+      "rvol": 14.79,
+      "rvolSource": "yahoo-50d-cache",
       "floatMillion": 1.81,
       "session": "regular",
       "exchange": null,
@@ -89,18 +89,19 @@
         "source": "Yahoo Finance",
         "timeET": "9:06 AM ET",
         "timeISO": "2026-12-01T09:06:00-05:00"
-      }
+      },
+      "sessionLabel": "regular"
     },
     {
-      "ticker": "PARA",
-      "name": "Parabolic Technologies Inc",
-      "price": 2.9379,
-      "changePct": 19.91,
-      "volume": 16584689,
-      "avgVolume50d": 400374,
-      "rvol": 41.44,
-      "rvolSource": "yahoo-50d",
-      "floatMillion": 0.0,
+      "ticker": "BTLN",
+      "name": "Brightline Interactive Inc",
+      "price": 2.97,
+      "changePct": 14.45,
+      "volume": 177449,
+      "avgVolume50d": 23848,
+      "rvol": 7.44,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": 1.82,
       "session": "regular",
       "exchange": null,
       "country": "USA",
@@ -115,24 +116,25 @@
       "passed": 5,
       "failed": [],
       "news": {
-        "headline": "ConnectAndSell Launches the CAS AI Dashboard, a Central Command Center that Coaches, Prioritizes, and Guides Sales Teams",
-        "url": "https://finance.yahoo.com/technology/ai/articles/connectandsell-launches-cas-ai-dashboard-133000898.html?.tsrc=rss",
+        "headline": "Brightline Interactive to Provide SpatialCore to Metron, Giving AirCue Air Traffic Predictions a Shared World State",
+        "url": "https://finance.yahoo.com/technology/ai/articles/brightline-interactive-spatialcore-metron-giving-123000776.html?.tsrc=rss",
         "source": "Yahoo Finance",
-        "timeET": "8:30 AM ET",
-        "timeISO": "2026-12-01T08:30:00-05:00"
-      }
+        "timeET": "7:30 AM ET",
+        "timeISO": "2026-12-01T07:30:00-05:00"
+      },
+      "sessionLabel": "regular"
     }
   ],
   "nearMiss": [
     {
       "ticker": "JEM",
       "name": "707 Cayman Holdings Ltd",
-      "price": 5.385,
-      "changePct": 191.08,
-      "volume": 44217655,
+      "price": 5.6763,
+      "changePct": 206.83,
+      "volume": 49224094,
       "avgVolume50d": 59442,
-      "rvol": 746.39,
-      "rvolSource": "yahoo-50d",
+      "rvol": 828.1,
+      "rvolSource": "yahoo-50d-cache",
       "floatMillion": 0.14,
       "session": "regular",
       "exchange": null,
@@ -155,17 +157,18 @@
         "source": "Yahoo Finance",
         "timeET": "9:30 AM ET",
         "timeISO": "2026-09-14T09:30:00-04:00"
-      }
+      },
+      "sessionLabel": "regular"
     },
     {
       "ticker": "TRUG",
       "name": "TruGolf Holdings Inc",
-      "price": 2.07,
-      "changePct": 61.09,
-      "volume": 42058853,
+      "price": 1.925,
+      "changePct": 49.81,
+      "volume": 43736684,
       "avgVolume50d": 330385,
-      "rvol": 127.54,
-      "rvolSource": "yahoo-50d",
+      "rvol": 132.38,
+      "rvolSource": "yahoo-50d-cache",
       "floatMillion": 0.25,
       "session": "regular",
       "exchange": null,
@@ -174,31 +177,32 @@
       "pillars": {
         "demand": true,
         "rvol": true,
-        "news": false,
-        "price": true,
+        "news": true,
+        "price": false,
         "float": true
       },
       "passed": 4,
       "failed": [
-        "news"
+        "price"
       ],
       "news": {
-        "headline": "TruGolf Reports Record Thanksgiving Weekend Sales, Up 302% Year Over Year",
-        "url": "https://finance.yahoo.com/markets/stocks/articles/trugolf-reports-record-thanksgiving-weekend-204500567.html?.tsrc=rss",
+        "headline": "BC-Most Active Stocks",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/bc-most-active-stocks-153018148.html?.tsrc=rss",
         "source": "Yahoo Finance",
-        "timeET": "3:45 PM ET",
-        "timeISO": "2026-11-30T15:45:00-05:00"
-      }
+        "timeET": "10:30 AM ET",
+        "timeISO": "2026-12-01T10:30:18-05:00"
+      },
+      "sessionLabel": "regular"
     },
     {
       "ticker": "TPST",
       "name": "Tempest Therapeutics Inc",
-      "price": 0.4326,
-      "changePct": 42.68,
-      "volume": 225374148,
+      "price": 0.4317,
+      "changePct": 42.38,
+      "volume": 229787589,
       "avgVolume50d": 1083522,
-      "rvol": 208.23,
-      "rvolSource": "yahoo-50d",
+      "rvol": 212.07,
+      "rvolSource": "yahoo-50d-cache",
       "floatMillion": 12.07,
       "session": "regular",
       "exchange": null,
@@ -216,55 +220,23 @@
         "price"
       ],
       "news": {
-        "headline": "Tempest Therapeutics Reports Positive Initial Phase 1 Results for TPST-4903 Dual-Targeting In Vivo CAR-T in Relapsed or Refractory Multiple Myeloma",
-        "url": "https://finance.yahoo.com/healthcare/articles/tempest-therapeutics-reports-positive-initial-131100903.html?.tsrc=rss",
+        "headline": "BC-Most Active Stocks",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/bc-most-active-stocks-153018148.html?.tsrc=rss",
         "source": "Yahoo Finance",
-        "timeET": "8:11 AM ET",
-        "timeISO": "2026-12-01T08:11:00-05:00"
-      }
-    },
-    {
-      "ticker": "ZOAR",
-      "name": "Zoar Ltd",
-      "price": 3.18,
-      "changePct": 18.66,
-      "volume": 5713,
-      "avgVolume50d": 20812,
-      "rvol": 0.27,
-      "rvolSource": "yahoo-50d",
-      "floatMillion": 7.91,
-      "session": "regular",
-      "exchange": null,
-      "country": "Cayman Islands",
-      "smallAccountPrice": true,
-      "pillars": {
-        "demand": true,
-        "rvol": false,
-        "news": true,
-        "price": true,
-        "float": true
+        "timeET": "10:30 AM ET",
+        "timeISO": "2026-12-01T10:30:18-05:00"
       },
-      "passed": 4,
-      "failed": [
-        "rvol"
-      ],
-      "news": {
-        "headline": "ZOAR: Initiating Coverage of Zoar Limited; Building a Global Pharmaceutical Supply Platform",
-        "url": "https://finance.yahoo.com/healthcare/articles/zoar-initiating-coverage-zoar-limited-090500181.html?.tsrc=rss",
-        "source": "Yahoo Finance",
-        "timeET": "4:05 AM ET",
-        "timeISO": "2026-12-01T04:05:00-05:00"
-      }
+      "sessionLabel": "regular"
     },
     {
       "ticker": "SRTM",
       "name": "Stratum Holdings Corp",
-      "price": 0.292,
-      "changePct": 16.8,
-      "volume": 85196036,
+      "price": 0.297,
+      "changePct": 18.8,
+      "volume": 86434800,
       "avgVolume50d": 896206,
-      "rvol": 95.12,
-      "rvolSource": "yahoo-50d",
+      "rvol": 96.45,
+      "rvolSource": "yahoo-50d-cache",
       "floatMillion": 0.43,
       "session": "regular",
       "exchange": null,
@@ -287,50 +259,18 @@
         "source": "Yahoo Finance",
         "timeET": "7:45 AM ET",
         "timeISO": "2026-12-01T07:45:00-05:00"
-      }
-    },
-    {
-      "ticker": "OESX",
-      "name": "Orion Energy Systems Inc",
-      "price": 12.32,
-      "changePct": 14.18,
-      "volume": 33965,
-      "avgVolume50d": 42196,
-      "rvol": 0.8,
-      "rvolSource": "yahoo-50d",
-      "floatMillion": 3.42,
-      "session": "regular",
-      "exchange": null,
-      "country": "USA",
-      "smallAccountPrice": false,
-      "pillars": {
-        "demand": true,
-        "rvol": false,
-        "news": true,
-        "price": true,
-        "float": true
       },
-      "passed": 4,
-      "failed": [
-        "rvol"
-      ],
-      "news": {
-        "headline": "Orion Adds a Third Campus and Expands at Another in Accelerating Roll-Out for Global Data Center Operator; Deployments Mark Continuing Expansion of Hyperscaler’s Multimillion-Dollar Initiative",
-        "url": "https://finance.yahoo.com/energy/articles/orion-adds-third-campus-expands-132800987.html?.tsrc=rss",
-        "source": "Yahoo Finance",
-        "timeET": "8:28 AM ET",
-        "timeISO": "2026-12-01T08:28:00-05:00"
-      }
+      "sessionLabel": "regular"
     },
     {
       "ticker": "BNAI",
       "name": "Brand Engagement Network Inc",
-      "price": 11.97,
-      "changePct": 11.56,
-      "volume": 2133571,
+      "price": 12.66,
+      "changePct": 17.99,
+      "volume": 2339559,
       "avgVolume50d": 1944646,
-      "rvol": 1.1,
-      "rvolSource": "yahoo-50d",
+      "rvol": 1.2,
+      "rvolSource": "yahoo-50d-cache",
       "floatMillion": 5.22,
       "session": "regular",
       "exchange": null,
@@ -353,17 +293,52 @@
         "source": "Yahoo Finance",
         "timeET": "9:25 AM ET",
         "timeISO": "2026-12-01T09:25:00-05:00"
-      }
+      },
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "ZOAR",
+      "name": "Zoar Ltd",
+      "price": 3.1516,
+      "changePct": 17.6,
+      "volume": 35485,
+      "avgVolume50d": 20812,
+      "rvol": 1.7,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": 7.91,
+      "session": "regular",
+      "exchange": null,
+      "country": "Cayman Islands",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": true,
+        "price": true,
+        "float": true
+      },
+      "passed": 4,
+      "failed": [
+        "rvol"
+      ],
+      "news": {
+        "headline": "ZOAR: Initiating Coverage of Zoar Limited; Building a Global Pharmaceutical Supply Platform",
+        "url": "https://finance.yahoo.com/healthcare/articles/zoar-initiating-coverage-zoar-limited-090500181.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "4:05 AM ET",
+        "timeISO": "2026-12-01T04:05:00-05:00"
+      },
+      "sessionLabel": "regular"
     },
     {
       "ticker": "REA",
       "name": "Rare Earths Americas Inc",
-      "price": 4.305,
-      "changePct": 11.24,
-      "volume": 72447,
+      "price": 4.44,
+      "changePct": 14.73,
+      "volume": 80835,
       "avgVolume50d": 176844,
-      "rvol": 0.41,
-      "rvolSource": "yahoo-50d",
+      "rvol": 0.46,
+      "rvolSource": "yahoo-50d-cache",
       "floatMillion": 10.74,
       "session": "regular",
       "exchange": null,
@@ -386,7 +361,1073 @@
         "source": "Yahoo Finance",
         "timeET": "8:36 AM ET",
         "timeISO": "2026-12-01T08:36:43-05:00"
-      }
+      },
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "OESX",
+      "name": "Orion Energy Systems Inc",
+      "price": 12.3,
+      "changePct": 13.99,
+      "volume": 35576,
+      "avgVolume50d": 42196,
+      "rvol": 0.84,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": 3.42,
+      "session": "regular",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": true,
+        "price": true,
+        "float": true
+      },
+      "passed": 4,
+      "failed": [
+        "rvol"
+      ],
+      "news": {
+        "headline": "Orion Adds a Third Campus and Expands at Another in Accelerating Roll-Out for Global Data Center Operator; Deployments Mark Continuing Expansion of Hyperscaler’s Multimillion-Dollar Initiative",
+        "url": "https://finance.yahoo.com/energy/articles/orion-adds-third-campus-expands-132800987.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "8:28 AM ET",
+        "timeISO": "2026-12-01T08:28:00-05:00"
+      },
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "PARA",
+      "name": "Parabolic Technologies Inc",
+      "price": 2.78,
+      "changePct": 13.47,
+      "volume": 16941648,
+      "avgVolume50d": 36947820,
+      "rvol": 0.46,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": 0.0,
+      "session": "regular",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": true,
+        "price": true,
+        "float": true
+      },
+      "passed": 4,
+      "failed": [
+        "rvol"
+      ],
+      "news": {
+        "headline": "ConnectAndSell Launches the CAS AI Dashboard, a Central Command Center that Coaches, Prioritizes, and Guides Sales Teams",
+        "url": "https://finance.yahoo.com/technology/ai/articles/connectandsell-launches-cas-ai-dashboard-133000898.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "8:30 AM ET",
+        "timeISO": "2026-12-01T08:30:00-05:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "LYEL",
+      "name": "Lyell Immunopharma Inc",
+      "price": 18.52,
+      "changePct": 12.72,
+      "volume": 66993,
+      "avgVolume50d": 202584,
+      "rvol": 0.33,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": 8.89,
+      "session": "regular",
+      "exchange": "NasdaqGS",
+      "country": "USA",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": true,
+        "price": true,
+        "float": true
+      },
+      "passed": 4,
+      "failed": [
+        "rvol"
+      ],
+      "news": {
+        "headline": "Lyell Immunopharma’s Ronde-Cel Granted FDA Breakthrough Therapy Designation for the Treatment of Relapsed/Refractory Large B-Cell Lymphoma",
+        "url": "https://finance.yahoo.com/healthcare/articles/lyell-immunopharma-ronde-cel-granted-130000290.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "8:00 AM ET",
+        "timeISO": "2026-12-01T08:00:00-05:00"
+      },
+      "sessionLabel": "regular"
+    }
+  ],
+  "meets3": [
+    {
+      "ticker": "GLAS",
+      "name": "Glass House Brands Inc",
+      "price": 1.9323,
+      "changePct": 63.75,
+      "volume": 15174596,
+      "avgVolume50d": 2568256,
+      "rvol": 5.91,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": "NYSE",
+      "country": "USA",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": true,
+        "news": true,
+        "price": false,
+        "float": false
+      },
+      "passed": 3,
+      "failed": [
+        "price",
+        "float"
+      ],
+      "news": {
+        "headline": "Glass House Brands Promotes Graham Farrar to Chief Executive Officer",
+        "url": "https://finance.yahoo.com/small-business/articles/glass-house-brands-promotes-graham-123000620.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "7:30 AM ET",
+        "timeISO": "2026-12-01T07:30:00-05:00"
+      },
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "OMH",
+      "name": "Ohmyswift Ltd",
+      "price": 6.9,
+      "changePct": 61.21,
+      "volume": 15170885,
+      "avgVolume50d": 6180606,
+      "rvol": 2.45,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": null,
+      "country": "Singapore",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": false,
+        "price": true,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "news"
+      ],
+      "news": {
+        "headline": "Ohmyhome Limited Regains Compliance with Nasdaq Minimum Closing Bid Price Rule",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/ohmyhome-limited-regains-compliance-nasdaq-120000647.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "8:00 AM ET",
+        "timeISO": "2026-09-17T08:00:00-04:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "ABTC",
+      "name": "American Bitcoin Corp",
+      "price": 5.83,
+      "changePct": 44.67,
+      "volume": 4087400,
+      "avgVolume50d": 1047400,
+      "rvol": 3.9,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": true,
+        "price": true,
+        "float": false
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "float"
+      ],
+      "news": {
+        "headline": "Hut 8 To Takeover American Bitcoin’s Crypto Mining Sites",
+        "url": "https://www.cryptoprowl.com/releases/hut-8-to-takeover-american-bitcoins-crypto-mining-sites-8161?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "9:39 AM ET",
+        "timeISO": "2026-12-01T09:39:00-05:00"
+      },
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "AMBR",
+      "name": "Amber International Holding Ltd ADR",
+      "price": 0.8625,
+      "changePct": 34.22,
+      "volume": 20367227,
+      "avgVolume50d": 136324,
+      "rvol": 149.4,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": null,
+      "country": "Singapore",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": true,
+        "news": true,
+        "price": false,
+        "float": false
+      },
+      "passed": 3,
+      "failed": [
+        "price",
+        "float"
+      ],
+      "news": {
+        "headline": "What Amber International (AMBR) Said on Its Q3 Earnings Call",
+        "url": "https://www.marketbeat.com/instant-alerts/transcript-what-amber-international-ambr-said-on-its-q3-earnings-call-2026-12-01/?utm_source=yahoofinance&utm_medium=yahoofinance&.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "10:13 AM ET",
+        "timeISO": "2026-12-01T10:13:57-05:00"
+      },
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "TDIC",
+      "name": "Dreamland Ltd",
+      "price": 1.7474,
+      "changePct": 29.44,
+      "volume": 19471598,
+      "avgVolume50d": 1876120,
+      "rvol": 10.38,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": null,
+      "country": "Hong Kong",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": true,
+        "news": false,
+        "price": false,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "news",
+        "price"
+      ],
+      "news": {
+        "headline": "Compromised Advisor Credentials Used in Pump-and-Dump Schemes",
+        "url": "https://www.wealthmanagement.com/regulation-compliance/doj-seizes-195m-from-cyber-pump-and-dump-schemes?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "1:02 PM ET",
+        "timeISO": "2026-07-01T13:02:36-04:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "TAOX",
+      "name": "TAO Synergies Inc",
+      "price": 2.18,
+      "changePct": 26.74,
+      "volume": 101362,
+      "avgVolume50d": 172920,
+      "rvol": 0.59,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": false,
+        "price": true,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "news"
+      ],
+      "news": {
+        "headline": "TAO Synergies Introduces AskLinus, a Self-Improving, Cost-Efficient Frontier AI System Leveraging Bittensor's Decentralized AI Network",
+        "url": "https://finance.yahoo.com/technology/ai/articles/tao-synergies-introduces-asklinus-self-141500968.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "9:15 AM ET",
+        "timeISO": "2026-11-30T09:15:00-05:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "LOOP",
+      "name": "Loop Industries Inc",
+      "price": 0.1551,
+      "changePct": 24.08,
+      "volume": 71874729,
+      "avgVolume50d": 2533104,
+      "rvol": 28.37,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": null,
+      "country": "Canada",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": true,
+        "news": true,
+        "price": false,
+        "float": false
+      },
+      "passed": 3,
+      "failed": [
+        "price",
+        "float"
+      ],
+      "news": {
+        "headline": "BC-Most Active Stocks",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/bc-most-active-stocks-153018148.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "10:30 AM ET",
+        "timeISO": "2026-12-01T10:30:18-05:00"
+      },
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "LAES",
+      "name": "SEALSQ Corp",
+      "price": 2.15,
+      "changePct": 23.56,
+      "volume": 21799776,
+      "avgVolume50d": 7101318,
+      "rvol": 3.07,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": "NasdaqGS",
+      "country": "Switzerland",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": true,
+        "price": true,
+        "float": false
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "float"
+      ],
+      "news": {
+        "headline": "SEALSQ Finds No Practical Impact on Its Products from Anthropic’s Post-Quantum Cryptography Research",
+        "url": "https://finance.yahoo.com/technology/ai/articles/sealsq-finds-no-practical-impact-142000443.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "9:20 AM ET",
+        "timeISO": "2026-12-01T09:20:00-05:00"
+      },
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "AGIG",
+      "name": "Abundia Global Impact Group Inc",
+      "price": 0.6477,
+      "changePct": 20.39,
+      "volume": 79085,
+      "avgVolume50d": 112898,
+      "rvol": 0.7,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": true,
+        "price": false,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "price"
+      ],
+      "news": {
+        "headline": "Abundia Global Impact Group Secures Second Feedstock Supply Partnership for Cedar Port Waste to Fuels Facility",
+        "url": "https://finance.yahoo.com/energy/articles/abundia-global-impact-group-secures-133000833.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "8:30 AM ET",
+        "timeISO": "2026-12-01T08:30:00-05:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "WKHS",
+      "name": "Workhorse Group Inc",
+      "price": 3.505,
+      "changePct": 19.62,
+      "volume": 370358,
+      "avgVolume50d": 331430,
+      "rvol": 1.12,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": false,
+        "price": true,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "news"
+      ],
+      "news": {
+        "headline": "Workhorse Expands Canadian Dealer Network, Partners with BDS Fleet Service to Sell and Service All-electric W56 Step Vans in Ontario",
+        "url": "https://finance.yahoo.com/technology/articles/workhorse-expands-canadian-dealer-network-120000439.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "7:00 AM ET",
+        "timeISO": "2026-11-18T07:00:00-05:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "GRDX",
+      "name": "GridAI Power Corp",
+      "price": 4.0,
+      "changePct": 18.69,
+      "volume": 57493,
+      "avgVolume50d": 124086,
+      "rvol": 0.46,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": false,
+        "price": true,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "news"
+      ],
+      "news": {
+        "headline": "GridAI Technologies Corp. Changes Name to GridAI Power Corp., Reflecting Transformation into Integrated AI Power Infrastructure Company",
+        "url": "https://finance.yahoo.com/energy/articles/gridai-technologies-corp-changes-name-130000376.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "8:00 AM ET",
+        "timeISO": "2026-11-24T08:00:00-05:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "SKIN",
+      "name": "SkinHealth Systems Inc",
+      "price": 14.97,
+      "changePct": 18.62,
+      "volume": 26272,
+      "avgVolume50d": 56767,
+      "rvol": 0.46,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": false,
+        "price": true,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "news"
+      ],
+      "news": {
+        "headline": "Investing in SkinHealth Systems Inc. (SKIN)? Don't Miss Assessing Its International Revenue Trends",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/investing-skinhealth-systems-inc-skin-131507062.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "8:15 AM ET",
+        "timeISO": "2026-11-09T08:15:07-05:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "INFQ",
+      "name": "Infleqtion Inc",
+      "price": 8.4889,
+      "changePct": 16.61,
+      "volume": 6465009,
+      "avgVolume50d": 7039902,
+      "rvol": 0.92,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": "NYSE",
+      "country": "USA",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": true,
+        "price": true,
+        "float": false
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "float"
+      ],
+      "news": {
+        "headline": "Infleqtion gains 14% on expanded Nvidia quantum-GPU research collaboration",
+        "url": "https://finance.yahoo.com/technology/ai/articles/infleqtion-gains-14-expanded-nvidia-140043018.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "9:00 AM ET",
+        "timeISO": "2026-12-01T09:00:43-05:00"
+      },
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "CEPL",
+      "name": "Capstone Energy+ Inc",
+      "price": 3.02,
+      "changePct": 16.15,
+      "volume": 68814,
+      "avgVolume50d": 383526,
+      "rvol": 0.18,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": true,
+        "price": true,
+        "float": false
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "float"
+      ],
+      "news": {
+        "headline": "Capstone Energy+ (CGRN) Stock Fair Value Moves Lower After Refinancing And Softer Growth Views",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/capstone-energy-cgrn-stock-fair-090730306.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "4:07 AM ET",
+        "timeISO": "2026-12-01T04:07:30-05:00"
+      },
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "XRPN",
+      "name": "Evernorth Holdings Inc",
+      "price": 8.9688,
+      "changePct": 15.58,
+      "volume": 129311,
+      "avgVolume50d": 1125940,
+      "rvol": 0.11,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": false,
+        "price": true,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "news"
+      ],
+      "news": {
+        "headline": "Ripple News: Will Evernorth’s XRPN Debut on Nasdaq This Oct 12?",
+        "url": "https://www.coinspeaker.com/ripple-news-xrp-treasury-merger-dates/?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "7:15 AM ET",
+        "timeISO": "2026-10-07T07:15:11-04:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "GFAI",
+      "name": "Guardforce AI Co Ltd",
+      "price": 3.455,
+      "changePct": 15.55,
+      "volume": 11435,
+      "avgVolume50d": 15449,
+      "rvol": 0.74,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": null,
+      "country": "Singapore",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": false,
+        "price": true,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "news"
+      ],
+      "news": {
+        "headline": "Guardforce AI Signs Agreement to Subscribe for 60% Interest of Leyo to Build DVGO’s AI-Native Service Provider Network",
+        "url": "https://finance.yahoo.com/technology/ai/articles/guardforce-ai-signs-agreement-subscribe-133000634.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "8:30 AM ET",
+        "timeISO": "2026-11-30T08:30:00-05:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "BYND",
+      "name": "Beyond Meat Inc",
+      "price": 5.3723,
+      "changePct": 15.53,
+      "volume": 706740,
+      "avgVolume50d": 1219992,
+      "rvol": 0.58,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": "NasdaqGS",
+      "country": "USA",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": false,
+        "price": true,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "news"
+      ],
+      "news": {
+        "headline": "Beyond Meat Stock Rockets 20% as Big Event Looms",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/beyond-meat-stock-rockets-20-170514407.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "12:05 PM ET",
+        "timeISO": "2026-11-26T12:05:14-05:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "ARAY",
+      "name": "Accuray Inc",
+      "price": 3.57,
+      "changePct": 14.79,
+      "volume": 98989,
+      "avgVolume50d": 266351,
+      "rvol": 0.37,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": false,
+        "price": true,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "news"
+      ],
+      "news": {
+        "headline": "Accuray Closes TCW Transaction, Strengthening Balance Sheet to Support Long-Term Value Growth",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/accuray-closes-tcw-transaction-strengthening-221000780.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "5:10 PM ET",
+        "timeISO": "2026-11-13T17:10:00-05:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "CIFR",
+      "name": "Cipher Digital Inc",
+      "price": 7.245,
+      "changePct": 14.64,
+      "volume": 21283501,
+      "avgVolume50d": 47775964,
+      "rvol": 0.45,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": "NasdaqGS",
+      "country": "USA",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": true,
+        "price": true,
+        "float": false
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "float"
+      ],
+      "news": {
+        "headline": "Could Cipher Digital Actually Climb 201%? Or Is Rosenblatt Totally Wrong?",
+        "url": "https://www.tikr.com/blog/could-cipher-digital-actually-climb-201-or-is-rosenblatt-totally-wrong?ref=yahoofinance&tlnk=yf-261201-mfmrv3cr&.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "8:35 AM ET",
+        "timeISO": "2026-12-01T08:35:24-05:00"
+      },
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "XCUR",
+      "name": "Exicure Inc",
+      "price": 1.92,
+      "changePct": 14.29,
+      "volume": 307219,
+      "avgVolume50d": 126786,
+      "rvol": 2.42,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": true,
+        "price": false,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "price"
+      ],
+      "news": {
+        "headline": "Exicure, Inc. Announces Closing of US$1.1 Million Private Placement and Regained Compliance with Nasdaq Stockholders’ Equity Requirement",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/exicure-inc-announces-closing-us-090100018.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "4:01 AM ET",
+        "timeISO": "2026-12-01T04:01:00-05:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "TREO",
+      "name": "Tactical Resources Corp",
+      "price": 2.68,
+      "changePct": 13.8,
+      "volume": 35880,
+      "avgVolume50d": 85138,
+      "rvol": 0.42,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": true,
+        "price": true,
+        "float": false
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "float"
+      ],
+      "news": {
+        "headline": "Tactical Resources Appoints Wall Street Investment Veteran Hilary Kramer as Strategic Advisor",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/tactical-resources-appoints-wall-street-133000714.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "8:30 AM ET",
+        "timeISO": "2026-12-01T08:30:00-05:00"
+      },
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "SNWV",
+      "name": "Sanuwave Health Inc",
+      "price": 2.245,
+      "changePct": 13.38,
+      "volume": 23369,
+      "avgVolume50d": 84690,
+      "rvol": 0.28,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": false,
+        "price": true,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "news"
+      ],
+      "news": {
+        "headline": "SANUWAVE Health (SNWV) Q3 2026 Earnings Call Transcript",
+        "url": "https://www.fool.com/earnings/call-transcripts/2026/11/11/sanuwave-health-snwv-q3-2026-earnings-call-transcript/?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "3:34 PM ET",
+        "timeISO": "2026-11-11T15:34:16-05:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "DJT",
+      "name": "Trump Media & Technology Group Corp",
+      "price": 4.6412,
+      "changePct": 13.2,
+      "volume": 3789457,
+      "avgVolume50d": 5874664,
+      "rvol": 0.65,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": true,
+        "price": true,
+        "float": false
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "float"
+      ],
+      "news": {
+        "headline": "Trump Media Rises 9% After Retiring $883.5 Million in Notes Ahead of TAE Merger Vote; Rumble Gains 4%, Meta Holds Steady",
+        "url": "https://247wallst.com/investing/2026/12/01/trump-media-rises-9-after-retiring-883-5-million-in-notes-ahead-of-tae-merger-vote-rumble-gains-4-meta-holds-steady/?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "10:07 AM ET",
+        "timeISO": "2026-12-01T10:07:19-05:00"
+      },
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "JXG",
+      "name": "JX Luxventure Group Inc",
+      "price": 15.06,
+      "changePct": 12.81,
+      "volume": 327,
+      "avgVolume50d": 28386,
+      "rvol": 0.01,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": null,
+      "country": "China",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": false,
+        "price": true,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "news"
+      ],
+      "news": {
+        "headline": "JXG FIRST HALF YEAR FINANCIAL REPORT 2026",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/jxg-first-half-financial-report-140000560.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "9:00 AM ET",
+        "timeISO": "2026-11-12T09:00:00-05:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "FCEL",
+      "name": "Fuelcell Energy Inc",
+      "price": 9.395,
+      "changePct": 12.38,
+      "volume": 2808535,
+      "avgVolume50d": 6010306,
+      "rvol": 0.47,
+      "rvolSource": "yahoo-50d",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": true,
+        "price": true,
+        "float": false
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "float"
+      ],
+      "news": {
+        "headline": "Bloom Energy Climbs 7% as Elon Musk’s SpaceX Taps It for 4.3 Gigawatts at Texas AI Campus; FuelCell Energy Rallies 7%, Plug Power Gains 3%",
+        "url": "https://247wallst.com/investing/2026/12/01/bloom-energy-climbs-7-as-elon-musks-spacex-taps-it-for-4-3-gigawatts-at-texas-ai-campus-fuelcell-energy-rallies-7-plug-power-gains-3/?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "9:06 AM ET",
+        "timeISO": "2026-12-01T09:06:01-05:00"
+      },
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "CUE",
+      "name": "Cue Biopharma Inc",
+      "price": 9.1618,
+      "changePct": 12.28,
+      "volume": 246038,
+      "avgVolume50d": 947850,
+      "rvol": 0.26,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": false,
+        "price": true,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "news"
+      ],
+      "news": {
+        "headline": "Cue Biopharma (CUE) Stock Fair Value Moves Lower As CUE 221 Debate Clouds Outlook",
+        "url": "https://finance.yahoo.com/healthcare/articles/cue-biopharma-cue-stock-fair-090742078.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "4:07 AM ET",
+        "timeISO": "2026-11-20T04:07:42-05:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "regular"
+    },
+    {
+      "ticker": "IREN",
+      "name": "IREN Ltd",
+      "price": 16.715,
+      "changePct": 12.26,
+      "volume": 40437918,
+      "avgVolume50d": 64709486,
+      "rvol": 0.62,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "regular",
+      "exchange": "NasdaqGS",
+      "country": "Australia",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": true,
+        "price": true,
+        "float": false
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "float"
+      ],
+      "news": {
+        "headline": "BC-Most Active Stocks",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/bc-most-active-stocks-153018148.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "10:30 AM ET",
+        "timeISO": "2026-12-01T10:30:18-05:00"
+      },
+      "sessionLabel": "regular"
     }
   ]
 }
