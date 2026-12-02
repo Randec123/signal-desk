@@ -36,16 +36,24 @@ shares outstanding), Yahoo 1m chart with pre/post (live price and cumulative
 volume), Yahoo daily chart (50-day avg volume, prior close, day count, splits,
 200 SMA, resistance), Yahoo Finance RSS (news).
 
-  python3 /workspace/signal-desk/tools/low-float-momo-scan.py            # live run, writes dedupe state
-  python3 /workspace/signal-desk/tools/low-float-momo-scan.py --dry-run  # print hits, do not write alert state
+  python3 /workspace/signal-desk/tools/low-float-momo-scan.py            # live run, writes dedupe state + data/low-float-momo.json
+  python3 /workspace/signal-desk/tools/low-float-momo-scan.py --dry-run  # print hits, do not write alert state or snapshot
   python3 /workspace/signal-desk/tools/low-float-momo-scan.py --force    # ignore the 07:00-11:00 ET weekday guard
+  python3 /workspace/signal-desk/tools/low-float-momo-scan.py --publish  # also commit+push data/low-float-momo.json only
+
+Stdout alert behavior is unchanged: one line per new/new-leg/news-now hit, silence otherwise.
+Each live run also writes data/low-float-momo.json (today's hits for the #lowfloat tab).
+Use --publish on the 7-11 AM ET routine so the tab updates every cycle instead of waiting for the hourly publish.sh.
 """
 from __future__ import annotations
 
 import argparse
+import base64
 import importlib.util
 import json
+import os
 import re
+import subprocess
 import sys
 import time
 import traceback
@@ -57,6 +65,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 STATE_DIR = ROOT / "state"
+SNAPSHOT_PATH = ROOT / "data" / "low-float-momo.json"
 sys.path.insert(0, str(HERE))
 
 # ---- criteria -------------------------------------------------------------
@@ -290,6 +299,119 @@ def fmt_float_m(f: float) -> str:
     return f"{f:.2f}M" if f < 1 else f"{f:.1f}M"
 
 
+def normalize_alert_type(tag: str | None) -> str:
+    text = str(tag or "NEW")
+    if text.startswith("NEW LEG"):
+        return "NEW LEG"
+    if text.startswith("NEWS NOW"):
+        return "NEWS NOW"
+    return "NEW"
+
+
+def first_flagged_iso(session_str: str, time_et: str | None, now: datetime, tz) -> str:
+    if not time_et:
+        return now.isoformat()
+    m = re.match(r"^\s*(\d{1,2}):(\d{2})\s*(AM|PM)", str(time_et), re.I)
+    if not m:
+        return now.isoformat()
+    hour = int(m.group(1)) % 12
+    if m.group(3).upper() == "PM":
+        hour += 12
+    minute = int(m.group(2))
+    try:
+        day = date.fromisoformat(session_str)
+        return datetime(day.year, day.month, day.day, hour, minute, tzinfo=tz).isoformat()
+    except ValueError:
+        return now.isoformat()
+
+
+def test_data_note(fp, now, window: str, in_window: bool, forced: bool) -> str | None:
+    if not forced or in_window:
+        return None
+    stamp = fp.format_asof(now)
+    if window in ("after-hours", "closed"):
+        return f"After-hours test data as of {stamp}"
+    if window == "premarket":
+        return f"Premarket test data as of {stamp} (scanner window is 7–11 AM ET)"
+    return f"Test data as of {stamp} (outside the 7–11 AM ET weekday window)"
+
+
+def session_label(window: str) -> str:
+    return {
+        "premarket": "premarket",
+        "regular": "regular session",
+        "after-hours": "after hours",
+        "closed": "closed",
+    }.get(window, window or "")
+
+
+def publish_low_float_json(as_of: str) -> bool:
+    """Commit and push only data/low-float-momo.json. Stash other dirty files first."""
+    token = os.environ.get("GH_TOKEN") or ""
+    if not token:
+        eprint("--publish: GH_TOKEN not set; wrote data/low-float-momo.json but did not push")
+        return False
+    rel = "data/low-float-momo.json"
+    if not (ROOT / rel).is_file():
+        eprint("--publish: snapshot file missing")
+        return False
+
+    def git(*args, check=True):
+        return subprocess.run(
+            ["git", *args],
+            cwd=ROOT,
+            check=check,
+            capture_output=True,
+            text=True,
+        )
+
+    ident = git("config", "user.name", check=False)
+    if ident.returncode != 0 or not ident.stdout.strip():
+        git("config", "user.name", "Randec123")
+        git("config", "user.email", "350354584+Randec123@users.noreply.github.com")
+
+    porcelain = git("status", "--porcelain").stdout.splitlines()
+    other: list[str] = []
+    for line in porcelain:
+        raw = line[3:] if len(line) >= 3 else line
+        if " -> " in raw:
+            raw = raw.split(" -> ", 1)[-1]
+        raw = raw.strip().strip('"')
+        if raw and raw != rel:
+            other.append(raw)
+
+    stashed = False
+    if other:
+        stash = git("stash", "push", "-u", "-m", "low-float-momo-publish tmp", "--", *other, check=False)
+        if stash.returncode != 0:
+            eprint(f"--publish: stash failed: {(stash.stderr or stash.stdout).strip()}")
+            return False
+        stashed = "No local changes" not in ((stash.stdout or "") + (stash.stderr or ""))
+
+    try:
+        git("add", "--", rel)
+        cached = git("diff", "--cached", "--quiet", check=False)
+        if cached.returncode == 0:
+            eprint("--publish: snapshot unchanged, nothing to push")
+            return True
+        git("commit", "-q", "-m", f"Refresh Low Float scanner snapshot (as of {as_of})")
+        auth = base64.b64encode(f"x-access-token:{token}".encode()).decode()
+        header = f"AUTHORIZATION: basic {auth}"
+        git("-c", f"http.extraheader={header}", "pull", "-q", "--rebase", "origin", "main")
+        git("-c", f"http.extraheader={header}", "push", "-q", "origin", "HEAD:main")
+        eprint(f"published Low Float snapshot as of {as_of}")
+        return True
+    except subprocess.CalledProcessError as err:
+        err_text = (err.stderr or err.stdout or str(err)).strip()
+        eprint(f"--publish failed: {err_text}")
+        return False
+    finally:
+        if stashed:
+            pop = git("stash", "pop", check=False)
+            if pop.returncode != 0:
+                eprint(f"--publish: stash pop failed; stash left in place: {(pop.stderr or pop.stdout).strip()}")
+
+
 def short_headline(fp, news: dict | None, news_ok: bool) -> str:
     if not news:
         return "NO NEWS"
@@ -303,9 +425,10 @@ def short_headline(fp, news: dict | None, news_ok: bool) -> str:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Fast low-float momentum scanner (alerts only)")
-    ap.add_argument("--dry-run", action="store_true", help="print hits but do not write the dedupe state")
+    ap = argparse.ArgumentParser(description="Fast low-float momentum scanner (alerts + snapshot JSON)")
+    ap.add_argument("--dry-run", action="store_true", help="print hits but do not write the dedupe state or snapshot")
     ap.add_argument("--force", action="store_true", help="ignore the 07:00-11:00 ET weekday guard")
+    ap.add_argument("--publish", action="store_true", help="commit and push only data/low-float-momo.json after writing it")
     args = ap.parse_args()
 
     t0 = time.monotonic()
@@ -322,6 +445,8 @@ def main() -> int:
     in_window = fp.is_trading_day(now.date()) and WINDOW_START <= hm < WINDOW_END
     if not args.force and not in_window:
         eprint(f"outside 07:00-11:00 ET weekday window ({fp.format_time_et(now)}); use --force to run anyway")
+        if args.publish:
+            eprint("--publish skipped: scanner did not run, snapshot left unchanged")
         return 0
 
     eprint(f"session {window} {session_str}")
@@ -388,12 +513,35 @@ def main() -> int:
     prev_alerts: dict = state.get("alerts") or {}
     ts_now = time.time()
 
+    prev_snap_file = read_json(SNAPSHOT_PATH)
+    prev_snap_hits = [
+        h for h in (prev_snap_file.get("hits") or [])
+        if isinstance(h, dict) and h.get("ticker") and prev_snap_file.get("sessionDate") == session_str
+    ]
+    prev_snap = {h["ticker"]: h for h in prev_snap_hits}
+
+    extra = sorted((set(prev_alerts) | set(prev_snap)) - set(refreshed))
+    if extra:
+        with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+            futs = {pool.submit(refresh_ticker, fp, t, session, day_cache): t for t in extra}
+            for fut in as_completed(futs):
+                ticker = futs[fut]
+                try:
+                    refreshed[ticker] = fut.result()
+                except Exception as err:  # noqa: BLE001
+                    eprint(f"refresh {ticker}: {err}")
+        for ticker in extra:
+            r = refreshed.get(ticker)
+            if r and r.get("newFacts"):
+                day_cache[ticker] = r["newFacts"]
+
     # news: first sighting, or recheck no-news names every few minutes
+    tab_tickers = sorted(set(h["ticker"] for h in passing) | set(prev_alerts) | set(prev_snap))
     need_news = []
-    for h in passing:
-        c = news_cache.get(h["ticker"])
+    for t in tab_tickers:
+        c = news_cache.get(t)
         if not c or (not c.get("ok") and ts_now - c.get("checked", 0) >= NEWS_RECHECK_SECONDS):
-            need_news.append(h["ticker"])
+            need_news.append(t)
     prior_close = datetime.fromisoformat(sess["priorCloseISO"])
     if need_news:
         with ThreadPoolExecutor(max_workers=WORKERS) as pool:
@@ -419,29 +567,66 @@ def main() -> int:
         elif news_ok and not prev.get("hadNews"):
             new_hits.append((h, "NEWS NOW"))
 
-    # ---- enrich only the names we will print ----
-    lines: list[str] = []
-    if new_hits:
-        splits_cache = fp.load_splits_cache(session_str)
+    # Enrich every name that will appear on the tab (today's hits), not just new stdout alerts.
+    passing_by = {h["ticker"]: h for h in passing}
+    enrich_hits: list[dict] = list(passing)
+    for t in tab_tickers:
+        if t in passing_by:
+            continue
+        prev_row = prev_snap.get(t) or {}
+        prev = prev_alerts.get(t) or {}
+        r = refreshed.get(t) or {}
+        live = r.get("live") or {}
+        facts = r.get("facts") or {}
+        rec = by.get(t) or {"ticker": t, "name": prev_row.get("name"), "exchange": prev_row.get("exchange")}
+        float_m = resolve_float(rec, float_cache.get(t) or prev_row.get("floatMillion"))
+        if float_m:
+            float_cache[t] = float_m
+        price = live.get("price") if live else prev_row.get("price") or prev.get("price")
+        change = live.get("changePct") if live else prev_row.get("changePct") or prev.get("changePct")
+        volume = None
+        if live:
+            volume = max(live.get("volume") or 0, rec.get("volume") or 0)
+        else:
+            volume = prev_row.get("volume")
+        rvol = None
+        if volume and facts.get("avg50"):
+            rvol = volume / facts["avg50"]
+        elif prev_row.get("rvol") is not None:
+            rvol = prev_row.get("rvol")
+        elif prev.get("rvol") is not None:
+            rvol = prev.get("rvol")
+        enrich_hits.append({
+            "rec": rec, "ticker": t, "price": price, "changePct": change,
+            "volume": volume, "rvol": rvol, "floatM": float_m or prev_row.get("floatMillion"),
+            "bars": r.get("bars"), "facts": facts, "stillPassing": False,
+        })
+    for h in passing:
+        h["stillPassing"] = True
+        if h.get("floatM"):
+            float_cache[h["ticker"]] = h["floatM"]
 
-        def enrich(h: dict) -> tuple[str, dict]:
-            t = h["ticker"]
-            bars = h.get("bars")
-            if bars is None:
-                bars = fp.fetch_yahoo_daily(t)
-            rec = h["rec"]
-            row = {"ticker": t, "price": h["price"]}
-            fp.apply_chart_exchange(rec, bars)
-            fp.attach_stage(row, bars, session_str, available=True)
-            fp.attach_levels(row, bars, session_str, window=window, available=True)
-            if t not in splits_cache:
-                splits_cache[t] = fp.resolve_reverse_split(t, session_str, {})
-            fp.attach_reverse_split(row, t, session_str, splits_cache)
-            return t, row
+    splits_cache = fp.load_splits_cache(session_str)
+    rows: dict[str, dict] = {}
 
-        rows: dict[str, dict] = {}
+    def enrich(h: dict) -> tuple[str, dict]:
+        t = h["ticker"]
+        bars = h.get("bars")
+        if bars is None:
+            bars = fp.fetch_yahoo_daily(t)
+        rec = h.get("rec") or {"ticker": t}
+        row = {"ticker": t, "price": h.get("price")}
+        fp.apply_chart_exchange(rec, bars)
+        fp.attach_stage(row, bars, session_str, available=True)
+        fp.attach_levels(row, bars, session_str, window=window, available=True)
+        if t not in splits_cache:
+            splits_cache[t] = fp.resolve_reverse_split(t, session_str, {})
+        fp.attach_reverse_split(row, t, session_str, splits_cache)
+        return t, row
+
+    if enrich_hits:
         with ThreadPoolExecutor(max_workers=WORKERS) as pool:
-            futs = [pool.submit(enrich, h) for h, _ in new_hits]
+            futs = [pool.submit(enrich, h) for h in enrich_hits]
             for fut in as_completed(futs):
                 try:
                     t, row = fut.result()
@@ -453,41 +638,50 @@ def main() -> int:
         except OSError as err:
             eprint(f"splits cache write failed: {err}")
 
-        stamp = fp.format_time_et(now)
-        for h, tag in new_hits:
-            t = h["ticker"]
-            row = rows.get(t, {})
-            n = news_cache.get(t) or {}
-            stage = (row.get("stage") or {}).get("label") or "Day ? (unknown)"
-            rs = (row.get("reverseSplit") or {}).get("label") or "R/S unknown"
-            sma = (row.get("sma200") or {}).get("label") or ""
-            res = (row.get("resistance") or {}).get("label") or ""
-            rec = h["rec"]
-            fl = fmt_float_m(h["floatM"]) + (" (shs out)" if rec.get("floatNote") == "shs out" else "")
-            parts = [
-                f"LOW-FLOAT MOMO {stamp} [{tag}]",
-                f"{t} {pa.fmt_px(h['price'])} {h['changePct']:+.1f}%",
-                f"float {fl}",
-                f"RVOL {fmt_rvol(h['rvol'])}",
-                f"vol {fmt_vol(h['volume'])}",
-                stage,
-                rs,
-            ]
-            if sma:
-                parts.append(sma)
-            if res:
-                parts.append(res)
-            parts.append(short_headline(fp, n.get("news"), bool(n.get("ok"))))
-            parts.append(webull_quote_url(t, rec.get("exchange") or h["facts"].get("exchange")))
-            lines.append(" · ".join(parts))
-            prev_alerts[t] = {
-                "price": h["price"],
-                "changePct": h["changePct"],
-                "rvol": h["rvol"],
-                "timeET": stamp,
-                "hadNews": bool(n.get("ok")),
-                "tag": tag.split(" ")[0] + (" LEG" if tag.startswith("NEW LEG") else ""),
-            }
+    # ---- stdout lines (new / new-leg / news-now only); behavior unchanged ----
+    lines: list[str] = []
+    stamp = fp.format_time_et(now)
+    new_hit_tags = {h["ticker"]: tag for h, tag in new_hits}
+    for h, tag in new_hits:
+        t = h["ticker"]
+        row = rows.get(t, {})
+        n = news_cache.get(t) or {}
+        stage = (row.get("stage") or {}).get("label") or "Day ? (unknown)"
+        rs = (row.get("reverseSplit") or {}).get("label") or "R/S unknown"
+        sma = (row.get("sma200") or {}).get("label") or ""
+        res = (row.get("resistance") or {}).get("label") or ""
+        rec = h["rec"]
+        fl = fmt_float_m(h["floatM"]) + (" (shs out)" if rec.get("floatNote") == "shs out" else "")
+        parts = [
+            f"LOW-FLOAT MOMO {stamp} [{tag}]",
+            f"{t} {pa.fmt_px(h['price'])} {h['changePct']:+.1f}%",
+            f"float {fl}",
+            f"RVOL {fmt_rvol(h['rvol'])}",
+            f"vol {fmt_vol(h['volume'])}",
+            stage,
+            rs,
+        ]
+        if sma:
+            parts.append(sma)
+        if res:
+            parts.append(res)
+        parts.append(short_headline(fp, n.get("news"), bool(n.get("ok"))))
+        parts.append(webull_quote_url(t, rec.get("exchange") or h["facts"].get("exchange")))
+        lines.append(" · ".join(parts))
+        prior = (state.get("alerts") or {}).get(t) or {}
+        prev_alerts[t] = {
+            "price": h["price"],
+            "changePct": h["changePct"],
+            "rvol": h["rvol"],
+            "timeET": stamp,
+            "firstFlaggedET": prior.get("firstFlaggedET") or prior.get("timeET") or stamp,
+            "hadNews": bool(n.get("ok")),
+            "tag": normalize_alert_type(tag),
+        }
+
+    for rec in prev_alerts.values():
+        if isinstance(rec, dict) and not rec.get("firstFlaggedET"):
+            rec["firstFlaggedET"] = rec.get("timeET")
 
     if not args.dry_run:
         write_json(alert_state_path(session_str), {
@@ -500,6 +694,77 @@ def main() -> int:
         "float": float_cache,
         "news": news_cache,
     })
+
+    if not args.dry_run:
+        snapshot_hits = []
+        shown = set()
+        for h in enrich_hits:
+            t = h["ticker"]
+            if t in shown:
+                continue
+            shown.add(t)
+            row = rows.get(t, {})
+            n = news_cache.get(t) or {}
+            rec = h.get("rec") or {}
+            prev = prev_alerts.get(t) or {}
+            old = prev_snap.get(t) or {}
+            first_et = prev.get("firstFlaggedET") or prev.get("timeET") or old.get("firstFlaggedET") or stamp
+            alert_type = normalize_alert_type(new_hit_tags.get(t) or prev.get("tag") or old.get("alertType") or "NEW")
+            news = n.get("news") if isinstance(n.get("news"), dict) else (old.get("news") if not n else None)
+            exch = rec.get("exchange") or (h.get("facts") or {}).get("exchange") or old.get("exchange")
+            snapshot_hits.append({
+                "ticker": t,
+                "name": rec.get("name") or old.get("name") or "",
+                "exchange": exch,
+                "firstFlaggedET": first_et,
+                "firstFlaggedISO": first_flagged_iso(session_str, first_et, now, fp.ET_ZONE),
+                "price": h.get("price"),
+                "changePct": h.get("changePct"),
+                "floatMillion": h.get("floatM"),
+                "floatNote": rec.get("floatNote") or old.get("floatNote"),
+                "rvol": h.get("rvol"),
+                "volume": h.get("volume"),
+                "news": news,
+                "newsFresh": bool(n.get("ok")) if n else bool(old.get("newsFresh")),
+                "stage": row.get("stage") or old.get("stage"),
+                "reverseSplit": row.get("reverseSplit") or old.get("reverseSplit"),
+                "sma200": row.get("sma200") or old.get("sma200"),
+                "resistance": row.get("resistance") or old.get("resistance"),
+                "webullUrl": webull_quote_url(t, exch),
+                "alertType": alert_type,
+                "stillPassing": bool(h.get("stillPassing")),
+            })
+        snapshot_hits.sort(key=lambda r: (-(r.get("changePct") or -9999), r.get("ticker") or ""))
+        test_note = test_data_note(fp, now, window, in_window, args.force)
+        as_of = fp.format_asof(now)
+        write_json(SNAPSHOT_PATH, {
+            "asOfET": as_of,
+            "asOfISO": now.isoformat(),
+            "sessionDate": session_str,
+            "session": window,
+            "sessionLabel": session_label(window),
+            "testData": bool(test_note),
+            "testDataNote": test_note,
+            "source": "tools/low-float-momo-scan.py",
+            "gates": {
+                "price": "$1.00–$25.00",
+                "float": "under 20 million shares",
+                "change": "up 10% or more vs the prior regular close (premarket and after-hours prints count)",
+                "rvol": "at least 5× the 50-day average daily volume (premarket volume included)",
+                "news": "not required; a headline since the prior regular close is shown when present",
+            },
+            "disclaimer": "Watch list only. Hits are not entries, and no orders are placed from these alerts. Many names fade by late morning.",
+            "hitCount": len(snapshot_hits),
+            "hits": snapshot_hits,
+        })
+        eprint(f"wrote {SNAPSHOT_PATH.relative_to(ROOT)} ({len(snapshot_hits)} hit{'s' if len(snapshot_hits) != 1 else ''})")
+        if args.publish:
+            if not publish_low_float_json(as_of):
+                if lines:
+                    sys.stdout.write("\n".join(lines) + "\n")
+                    sys.stdout.flush()
+                eprint(f"hits {len(lines)} in {time.monotonic() - t0:.1f}s")
+                return 1
 
     if lines:
         sys.stdout.write("\n".join(lines) + "\n")

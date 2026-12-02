@@ -6,6 +6,7 @@
     { id: "stocks", label: "Stocks" },
     { id: "mag7", label: "Mag 7" },
     { id: "pillars", label: "5 Pillars", short: "Pillars" },
+    { id: "lowfloat", label: "Low Float", short: "Float" },
   ];
   const SNAPSHOT_MS = 5 * 60 * 1000;
 
@@ -24,11 +25,14 @@
     sort: {
       options: { key: "alert_time_et", dir: "desc" },
       stocks: { key: "alert_time_et", dir: "desc" },
+      lowfloat: { key: "changePct", dir: "desc" },
     },
     mag7: null,
     mag7Err: null,
     fivePillars: null,
     fivePillarsErr: null,
+    lowFloat: null,
+    lowFloatErr: null,
   };
 
   function emptyFilters() {
@@ -158,11 +162,7 @@
       location.replace("https://randec123.github.io/smart-money-terminal/#chains");
       return;
     }
-    if (tab === "lowfloat") {
-      // Low Float was replaced by 5 Pillars; keep old hashes working.
-      state.tab = "pillars";
-      state.selectedId = null;
-    } else if (TABS.some((t) => t.id === tab)) {
+    if (TABS.some((t) => t.id === tab)) {
       state.tab = tab;
       state.selectedId = id || null;
     } else {
@@ -237,13 +237,23 @@
     } catch (err) {
       state.fivePillarsErr = err.message || String(err);
     }
+    try {
+      const data = await fetchJson("data/low-float-momo.json");
+      if (!data || typeof data !== "object" || !Array.isArray(data.hits)) {
+        throw new Error("Invalid low-float-momo.json");
+      }
+      state.lowFloat = data;
+      state.lowFloatErr = null;
+    } catch (err) {
+      state.lowFloatErr = err.message || String(err);
+    }
   }
 
   function startSnapshotPoll() {
     setInterval(() => {
       if (document.hidden) return;
       loadSnapshots().then(() => {
-        if (state.tab === "mag7" || state.tab === "pillars") render();
+        if (state.tab === "mag7" || state.tab === "pillars" || state.tab === "lowfloat") render();
         else {
           renderNav();
           renderStatus();
@@ -253,7 +263,7 @@
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) return;
       loadSnapshots().then(() => {
-        if (state.tab === "mag7" || state.tab === "pillars") render();
+        if (state.tab === "mag7" || state.tab === "pillars" || state.tab === "lowfloat") render();
         else {
           renderNav();
           renderStatus();
@@ -267,12 +277,14 @@
     const sssN = state.data?.stocks?.summary?.alerts ?? 0;
     const magN = state.mag7?.names?.length;
     const fpN = state.fivePillars?.meets5?.length;
+    const lfN = state.lowFloat?.hits?.length;
     const counts = {
       overview: ossN + sssN,
       options: ossN,
       stocks: sssN,
       mag7: magN == null ? "—" : magN,
       pillars: fpN == null ? "—" : fpN,
+      lowfloat: lfN == null ? "—" : lfN,
     };
     const side = document.getElementById("side-nav");
     const mobile = document.getElementById("mobile-tabs");
@@ -309,6 +321,7 @@
       <span class="pill">Stocks ${d.stocks.summary.alerts}</span>
       <span class="pill snap">Mag 7 ${state.mag7 ? "snapshot" : (state.mag7Err ? "error" : "…")}</span>
       <span class="pill snap">5 Pillars ${state.fivePillars ? (state.fivePillars.meets5 || []).length : (state.fivePillarsErr ? "error" : "…")}</span>
+      <span class="pill snap">Low Float ${state.lowFloat ? (state.lowFloat.hits || []).length : (state.lowFloatErr ? "error" : "…")}</span>
       <span class="status-asof">As of ${escapeHtml(d.asOfET)}</span>
     `;
   }
@@ -334,9 +347,15 @@
     });
   }
 
+  function valueAt(row, key) {
+    if (!row || !key) return undefined;
+    if (!String(key).includes(".")) return row[key];
+    return String(key).split(".").reduce((cur, part) => (cur == null ? cur : cur[part]), row);
+  }
+
   function compareValues(a, b, key, dir) {
-    const av = a?.[key];
-    const bv = b?.[key];
+    const av = valueAt(a, key);
+    const bv = valueAt(b, key);
     const aBlank = isBlank(av);
     const bBlank = isBlank(bv);
     if (aBlank && bBlank) return 0;
@@ -1736,6 +1755,150 @@
     </div>`;
   }
 
+
+  function alertTypeChip(row) {
+    const typ = String((row && row.alertType) || "");
+    if (!typ) return `<span class="mute">—</span>`;
+    let cls = "lf-type-new";
+    if (typ === "NEW LEG") cls = "lf-type-leg";
+    else if (typ === "NEWS NOW") cls = "lf-type-news";
+    return `<span class="chip ${cls}">${escapeHtml(typ)}</span>`;
+  }
+
+  function lfNewsCell(row) {
+    const news = row && row.news;
+    if (!news || !news.headline) return `<span class="mute">NO NEWS</span>`;
+    const extra = row.newsFresh === false ? "Older than the prior close — not a required gate" : "";
+    return newsBlock(news, extra);
+  }
+
+  function lfRow(row) {
+    const faded = row.stillPassing === false ? " lf-faded" : " fp-hit";
+    const note = row.floatNote === "shs out"
+      ? ` <span class="chip" title="Finviz had no float; this is Yahoo shares outstanding, an upper bound on float.">shs out</span>`
+      : "";
+    const flagged = row.firstFlaggedET || "—";
+    return `<tr class="${faded.trim()}">
+      <td class="fp-ticker">
+        ${tickerQuoteLink(row.ticker, rowQuoteExchange(row))}
+        <div class="fp-name mute">${escapeHtml(row.name || "")}</div>${note}
+      </td>
+      <td class="lf-flagged mute">${escapeHtml(flagged)}</td>
+      <td class="lf-type">${alertTypeChip(row)}</td>
+      <td class="fp-stage">${stageChip(row)}</td>
+      <td class="fp-rs">${reverseSplitChip(row)}</td>
+      <td class="num">${escapeHtml(formatStockPx(row.price))}</td>
+      <td class="fp-sma">${sma200Chip(row)}</td>
+      <td class="fp-res">${resistanceChip(row)}</td>
+      <td class="num ${pnlClass(row.changePct)}">${escapeHtml(formatPct(row.changePct))}</td>
+      <td class="num">${escapeHtml(formatRvol(row.rvol))}</td>
+      <td class="num">${escapeHtml(formatFloatM(row.floatMillion))}</td>
+      <td class="num">${escapeHtml(formatCount(row.volume))}</td>
+      <td class="fp-news-td">${lfNewsCell(row)}</td>
+    </tr>`;
+  }
+
+  function lfCard(row) {
+    const note = row.floatNote === "shs out"
+      ? ` <span class="chip" title="Finviz had no float; this is Yahoo shares outstanding, an upper bound on float.">shs out</span>`
+      : "";
+    return `<article class="lf-card${row.stillPassing === false ? " lf-faded" : ""}">
+      <div class="lf-card-top">
+        <div>
+          ${tickerQuoteLink(row.ticker, rowQuoteExchange(row))}
+          <div class="fp-name mute">${escapeHtml(row.name || "")}</div>${note}
+        </div>
+        <div class="lf-card-flags">
+          ${alertTypeChip(row)}
+          <div class="mute lf-flagged">${escapeHtml(row.firstFlaggedET || "—")}</div>
+        </div>
+      </div>
+      <div class="lf-card-px">
+        <span class="mono">${escapeHtml(formatStockPx(row.price))}</span>
+        <span class="${pnlClass(row.changePct)}">${escapeHtml(formatPct(row.changePct))}</span>
+      </div>
+      <div class="lf-card-meta mute">Float ${escapeHtml(formatFloatM(row.floatMillion))} · RVOL ${escapeHtml(formatRvol(row.rvol))} · Vol ${escapeHtml(formatCount(row.volume))}</div>
+      <div class="fp-chips">
+        ${stageChip(row)}
+        ${reverseSplitChip(row)}
+        ${sma200Chip(row)}
+        ${resistanceChip(row)}
+      </div>
+      <div class="lf-card-news">${lfNewsCell(row)}</div>
+    </article>`;
+  }
+
+  function renderLowFloat() {
+    const data = state.lowFloat;
+    const asOf = data && data.asOfET ? data.asOfET : null;
+    const err = state.lowFloatErr;
+    const stampBits = [];
+    if (data && data.testData && data.testDataNote) stampBits.push(data.testDataNote);
+    else if (asOf) stampBits.push("SNAPSHOT as of " + asOf);
+    else stampBits.push("SNAPSHOT");
+    if (data && data.sessionLabel) stampBits.push(data.sessionLabel);
+    if (err) stampBits.push("error: " + err);
+    const sort = state.sort.lowfloat;
+    const hits = sortAlerts((data && data.hits) || [], sort);
+    let body;
+    if (!data && err) {
+      body = `<div class="empty">Could not load the Low Float snapshot${asOf ? " (last as of " + escapeHtml(asOf) + ")" : ""}. ${escapeHtml(err)}</div>`;
+    } else if (!hits.length) {
+      body = `<div class="empty">No low-float momentum hits as of ${escapeHtml(asOf || "the last snapshot")}. The scanner runs weekdays 7–11 AM ET and stays quiet when nothing qualifies.</div>`;
+    } else {
+      const table = `<div class="fp-table-wrap lf-desktop"><table class="data fp-table static-rows">
+        <thead><tr>
+          ${th("Ticker", "ticker", sort)}
+          ${th("First flagged", "firstFlaggedISO", sort)}
+          ${th("Type", "alertType", sort)}
+          ${th("Stage", "stage.shortLabel", sort)}
+          ${th("R/S", "reverseSplit.shortLabel", sort)}
+          ${th("Price", "price", sort, "num")}
+          ${th("200 SMA", "sma200.shortLabel", sort)}
+          ${th("Resistance", "resistance.shortLabel", sort)}
+          ${th("Change", "changePct", sort, "num")}
+          ${th("RVOL", "rvol", sort, "num")}
+          ${th("Float", "floatMillion", sort, "num")}
+          ${th("Volume", "volume", sort, "num")}
+          ${th("News", "news.headline", sort)}
+        </tr></thead>
+        <tbody>${hits.map((row) => lfRow(row)).join("")}</tbody>
+      </table></div>`;
+      const cards = `<div class="lf-cards lf-mobile">${hits.map((row) => lfCard(row)).join("")}</div>`;
+      body = table + cards;
+    }
+    const gates = data && data.gates
+      ? `Price $1–$25 · Float under 20M · Up 10% or more vs the prior regular close · RVOL ≥ 5× the 50-day average (premarket volume included). News is not required. A ticker alerts once per day, again on a new leg (price at least +10% above the last alerted price), and once more as NEWS NOW if a fresh headline appears after a no-news first alert.`
+      : "Price $1–$25, float under 20M, up 10% or more, RVOL at least 5×. News is not required.";
+    const disclaimer = data && data.disclaimer
+      ? `<p class="page-lead fp-disclaimer">${escapeHtml(data.disclaimer)}</p>`
+      : "";
+    const testBanner = data && data.testData && data.testDataNote
+      ? `<div class="callout warn lf-test-banner">${escapeHtml(data.testDataNote)}. This is not a 7–11 AM ET regular session scan.</div>`
+      : "";
+    const headingCount = hits.length
+      ? `Today's hits  ·  ${hits.length} name${hits.length === 1 ? "" : "s"}`
+      : "Today's hits";
+    workspace().innerHTML = `<div class="stack" style="max-width:1240px">
+      <div>
+        <h1 class="page-head">Low Float</h1>
+        <p class="page-lead">A faster, stricter low-float momentum scanner than 5 Pillars: stocks between $1 and $25 with a float under 20 million shares, up 10% or more on the day, and relative volume of at least 5× the 50-day average. News is shown when there is a headline since the prior regular close, but it is not a required gate. Each name is labeled as a Day 1 move or a continuation, with any reverse split in the past 12 months, the daily 200 SMA, and the closest daily resistance. Ticker symbols open the Webull quote page. This is a snapshot of today's hits. During the weekday 7–11 AM ET window the scanner refreshes about every 5 minutes; treat hits as a watch list, not entries.</p>
+      </div>
+      ${testBanner}
+      <section class="panel">
+        <div class="panel-head">
+          <h2>${escapeHtml(headingCount)}</h2>
+          <span class="pill snap">${data && data.testData ? "Test data" : "Snapshot"}</span>
+          <span class="panel-updated">${escapeHtml(stampBits.join(" · "))}</span>
+        </div>
+        <div class="panel-note">${escapeHtml(gates)}</div>
+        <div class="panel-body">${body}</div>
+      </section>
+      ${disclaimer}
+    </div>`;
+    if (hits.length) bindSort("lowfloat");
+  }
+
   function render() {
     parseHash();
     renderNav();
@@ -1749,6 +1912,7 @@
     else if (state.tab === "stocks") renderBot("stocks");
     else if (state.tab === "mag7") renderMag7();
     else if (state.tab === "pillars") renderFivePillars();
+    else if (state.tab === "lowfloat") renderLowFloat();
     else renderOverview();
     if (state.selectedId) renderDrawer(state.selectedId);
     else {

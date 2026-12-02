@@ -1,6 +1,6 @@
 # WickHound Signals
 
-A paper-trade desk for Options Signal Scout and Stock Signal Scout alerts, plus a Mag 7 scoreboard and a 5 Pillars US-stock scanner.
+A paper-trade desk for Options Signal Scout and Stock Signal Scout alerts, plus a Mag 7 scoreboard, a 5 Pillars US-stock scanner, and a Low Float momentum scanner.
 
 **Live site:** https://randec123.github.io/signal-desk/
 
@@ -12,10 +12,11 @@ Every number on the site is copied from the paper logs. No real orders, and no W
 - **Options** and **Stocks** — filters for ticker, status, direction, rating, first hit, and date range; a sortable table; a detail card for each alert with a price chart (entry, stop, targets, and current/exit when available); a win/loss breakdown; and a ticker summary that follows the filters. The stock equity curve is shown in R, with a second dollars-per-share curve (the log has no share count).
 - **Mag 7** — Magnificent 7 scoreboard from [`data/mag7.json`](data/mag7.json), built by [`tools/build-mag7.py`](tools/build-mag7.py). AAPL, MSFT, GOOGL, AMZN, META, NVDA, and TSLA ranked strongest to weakest, plus SPY / QQQ / NQ context cards. Ticker symbols open the Webull quote page. Last is labeled premarket or after-hours in extended hours. Percent is versus the prior regular close. RVOL prefers a fresh or completed-session Webull file at `/workspace/recap/premarket/webull-volume.json`, else a cached same-clock-window value, else a dash (never invented). RVOL of 1.5× or more is highlighted. Up is teal-cyan, down is white. Key levels: prior-day H/L/C, premarket or after-hours H/L, nearest floor pivots.
 - **5 Pillars** — Replaces the old Low Float tab. US-listed names that meet Ross Cameron’s five pillars from [this video](https://www.youtube.com/watch?v=su9N4hqxffM), from [`data/five-pillars.json`](data/five-pillars.json), built by [`tools/build-five-pillars.py`](tools/build-five-pillars.py): up more than 10% on the day, RVOL ≥ 5× the 50-day average, a headline since the prior regular close, price $2–$20, float under 20 million shares. A **Near miss — 4 of 5** section is listed underneath. News shows the headline, source, and time in ET. The $1.50–$6 small-account band is a preference badge, not a hard gate. Ticker symbols open the Webull quote page. Each name also shows its daily 200 SMA (level and percent distance above or below the last price; n/a if fewer than 200 bars) and the closest daily resistance above that price (nearest prior 5-bar swing high over the past year, falling back to the 52-week high, or At highs / none above). Free public data only (Finviz public screener, Yahoo gainers, Yahoo daily charts, Yahoo RSS).
+- **Low Float** — Fast low-float momentum scanner from [`data/low-float-momo.json`](data/low-float-momo.json), written by [`tools/low-float-momo-scan.py`](tools/low-float-momo-scan.py). Names between $1 and $25 with a float under 20 million shares, up 10% or more vs the prior regular close, and RVOL of at least 5× the 50-day average (premarket volume included). News is shown when there is a headline since the prior close, but it is not a required gate. The table lists today's hits with the time first flagged, alert type (NEW, NEW LEG, or NEWS NOW), day-count stage, reverse-split flag, daily 200 SMA, closest daily resistance, and a Webull quote link. A ticker alerts once per day, again on a new leg (price at least +10% above the last alerted price), and once more as NEWS NOW if a fresh headline appears after a no-news first alert. Treat hits as a watch list, not entries.
 
-Mag 7 and 5 Pillars are snapshots, not live scans (Yahoo chart APIs have no CORS). The page re-fetches the JSON every 5 minutes. The JSON itself updates when the snapshots are rebuilt and pushed. Times are America/New_York and are labeled ET. The paper-trade pages show an “as of” stamp from when `data/desk.json` was built.
+Mag 7, 5 Pillars, and Low Float are snapshots, not live scans (Yahoo chart APIs have no CORS). The page re-fetches the JSON every 5 minutes. Mag 7 and 5 Pillars update when those snapshots are rebuilt and pushed (hourly, or every 30 minutes in the 7:00–10:30 AM ET weekday window). The Low Float JSON is written on every scanner run and published every 5 minutes from 7–11 AM ET when the routine passes `--publish`; the regular `publish.sh` refresh also includes the file if it is present. Times are America/New_York and are labeled ET. The paper-trade pages show an “as of” stamp from when `data/desk.json` was built.
 
-The Low Float News Scout log is still read into `desk.json` by the paper-log build, but it is no longer shown as a tab.
+The older Low Float News Scout log is still read into `desk.json` by the paper-log build, but it is no longer shown as a tab. The current Low Float tab is the momentum scanner above.
 
 ## How P&L and win rate are counted
 
@@ -30,7 +31,7 @@ Options trades may show `exit_rule` as `thirds`, `75/25`, or a hybrid such as `t
 
 ## Data
 
-The site reads `data/desk.json` and `data/charts.json` (paper trades), plus `data/mag7.json` and `data/five-pillars.json` (snapshots). The paper-trade files are built from:
+The site reads `data/desk.json` and `data/charts.json` (paper trades), plus `data/mag7.json`, `data/five-pillars.json`, and `data/low-float-momo.json` (snapshots). The paper-trade files are built from:
 
 - `/workspace/trading-log/oss_alerts_log.csv` (see `oss_alerts_README.md`)
 - `/workspace/trading-log/sss_alerts_log.csv` (see `sss_alerts_README.md`)
@@ -46,7 +47,7 @@ Rebuild and publish:
 bash /workspace/signal-desk/publish.sh
 ```
 
-That script rebuilds the paper-trade JSON, then rebuilds the Mag 7 and 5 Pillars snapshots (best-effort: a failed snapshot build keeps the last good file and does not block the paper-log push). It commits files under `data/` only if they changed, pulls/rebases, and pushes. It needs `GH_TOKEN` in the environment. The token is passed through a one-time `git -c http.extraheader` and is never written to `.git/config`.
+That script rebuilds the paper-trade JSON, then rebuilds the Mag 7 and 5 Pillars snapshots (best-effort: a failed snapshot build keeps the last good file and does not block the paper-log push) and includes `data/low-float-momo.json` if the Low Float scanner has already written a valid file. It commits files under `data/` only if they changed, pulls/rebases, and pushes. It needs `GH_TOKEN` in the environment. The token is passed through a one-time `git -c http.extraheader` and is never written to `.git/config`.
 
 The weekday 7:00–10:30 AM ET 30-minute routine should publish only the two snapshots:
 
@@ -54,7 +55,15 @@ The weekday 7:00–10:30 AM ET 30-minute routine should publish only the two sna
 bash /workspace/signal-desk/publish.sh --snapshots-only
 ```
 
-That runs `tools/build-five-pillars.py --skip-mag7` and `tools/build-mag7.py`, validates `data/five-pillars.json` and `data/mag7.json`, then commits and pushes those two files if they changed. (`build-five-pillars.py` can also build Mag 7 itself unless `--skip-mag7` is passed.)
+That runs `tools/build-five-pillars.py --skip-mag7` and `tools/build-mag7.py`, validates `data/five-pillars.json` and `data/mag7.json`, includes `data/low-float-momo.json` if it is present and valid, then commits and pushes those files if they changed. (`build-five-pillars.py` can also build Mag 7 itself unless `--skip-mag7` is passed.)
+
+The weekday 7:00–11:00 AM ET Low Float scanner should write and publish its own snapshot on every cycle:
+
+```bash
+python3 /workspace/signal-desk/tools/low-float-momo-scan.py --publish
+```
+
+That prints new/new-leg/news-now alert lines to stdout (or nothing if there is no new hit), writes `data/low-float-momo.json`, and commits and pushes only that file (stashing any unrelated dirty files, then rebase/push). `--force` ignores the 7–11 AM ET weekday window. `--dry-run` prints hits but does not write the dedupe state or the snapshot.
 
 To rebuild without publishing:
 
@@ -62,6 +71,7 @@ To rebuild without publishing:
 python3 /workspace/signal-desk/tools/build-data.py
 python3 /workspace/signal-desk/tools/build-five-pillars.py --skip-mag7
 python3 /workspace/signal-desk/tools/build-mag7.py
+python3 /workspace/signal-desk/tools/low-float-momo-scan.py --force
 ```
 
 Override the log directory with `SIGNAL_DESK_LOG_DIR` if the CSVs are not in `/workspace/trading-log`.

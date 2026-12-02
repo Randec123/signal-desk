@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Rebuild data/desk.json from the paper logs (unless --snapshots-only),
-# refresh Mag 7 and 5 Pillars snapshots, commit data/ only if it changed,
+# refresh Mag 7 and 5 Pillars snapshots, include the Low Float snapshot if present,
+# commit data/ only if it changed,
 # then pull --rebase and push to main using $GH_TOKEN (never stored in .git/config).
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -48,6 +49,20 @@ else
   fi
 fi
 
+# Low Float scanner snapshot is written by tools/low-float-momo-scan.py
+# (every 5 minutes during 7-11 AM ET when that routine passes --publish).
+# Hourly / snapshot publishes just include the file if it is present and valid.
+if [ -f data/low-float-momo.json ] && python3 - <<'PYLF'
+import json
+d = json.load(open("data/low-float-momo.json"))
+assert d.get("asOfET") and isinstance(d.get("hits"), list)
+PYLF
+then
+  FILES="${FILES} data/low-float-momo.json"
+else
+  echo "low-float snapshot missing or invalid; not staging a new file" >&2
+fi
+
 FILES=$(echo $FILES | xargs)
 if [ -z "$FILES" ]; then
   echo "Nothing to publish"
@@ -67,7 +82,7 @@ if desk.exists():
     except Exception:
         pass
 # Prefer the newest snapshot stamp when publishing snapshots only, or when it is later-looking.
-for name in ("data/five-pillars.json", "data/mag7.json"):
+for name in ("data/five-pillars.json", "data/mag7.json", "data/low-float-momo.json"):
     p = Path(name)
     if not p.exists():
         continue
