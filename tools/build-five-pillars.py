@@ -121,7 +121,8 @@ DISCLAIMER = (
 SOURCE = (
     "Finviz public screener (universe, last price, session volume, reported float) "
     "plus Yahoo Finance day-gainers / small-cap-gainers screeners, Yahoo chart "
-    "(50-day average volume, daily bars for the move-stage label, and 2-year split events), "
+    "(50-day average volume, 2-year daily bars for the move-stage label, 200-day SMA, "
+    "and closest daily resistance, and 2-year split events), "
     "and Yahoo Finance RSS headlines."
 )
 
@@ -154,6 +155,34 @@ REVERSE_SPLIT_RULE = {
     ),
     "windowMonths": SPLIT_WINDOW_MONTHS,
     "source": "yahoo-chart-splits",
+}
+
+SMA_PERIOD = 200
+RESISTANCE_WINDOW_DAYS = 365
+PIVOT_BARS = 5
+LEVELS_RULE = {
+    "sma200": {
+        "rule": (
+            "The daily 200 is the 200-day simple moving average of completed regular-session closes. "
+            "The badge shows the level and whether the last price is above or below it, with the "
+            "percent distance. Names with fewer than 200 daily bars on the current price scale "
+            "(including after an unadjusted reverse-split gap in the Yahoo history) are tagged n/a."
+        ),
+        "period": SMA_PERIOD,
+        "source": "yahoo-chart-daily",
+    },
+    "resistance": {
+        "rule": (
+            "Closest daily resistance is the nearest confirmed prior daily swing high "
+            "(a pivot high with 5 bars on each side) above the last price, looking back about one year. "
+            "If none of those pivots stand above price, the 52-week high is used. "
+            "If the last price is at or above every swing high and the 52-week high, "
+            "the badge is At highs / none above."
+        ),
+        "pivotBars": PIVOT_BARS,
+        "windowDays": RESISTANCE_WINDOW_DAYS,
+        "source": "yahoo-chart-daily",
+    },
 }
 
 
@@ -439,18 +468,56 @@ def short_date(value: date) -> str:
     return f"{value.strftime('%b')} {value.day}"
 
 
+def _parse_split_events(events: dict | None) -> list[dict]:
+    splits: list[dict] = []
+    for item in (events or {}).values():
+        if not isinstance(item, dict):
+            continue
+        num = item.get("numerator")
+        den = item.get("denominator")
+        ts = item.get("date")
+        if num is None or den is None or ts is None:
+            continue
+        try:
+            numerator = float(num)
+            denominator = float(den)
+            when = datetime.fromtimestamp(int(ts), tz=ET_ZONE).date()
+        except (TypeError, ValueError, OSError):
+            continue
+        if numerator <= 0 or denominator <= 0:
+            continue
+        ratio = (item.get("splitRatio") or "").replace("/", ":").strip() or format_ratio(numerator, denominator)
+        splits.append({
+            "date": when,
+            "numerator": numerator,
+            "denominator": denominator,
+            "ratio": ratio,
+            "reverse": denominator > numerator,
+        })
+    splits.sort(key=lambda s: s["date"])
+    return splits
+
+
+def _with_splits(bars: list[dict], splits: list[dict]) -> list[dict]:
+    class _Bars(list):
+        pass
+    out = _Bars(bars)
+    out.splits = splits
+    return out
+
+
 def fetch_yahoo_daily(ticker: str) -> list[dict]:
-    """Daily OHLCV bars from Yahoo chart (about 3 months of regular sessions)."""
+    """Daily OHLCV bars from Yahoo chart (about 2 years of regular sessions)."""
     url = (
         "https://query1.finance.yahoo.com/v8/finance/chart/"
         + urllib.parse.quote(ticker)
-        + "?interval=1d&range=3mo"
+        + "?interval=1d&range=2y&events=splits"
     )
     raw = http_get(url, headers={"User-Agent": BROWSER_UA})
     data = json.loads(raw)
     result = ((data.get("chart") or {}).get("result") or [None])[0]
     if not result:
-        return []
+        return _with_splits([], [])
     ts = result.get("timestamp") or []
     quote = ((result.get("indicators") or {}).get("quote") or [{}])[0]
     opens = quote.get("open") or []
@@ -477,7 +544,8 @@ def fetch_yahoo_daily(ticker: str) -> list[dict]:
             "volume": float(vol) if vol not in (None, 0) else None,
         })
     bars.sort(key=lambda b: b["date"])
-    return bars
+    splits = _parse_split_events(((result.get("events") or {}).get("splits")) or {})
+    return _with_splits(bars, splits)
 
 
 def avg50_from_bars(bars: list[dict], today: date) -> tuple[float | None, float | None]:
@@ -853,6 +921,433 @@ def attach_reverse_split(row: dict, ticker: str, session_date: date | str, cache
     return row
 
 
+
+def format_level_px(price) -> str:
+    if price is None:
+        return "n/a"
+    try:
+        value = float(price)
+    except (TypeError, ValueError):
+        return "n/a"
+    if abs(value) >= 1:
+        return f"${value:.2f}"
+    if abs(value) >= 0.1:
+        return f"${value:.3f}"
+    return f"${value:.4f}"
+
+
+def format_dist_pct(pct) -> str:
+    return f"{float(pct):+.1f}%"
+
+
+def last_completed_session_date(session_date: date | str, window: str | None) -> date:
+    session = _as_date(session_date)
+    if window in ("premarket", "regular"):
+        return previous_trading_day(session)
+    return session
+
+
+def _sorted_ohlc(bars: list[dict] | None) -> list[dict]:
+    if not bars:
+        return []
+    return sorted((b for b in bars if b.get("date") is not None), key=lambda b: b["date"])
+
+
+# A one-day close change this large is treated as a price-scale break (unadjusted
+# reverse-split history on Yahoo), not a tradable session, unless noted below.
+SCALE_BREAK_ALWAYS = 10.0
+SCALE_BREAK_WITH_SPLIT = 5.0
+SCALE_BREAK_SPLIT_WINDOW_DAYS = 21
+
+
+def last_same_scale_start(
+    bars: list[dict] | None,
+    as_of: date | str,
+    splits: list[dict] | None = None,
+    last_price=None,
+) -> date | None:
+    """First session of the current price scale, or None if the whole series is usable.
+
+    Yahoo daily bars for frequent reverse-split names are often left unadjusted, so a
+    raw 200-day SMA would mix pre-split prices of hundreds of dollars with a $2 last
+    price. A scale break is:
+      * a day-to-day close change of 10x or more, or of 5x or more when a reverse split
+        falls within 21 calendar days (the first session *after* that jump is used, so a
+        transition bar with an old-scale high is dropped);
+      * or leftover pre-split closes still in the history after a 1:5 or larger reverse
+        split, even when Yahoo did not print a one-day gap at the official split date.
+    """
+    as_of_d = _as_date(as_of)
+    ordered = [
+        b for b in _sorted_ohlc(bars)
+        if _as_date(b["date"]) <= as_of_d and b.get("close") not in (None, 0)
+    ]
+    if not ordered:
+        return None
+    if splits is None:
+        splits = getattr(bars, "splits", None) or []
+    split_dates = [
+        _as_date(s["date"]) for s in splits
+        if s.get("date") is not None and s.get("reverse")
+    ]
+    starts: list[date] = []
+
+    break_idx = 0
+    for i in range(1, len(ordered)):
+        prev = float(ordered[i - 1]["close"])
+        cur = float(ordered[i]["close"])
+        if prev <= 0 or cur <= 0:
+            continue
+        ratio = max(prev, cur) / min(prev, cur)
+        nearby = any(
+            abs((ordered[i]["date"] - sd).days) <= SCALE_BREAK_SPLIT_WINDOW_DAYS
+            or abs((ordered[i - 1]["date"] - sd).days) <= SCALE_BREAK_SPLIT_WINDOW_DAYS
+            for sd in split_dates
+        )
+        if ratio >= SCALE_BREAK_ALWAYS or (ratio >= SCALE_BREAK_WITH_SPLIT and nearby):
+            break_idx = i
+    if break_idx:
+        # Prefer the session after the jump; the jump bar's high is often still old-scale.
+        idx = break_idx + 1 if break_idx + 1 < len(ordered) else break_idx
+        starts.append(_as_date(ordered[idx]["date"]))
+
+    try:
+        px = float(last_price) if last_price is not None else float(ordered[-1]["close"])
+    except (TypeError, ValueError):
+        px = float(ordered[-1]["close"])
+    if px > 0:
+        for split in splits:
+            if not split.get("reverse") or split.get("date") is None:
+                continue
+            try:
+                num = float(split["numerator"])
+                den = float(split["denominator"])
+            except (TypeError, ValueError, KeyError):
+                continue
+            if num <= 0 or den / num < 5:
+                continue
+            factor = den / num
+            max_close = max(float(b["close"]) for b in ordered)
+            # Fully adjusted (or no leftover pre-split prices): the window high stays
+            # well below last price times the split factor. The 2x cushion avoids
+            # treating a real runner spike as unadjusted pre-split history.
+            if max_close <= px * factor * 2.0:
+                continue
+            # Current scale begins after the last close that is still closer to the
+            # pre-split regime (geometric midpoint of last price and last * factor).
+            old_level = px * (factor ** 0.5)
+            last_old_idx = None
+            for i, bar in enumerate(ordered):
+                if float(bar["close"]) >= old_level:
+                    last_old_idx = i
+            if last_old_idx is None or last_old_idx + 1 >= len(ordered):
+                continue
+            starts.append(_as_date(ordered[last_old_idx + 1]["date"]))
+
+    return max(starts) if starts else None
+
+
+def bars_on_current_scale(
+    bars: list[dict] | None,
+    as_of: date | str,
+    splits: list[dict] | None = None,
+    last_price=None,
+) -> tuple[list[dict], date | None]:
+    start = last_same_scale_start(bars, as_of, splits=splits, last_price=last_price)
+    ordered = _sorted_ohlc(bars)
+    if start is None:
+        return ordered, None
+    return [b for b in ordered if _as_date(b["date"]) >= start], start
+
+
+def classify_sma200(
+    bars: list[dict] | None,
+    session_date: date | str,
+    last_price,
+    window: str | None = None,
+    available: bool = True,
+) -> dict:
+    period = SMA_PERIOD
+
+    def pack(
+        *,
+        usable: bool,
+        value=None,
+        relation: str | None = None,
+        distance_pct=None,
+        bars_used: int = 0,
+        last_close_date: date | None = None,
+        label: str,
+        short: str,
+        basis: str,
+    ) -> dict:
+        above = None if relation is None else relation != "below"
+        return {
+            "available": usable,
+            "value": None if value is None else round(float(value), 4),
+            "above": above,
+            "relation": relation,
+            "distancePct": None if distance_pct is None else round(float(distance_pct), 2),
+            "barsUsed": bars_used,
+            "period": period,
+            "asOf": last_close_date.isoformat() if last_close_date else None,
+            "label": label,
+            "shortLabel": short,
+            "basis": basis,
+            "source": "yahoo-chart-daily",
+        }
+
+    if not available or bars is None:
+        return pack(usable=False, label="200 SMA n/a", short="200 n/a", basis="Daily bars were unavailable.")
+    if last_price is None:
+        return pack(usable=False, label="200 SMA n/a", short="200 n/a", basis="Last price was unavailable.")
+
+    last_complete = last_completed_session_date(session_date, window)
+    scaled, scale_start = bars_on_current_scale(bars, last_complete, last_price=last_price)
+    closes: list[tuple[date, float]] = []
+    for bar in scaled:
+        if bar["date"] <= last_complete and bar.get("close") is not None:
+            closes.append((_as_date(bar["date"]), float(bar["close"])))
+    if len(closes) < period:
+        noun = "bar" if len(closes) == 1 else "bars"
+        if scale_start:
+            basis = (
+                f"Only {len(closes)} completed daily {noun} on the current price scale "
+                f"(since {short_date(scale_start)}, {scale_start.year}, after a large reverse-split "
+                f"or unadjusted data gap); {period} are required."
+            )
+        else:
+            basis = f"Only {len(closes)} completed daily {noun} available; {period} are required."
+        return pack(
+            usable=False,
+            bars_used=len(closes),
+            last_close_date=closes[-1][0] if closes else None,
+            label="200 SMA n/a",
+            short="200 n/a",
+            basis=basis,
+        )
+
+    window_closes = closes[-period:]
+    sma = sum(close for _, close in window_closes) / period
+    price = float(last_price)
+    dist = (price / sma - 1.0) * 100.0
+    px = format_level_px(sma)
+    last_px = format_level_px(price)
+    as_of = window_closes[-1][0]
+    first = window_closes[0][0]
+    if abs(price - sma) < 1e-9 or abs(dist) < 0.05:
+        relation = "at"
+        dist = 0.0
+        label = f"At 200 SMA {px}"
+        short = f"200 {px} 0%"
+        rel_txt = "at the level."
+    elif price > sma:
+        relation = "above"
+        label = f"Above 200 SMA {px} ({format_dist_pct(dist)})"
+        short = f"200 {px} {format_dist_pct(dist)}"
+        rel_txt = f"above the level by {format_dist_pct(dist)}."
+    else:
+        relation = "below"
+        label = f"Below 200 SMA {px} ({format_dist_pct(dist)})"
+        short = f"200 {px} {format_dist_pct(dist)}"
+        rel_txt = f"below the level by {format_dist_pct(dist)}."
+    basis = (
+        f"Daily {period}-day SMA of completed regular-session closes from "
+        f"{short_date(first)}, {first.year} through {short_date(as_of)}, {as_of.year} ({px}). "
+        f"Last price {last_px} is {rel_txt}"
+    )
+    return pack(
+        usable=True,
+        value=sma,
+        relation=relation,
+        distance_pct=dist,
+        bars_used=period,
+        last_close_date=as_of,
+        label=label,
+        short=short,
+        basis=basis,
+    )
+
+
+def find_pivot_highs(bars: list[dict], left: int = PIVOT_BARS, right: int = PIVOT_BARS) -> list[dict]:
+    """Confirmed daily swing highs: high strictly greater than `left`/`right` neighbors."""
+    ordered = [b for b in _sorted_ohlc(bars) if b.get("high") is not None]
+    out: list[dict] = []
+    for i, bar in enumerate(ordered):
+        if i < left or i + right >= len(ordered):
+            continue
+        high = float(bar["high"])
+        left_ok = all(high > float(ordered[j]["high"]) for j in range(i - left, i))
+        right_ok = all(high > float(ordered[j]["high"]) for j in range(i + 1, i + right + 1))
+        if left_ok and right_ok:
+            out.append({"date": _as_date(bar["date"]), "price": high, "kind": "swing-high"})
+    return out
+
+
+def year_range_high(bars: list[dict], as_of: date, lookback_days: int = RESISTANCE_WINDOW_DAYS) -> dict | None:
+    start = as_of - timedelta(days=lookback_days)
+    best = None
+    for bar in _sorted_ohlc(bars):
+        d = _as_date(bar["date"])
+        high = bar.get("high")
+        if high is None or d < start or d > as_of:
+            continue
+        high = float(high)
+        if best is None or high > best["price"] or (high == best["price"] and d > best["date"]):
+            best = {"date": d, "price": high, "kind": "52-week-high"}
+    return best
+
+
+def classify_resistance(
+    bars: list[dict] | None,
+    session_date: date | str,
+    last_price,
+    window: str | None = None,
+    available: bool = True,
+) -> dict:
+    def pack(
+        *,
+        usable: bool,
+        kind: str | None = None,
+        value=None,
+        when: date | None = None,
+        session: date | None = None,
+        distance_pct=None,
+        year_high=None,
+        year_high_date: date | None = None,
+        label: str,
+        short: str,
+        basis: str,
+    ) -> dict:
+        return {
+            "available": usable,
+            "kind": kind,
+            "value": None if value is None else round(float(value), 4),
+            "date": when.isoformat() if when else None,
+            "dateLabel": format_split_date(when, session) if when and session else None,
+            "distancePct": None if distance_pct is None else round(float(distance_pct), 2),
+            "yearHigh": None if year_high is None else round(float(year_high), 4),
+            "yearHighDate": year_high_date.isoformat() if year_high_date else None,
+            "label": label,
+            "shortLabel": short,
+            "basis": basis,
+            "source": "yahoo-chart-daily",
+        }
+
+    session = _as_date(session_date)
+    if not available or bars is None:
+        return pack(usable=False, session=session, label="Resistance n/a", short="Res n/a", basis="Daily bars were unavailable.")
+    if last_price is None:
+        return pack(usable=False, session=session, label="Resistance n/a", short="Res n/a", basis="Last price was unavailable.")
+
+    price = float(last_price)
+    last_px = format_level_px(price)
+    as_of = session
+    start = as_of - timedelta(days=RESISTANCE_WINDOW_DAYS)
+    ordered, scale_start = bars_on_current_scale(bars, as_of, last_price=last_price)
+    if scale_start and scale_start > start:
+        start = scale_start
+    if not any(b.get("high") is not None and start <= _as_date(b["date"]) <= as_of for b in ordered):
+        return pack(
+            usable=False,
+            session=session,
+            label="Resistance n/a",
+            short="Res n/a",
+            basis="No daily highs were available in the past year.",
+        )
+
+    yhigh = year_range_high(ordered, as_of, lookback_days=max(1, (as_of - start).days))
+    # year_range_high uses lookback from as_of, so pass days covering start..as_of
+    pivots = [p for p in find_pivot_highs(ordered) if start <= p["date"] <= as_of]
+    high_name = "52-week high"
+    if scale_start and scale_start > as_of - timedelta(days=RESISTANCE_WINDOW_DAYS):
+        high_name = f"high since {format_split_date(scale_start, session)}"
+    above = [p for p in pivots if p["price"] > price]
+    if above:
+        pick = min(above, key=lambda p: (p["price"], p["date"]))
+        dist = (pick["price"] / price - 1.0) * 100.0
+        px = format_level_px(pick["price"])
+        date_label = format_split_date(pick["date"], session)
+        return pack(
+            usable=True,
+            kind="swing-high",
+            value=pick["price"],
+            when=pick["date"],
+            session=session,
+            distance_pct=dist,
+            year_high=None if yhigh is None else yhigh["price"],
+            year_high_date=None if yhigh is None else yhigh["date"],
+            label=f"Res {px} ({date_label}, {format_dist_pct(dist)})",
+            short=f"Res {px} {format_dist_pct(dist)}",
+            basis=(
+                f"Nearest confirmed daily swing high (high greater than the {PIVOT_BARS} sessions "
+                f"on each side) above last price {last_px}, from the past year: "
+                f"{px} on {date_label} ({format_dist_pct(dist)} away)."
+            ),
+        )
+    if yhigh and yhigh["price"] > price:
+        dist = (yhigh["price"] / price - 1.0) * 100.0
+        px = format_level_px(yhigh["price"])
+        date_label = format_split_date(yhigh["date"], session)
+        if high_name.startswith("high since") and date_label in high_name:
+            long_label = f"Res {px} ({high_name}, {format_dist_pct(dist)})"
+        elif high_name.startswith("high since"):
+            long_label = f"Res {px} ({high_name}, {date_label}, {format_dist_pct(dist)})"
+        else:
+            long_label = f"Res {px} ({high_name} {date_label}, {format_dist_pct(dist)})"
+        return pack(
+            usable=True,
+            kind="52-week-high",
+            value=yhigh["price"],
+            when=yhigh["date"],
+            session=session,
+            distance_pct=dist,
+            year_high=yhigh["price"],
+            year_high_date=yhigh["date"],
+            label=long_label,
+            short=f"Res {px} {format_dist_pct(dist)}",
+            basis=(
+                f"No confirmed daily swing high in the past year stands above last price {last_px}. "
+                f"Fallback is the {high_name}: {px} on {date_label} ({format_dist_pct(dist)} away)."
+            ),
+        )
+    ypx = format_level_px(yhigh["price"]) if yhigh else None
+    ydate = format_split_date(yhigh["date"], session) if yhigh else None
+    if yhigh:
+        basis = (
+            f"Last price {last_px} is at or above every confirmed daily swing high and the "
+            f"{high_name} ({ypx} on {ydate}) in the past year."
+        )
+    else:
+        basis = f"Last price {last_px} is at or above every confirmed daily swing high in the past year."
+    return pack(
+        usable=True,
+        kind="at-highs",
+        value=None if yhigh is None else yhigh["price"],
+        when=None if yhigh is None else yhigh["date"],
+        session=session,
+        distance_pct=None,
+        year_high=None if yhigh is None else yhigh["price"],
+        year_high_date=None if yhigh is None else yhigh["date"],
+        label="At highs / none above",
+        short="At highs",
+        basis=basis,
+    )
+
+
+def attach_levels(
+    row: dict,
+    bars: list[dict] | None,
+    session_date: date | str,
+    window: str | None = None,
+    available: bool = True,
+) -> dict:
+    price = row.get("price")
+    row["sma200"] = classify_sma200(bars, session_date, price, window=window, available=available)
+    row["resistance"] = classify_resistance(bars, session_date, price, window=window, available=available)
+    return row
+
+
 def parse_rss_date(raw: str) -> datetime | None:
     raw = (raw or "").strip()
     for fmt in ("%a, %d %b %Y %H:%M:%S %z", "%a, %d %b %Y %H:%M:%S GMT"):
@@ -1127,6 +1622,7 @@ def build() -> dict:
                 bars_ok = False
                 eprint(f"stage chart {ticker}: {err}")
         attach_stage(row, bars, sess["sessionDate"], available=bars_ok is not False)
+        attach_levels(row, bars, sess["sessionDate"], window=window, available=bars_ok is not False)
         attach_reverse_split(row, ticker, sess["sessionDate"], splits_cache)
         if row["passed"] == 5:
             meets5.append(row)
@@ -1154,6 +1650,11 @@ def build() -> dict:
         "Premarket and after-hours use completed regular-session history only.",
         "Reverse split: a Yahoo split event in the last 12 months with a larger denominator than numerator "
         "(for example 1:10). The most recent ratio and date are shown; names without one are tagged No recent R/S.",
+        "Daily 200 SMA: the 200-day average of completed regular-session closes. The level and percent "
+        "distance above or below the last price are shown; names with fewer than 200 daily bars are tagged n/a.",
+        "Closest daily resistance: the nearest confirmed prior daily swing high (5-bar pivot) above the last "
+        "price over the past year, falling back to the 52-week high. If price is at or above all of those, "
+        "the tag is At highs / none above.",
     ]
     if not finviz_ok:
         notes.append("Finviz was unavailable for this build; universe and float may be incomplete.")
@@ -1172,6 +1673,7 @@ def build() -> dict:
         "gates": GATES,
         "stageRule": STAGE_RULE,
         "reverseSplitRule": REVERSE_SPLIT_RULE,
+        "levelsRule": LEVELS_RULE,
         "notes": notes,
         "universeCount": len(by),
         "meets5": meets5,

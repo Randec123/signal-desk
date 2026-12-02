@@ -1515,6 +1515,30 @@
     return `<span class="chip ${cls}" title="${escapeHtml(bits.join(" — "))}">${escapeHtml(short)}</span>`;
   }
 
+  function sma200Chip(row) {
+    const sma = row && row.sma200 ? row.sma200 : {};
+    const short = sma.shortLabel || sma.label;
+    if (!short) return `<span class="mute">—</span>`;
+    let cls = "sma-na";
+    const rel = sma.relation || (sma.available && sma.above === true ? "above" : sma.available && sma.above === false ? "below" : "");
+    if (sma.available && rel === "above") cls = "sma-above";
+    else if (sma.available && rel === "below") cls = "sma-below";
+    else if (sma.available && rel === "at") cls = "sma-at";
+    const bits = [sma.label || short, sma.basis].filter(Boolean);
+    return `<span class="chip ${cls}" title="${escapeHtml(bits.join(" — "))}">${escapeHtml(short)}</span>`;
+  }
+
+  function resistanceChip(row) {
+    const res = row && row.resistance ? row.resistance : {};
+    const short = res.shortLabel || res.label;
+    if (!short) return `<span class="mute">—</span>`;
+    let cls = "res-unknown";
+    if (res.kind === "at-highs") cls = "res-highs";
+    else if (res.available && (res.kind === "swing-high" || res.kind === "52-week-high")) cls = "res-level";
+    const bits = [res.label || short, res.basis].filter(Boolean);
+    return `<span class="chip ${cls}" title="${escapeHtml(bits.join(" — "))}">${escapeHtml(short)}</span>`;
+  }
+
   function fpNewsCell(row) {
     const extra = (row.pillars && row.pillars.news === false && row.news && row.news.headline)
       ? "Older than the prior close — not counted"
@@ -1542,6 +1566,8 @@
       <td class="fp-stage">${stageChip(row)}</td>
       <td class="fp-rs">${reverseSplitChip(row)}</td>
       <td class="num">${escapeHtml(formatStockPx(row.price))}</td>
+      <td class="fp-sma">${sma200Chip(row)}</td>
+      <td class="fp-res">${resistanceChip(row)}</td>
       <td class="num ${pnlClass(row.changePct)}">${escapeHtml(formatPct(row.changePct))}</td>
       <td class="num" title="${escapeHtml(rvolTitle)}">${escapeHtml(formatRvol(row.rvol))}</td>
       <td class="num">${escapeHtml(formatFloatM(row.floatMillion))}</td>
@@ -1555,7 +1581,7 @@
     if (!rows.length) return "";
     return `<div class="fp-table-wrap"><table class="data fp-table static-rows">
       <thead><tr>
-        <th>Ticker</th><th>Stage</th><th>R/S</th><th class="num">Price</th><th class="num">Change</th><th class="num">RVOL</th>
+        <th>Ticker</th><th>Stage</th><th>R/S</th><th class="num">Price</th><th>200 SMA</th><th>Resistance</th><th class="num">Change</th><th class="num">RVOL</th>
         <th class="num">Float</th><th class="num">Volume</th><th>News</th><th>${near ? "Missed" : "Pillars"}</th>
       </tr></thead>
       <tbody>${rows.map((row) => fpRow(row, near)).join("")}</tbody>
@@ -1572,7 +1598,7 @@
     if (data && data.session) stampBits.push(data.session);
     if (err) stampBits.push("error: " + err);
     const note = data && data.gates
-      ? "Demand > 10% (video 6:08) · RVOL ≥ 5× 50-day avg (6:14, 50-day at 3:49) · News since the prior close (6:14) · Price $2–$20 (6:25) · Float under 20M shares (6:30). The $1.50–$6 small-account band is a preference, not a hard gate. Stage: Day 1 if the prior regular session was not up more than 10% and did not gap up more than 10%; Day 2/3 after one or two consecutive prior big-up days; Day 4+ if longer. R/S flags a reverse split in the past 12 months (ratio and date of the most recent one)."
+      ? "Demand > 10% (video 6:08) · RVOL ≥ 5× 50-day avg (6:14, 50-day at 3:49) · News since the prior close (6:14) · Price $2–$20 (6:25) · Float under 20M shares (6:30). The $1.50–$6 small-account band is a preference, not a hard gate. Stage: Day 1 if the prior regular session was not up more than 10% and did not gap up more than 10%; Day 2/3 after one or two consecutive prior big-up days; Day 4+ if longer. R/S flags a reverse split in the past 12 months (ratio and date of the most recent one). 200 SMA is the daily 200-day average of completed regular-session closes, with the percent distance above or below the last price (n/a if fewer than 200 bars). Resistance is the nearest prior daily swing high (5-bar pivot) above the last price over the past year, or the 52-week high if none of those stand above price; At highs / none above means the last price is at or above all of those levels."
       : "Thresholds follow the five pillars spoken in the video.";
     const meets = (data && data.meets5) || [];
     let meetBody;
@@ -1593,7 +1619,7 @@
     workspace().innerHTML = `<div class="stack" style="max-width:1240px">
       <div>
         <h1 class="page-head">5 Pillars</h1>
-        <p class="page-lead">US-listed stocks that meet Ross Cameron's five pillars of stock selection from <a href="https://www.youtube.com/watch?v=su9N4hqxffM" target="_blank" rel="noopener noreferrer">this video</a>: up more than 10% on the day, relative volume at least 5× the 50-day average, a news catalyst since the prior regular close, a price between $2 and $20, and a float under 20 million shares. Each name is labeled as a Day 1 move, a Day 2 or Day 3 continuation, or Day 4+ extended, based on whether prior regular sessions closed up more than 10% or gapped up more than 10%. A reverse-split badge flags whether the stock had a reverse split in the past 12 months, with the ratio and date of the most recent one. When a name has news, the headline, source, and time (ET) are shown. This is a snapshot, not a live scan.</p>
+        <p class="page-lead">US-listed stocks that meet Ross Cameron's five pillars of stock selection from <a href="https://www.youtube.com/watch?v=su9N4hqxffM" target="_blank" rel="noopener noreferrer">this video</a>: up more than 10% on the day, relative volume at least 5× the 50-day average, a news catalyst since the prior regular close, a price between $2 and $20, and a float under 20 million shares. Each name is labeled as a Day 1 move, a Day 2 or Day 3 continuation, or Day 4+ extended, based on whether prior regular sessions closed up more than 10% or gapped up more than 10%. A reverse-split badge flags whether the stock had a reverse split in the past 12 months, with the ratio and date of the most recent one. The daily 200 SMA shows the 200-day average of completed regular-session closes and how far the last price sits above or below it (n/a if the name has fewer than 200 daily bars). Closest daily resistance is the nearest prior daily swing high (a 5-bar pivot) above the last price over the past year, falling back to the 52-week high, or At highs / none above when price is already at or above those levels. When a name has news, the headline, source, and time (ET) are shown. This is a snapshot, not a live scan.</p>
       </div>
       <section class="panel">
         <div class="panel-head">

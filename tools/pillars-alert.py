@@ -379,7 +379,7 @@ def score_row(fp: Any, rec: dict, prior_close: datetime, news: dict | None, news
     return row
 
 
-def apply_stage(fp: Any, rec: dict, row: dict, session_date: str) -> None:
+def apply_stage(fp: Any, rec: dict, row: dict, session_date: str, window: str | None = None) -> None:
     bars = rec.get("dailyBars")
     bars_ok = rec.get("dailyBarsOk")
     if bars is None and bars_ok is not False:
@@ -393,6 +393,7 @@ def apply_stage(fp: Any, rec: dict, row: dict, session_date: str) -> None:
             bars_ok = False
             eprint(f"stage chart {rec.get('ticker')}: {err}")
     fp.attach_stage(row, bars, session_date, available=bars_ok is not False)
+    fp.attach_levels(row, bars, session_date, window=window, available=bars_ok is not False)
 
 
 def fmt_px(price: float | None) -> str:
@@ -503,6 +504,12 @@ def format_name(fp: Any, row: dict, prev_passed: int | None) -> str:
     rs = (row.get("reverseSplit") or {}).get("label") or ""
     if rs:
         head += f" · {rs}"
+    sma = (row.get("sma200") or {}).get("label") or ""
+    if sma:
+        head += f" · {sma}"
+    res = (row.get("resistance") or {}).get("label") or ""
+    if res:
+        head += f" · {res}"
     lines = [head]
     lines.extend(format_headline(fp, row.get("news"), bool((row.get("pillars") or {}).get("news"))))
     lines.append(tradingview_url(ticker))
@@ -534,6 +541,11 @@ def build_snapshot(fp: Any, now: datetime, sess: dict, by: dict[str, dict], rows
         "Premarket and after-hours use completed regular-session history only.",
         "Reverse split: a Yahoo split event in the last 12 months with a larger denominator than numerator "
         "(for example 1:10). The most recent ratio and date are shown; names without one are tagged No recent R/S.",
+        "Daily 200 SMA: the 200-day average of completed regular-session closes. The level and percent "
+        "distance above or below the last price are shown; names with fewer than 200 daily bars are tagged n/a.",
+        "Closest daily resistance: the nearest confirmed prior daily swing high (5-bar pivot) above the last "
+        "price over the past year, falling back to the 52-week high. If price is at or above all of those, "
+        "the tag is At highs / none above.",
     ]
     if not finviz_ok:
         notes.append("Finviz was unavailable for this build; universe and float may be incomplete.")
@@ -551,6 +563,7 @@ def build_snapshot(fp: Any, now: datetime, sess: dict, by: dict[str, dict], rows
         "gates": fp.GATES,
         "stageRule": fp.STAGE_RULE,
         "reverseSplitRule": fp.REVERSE_SPLIT_RULE,
+        "levelsRule": fp.LEVELS_RULE,
         "notes": notes,
         "universeCount": len(by),
         "meets5": meets5,
@@ -660,7 +673,7 @@ def scan(fp: Any, write_snapshot: bool, dry_run: bool = False) -> int:
                 fut.result()
         eprint(f"stage charts {len(need_stage)}")
     for row in rows:
-        apply_stage(fp, rec_by_ticker[row["ticker"]], row, sess["sessionDate"])
+        apply_stage(fp, rec_by_ticker[row["ticker"]], row, sess["sessionDate"], window=sess.get("window"))
 
     splits_cache = fp.load_splits_cache(sess["sessionDate"])
     need_splits = [row["ticker"] for row in rows if row["ticker"] not in splits_cache]
