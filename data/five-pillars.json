@@ -1,10 +1,10 @@
 {
-  "asOfET": "11:29 AM ET, Dec 2, 2026",
-  "asOfISO": "2026-12-02T11:29:09.245964-05:00",
+  "asOfET": "12:27 PM ET, Dec 2, 2026",
+  "asOfISO": "2026-12-02T12:27:31.510076-05:00",
   "session": "regular",
   "sessionDate": "2026-12-02",
   "priorCloseET": "4:00 PM ET, Dec 1, 2026",
-  "source": "Finviz public screener (universe, last price, session volume, reported float) plus Yahoo Finance day-gainers / small-cap-gainers screeners, Yahoo chart (50-day average volume, daily bars for the move-stage label, and 2-year split events), and Yahoo Finance RSS headlines.",
+  "source": "Finviz public screener (universe, last price, session volume, reported float) plus Yahoo Finance day-gainers / small-cap-gainers screeners, Yahoo chart (50-day average volume, 2-year daily bars for the move-stage label, 200-day SMA, and closest daily resistance, and 2-year split events), and Yahoo Finance RSS headlines.",
   "disclaimer": "Snapshot of public US-listed names, not a live feed and not financial advice. Ross often still trades a 4-out-of-5 name when the missing pillar is news.",
   "video": {
     "id": "su9N4hqxffM",
@@ -61,6 +61,19 @@
     "windowMonths": 12,
     "source": "yahoo-chart-splits"
   },
+  "levelsRule": {
+    "sma200": {
+      "rule": "The daily 200 is the 200-day simple moving average of completed regular-session closes. The badge shows the level and whether the last price is above or below it, with the percent distance. Names with fewer than 200 daily bars are tagged n/a.",
+      "period": 200,
+      "source": "yahoo-chart-daily"
+    },
+    "resistance": {
+      "rule": "Closest daily resistance is the nearest confirmed prior daily swing high (a pivot high with 5 bars on each side) above the last price, looking back about one year. If none of those pivots stand above price, the 52-week high is used. If the last price is at or above every swing high and the 52-week high, the badge is At highs / none above.",
+      "pivotBars": 5,
+      "windowDays": 365,
+      "source": "yahoo-chart-daily"
+    }
+  },
   "notes": [
     "Demand, relative volume, price, and float follow the thresholds spoken in the video. News is a yes/no pillar there; a headline counts here if it was published after the prior regular-session close.",
     "The $1.50–$6 small-account price mention at 6:25 is a preference, not a hard gate. Names in that band are tagged.",
@@ -68,18 +81,20 @@
     "In premarket, RVOL is premarket volume divided by the 50-day full-day average, so it often reads low before the cash open.",
     "A 4-out-of-5 near miss is listed separately. In the video, several trades were taken at 4/5 with no news catalyst.",
     "Move stage: Day 1 means the prior regular session was not up more than 10% and did not gap up more than 10%. Day 2 and Day 3 count one or two consecutive prior big-up days; three or more is Day 4+ extended. Premarket and after-hours use completed regular-session history only.",
-    "Reverse split: a Yahoo split event in the last 12 months with a larger denominator than numerator (for example 1:10). The most recent ratio and date are shown; names without one are tagged No recent R/S."
+    "Reverse split: a Yahoo split event in the last 12 months with a larger denominator than numerator (for example 1:10). The most recent ratio and date are shown; names without one are tagged No recent R/S.",
+    "Daily 200 SMA: the 200-day average of completed regular-session closes. The level and percent distance above or below the last price are shown; names with fewer than 200 daily bars are tagged n/a.",
+    "Closest daily resistance: the nearest confirmed prior daily swing high (5-bar pivot) above the last price over the past year, falling back to the 52-week high. If price is at or above all of those, the tag is At highs / none above."
   ],
-  "universeCount": 295,
+  "universeCount": 356,
   "meets5": [
     {
       "ticker": "EZGO",
       "name": "EZGO Technologies Ltd",
-      "price": 4.5485,
-      "changePct": 266.81,
-      "volume": 78011962,
+      "price": 3.852,
+      "changePct": 210.65,
+      "volume": 87412731,
       "avgVolume50d": 72054,
-      "rvol": 1083.43,
+      "rvol": 1213.4,
       "rvolSource": "yahoo-50d",
       "floatMillion": 0.05,
       "session": "regular",
@@ -116,6 +131,34 @@
           }
         ]
       },
+      "sma200": {
+        "available": true,
+        "value": 176.6133,
+        "above": false,
+        "relation": "below",
+        "distancePct": -97.82,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-01",
+        "label": "Below 200 SMA $176.61 (-97.8%)",
+        "shortLabel": "200 $176.61 -97.8%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Feb 17, 2026 through Dec 1, 2026 ($176.61). Last price $3.85 is below the level by -97.8%.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 3.87,
+        "date": "2026-08-13",
+        "dateLabel": "Aug 13",
+        "distancePct": 0.47,
+        "yearHigh": 1345.5,
+        "yearHighDate": "2026-05-06",
+        "label": "Res $3.87 (Aug 13, +0.5%)",
+        "shortLabel": "Res $3.87 +0.5%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $3.85, from the past year: $3.87 on Aug 13 (+0.5% away).",
+        "source": "yahoo-chart-daily"
+      },
       "reverseSplit": {
         "recent": true,
         "label": "R/S 1:3 on Nov 5",
@@ -133,11 +176,11 @@
     {
       "ticker": "VGAS",
       "name": "Verde Clean Fuels Inc",
-      "price": 2.98,
-      "changePct": 198.36,
-      "volume": 92794135,
+      "price": 2.925,
+      "changePct": 192.85,
+      "volume": 98967326,
       "avgVolume50d": 355110,
-      "rvol": 261.52,
+      "rvol": 278.75,
       "rvolSource": "yahoo-50d",
       "floatMillion": 1.92,
       "session": "regular",
@@ -174,6 +217,34 @@
           }
         ]
       },
+      "sma200": {
+        "available": true,
+        "value": 1.3548,
+        "above": true,
+        "relation": "above",
+        "distancePct": 115.91,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-01",
+        "label": "Above 200 SMA $1.35 (+115.9%)",
+        "shortLabel": "200 $1.35 +115.9%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Feb 17, 2026 through Dec 1, 2026 ($1.35). Last price $2.92 is above the level by +115.9%.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "52-week-high",
+        "value": 3.54,
+        "date": "2026-12-02",
+        "dateLabel": "Dec 2",
+        "distancePct": 21.03,
+        "yearHigh": 3.54,
+        "yearHighDate": "2026-12-02",
+        "label": "Res $3.54 (52-week high Dec 2, +21.0%)",
+        "shortLabel": "Res $3.54 +21.0%",
+        "basis": "No confirmed daily swing high in the past year stands above last price $2.92. Fallback is the 52-week high: $3.54 on Dec 2 (+21.0% away).",
+        "source": "yahoo-chart-daily"
+      },
       "reverseSplit": {
         "recent": false,
         "label": "No recent R/S",
@@ -189,71 +260,13 @@
       }
     },
     {
-      "ticker": "BFRG",
-      "name": "Bullfrog AI Holdings Inc",
-      "price": 2.55,
-      "changePct": 18.6,
-      "volume": 3549782,
-      "avgVolume50d": 700189,
-      "rvol": 5.07,
-      "rvolSource": "yahoo-50d",
-      "floatMillion": 1.62,
-      "session": "regular",
-      "exchange": null,
-      "country": "USA",
-      "smallAccountPrice": true,
-      "pillars": {
-        "demand": true,
-        "rvol": true,
-        "news": true,
-        "price": true,
-        "float": true
-      },
-      "passed": 5,
-      "failed": [],
-      "news": {
-        "headline": "BullFrog AI Secures Research Pilot Agreement with Top 15 Global Pharmaceutical Company for Inflammatory Diseases",
-        "url": "https://investorshub.advfn.com/market-news/article/41088/bullfrog-ai-secures-research-pilot-agreement-with-top-15-global-pharmaceutical-company-for-inflammatory-diseases?.tsrc=rss",
-        "source": "Yahoo Finance",
-        "timeET": "8:16 AM ET",
-        "timeISO": "2026-12-02T08:16:19-05:00"
-      },
-      "stage": {
-        "dayCount": 2,
-        "label": "Day 2 continuation",
-        "shortLabel": "Day 2",
-        "basis": "Continuing after 1 consecutive prior big-up day: Dec 1 +21.5%, gap -2.3%.",
-        "priorMoves": [
-          {
-            "date": "2026-12-01",
-            "changePct": 21.47,
-            "gapPct": -2.26,
-            "qualifies": true
-          }
-        ]
-      },
-      "reverseSplit": {
-        "recent": true,
-        "label": "R/S 1:10 on Nov 30",
-        "shortLabel": "R/S 1:10",
-        "ratio": "1:10",
-        "numerator": 1,
-        "denominator": 10,
-        "date": "2026-11-30",
-        "dateLabel": "Nov 30",
-        "windowMonths": 12,
-        "basis": "Most recent reverse split in the past 12 months: 1:10 on Nov 30.",
-        "source": "yahoo-chart-splits"
-      }
-    },
-    {
       "ticker": "HHS",
       "name": "Harte-Hanks Inc",
-      "price": 4.4302,
+      "price": 4.43,
       "changePct": 17.51,
-      "volume": 936384,
+      "volume": 1101732,
       "avgVolume50d": 39574,
-      "rvol": 23.66,
+      "rvol": 27.94,
       "rvolSource": "yahoo-50d",
       "floatMillion": 3.94,
       "session": "regular",
@@ -290,6 +303,34 @@
           }
         ]
       },
+      "sma200": {
+        "available": true,
+        "value": 3.1696,
+        "above": true,
+        "relation": "above",
+        "distancePct": 39.76,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-01",
+        "label": "Above 200 SMA $3.17 (+39.8%)",
+        "shortLabel": "200 $3.17 +39.8%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Feb 17, 2026 through Dec 1, 2026 ($3.17). Last price $4.43 is above the level by +39.8%.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 4.5,
+        "date": "2026-08-14",
+        "dateLabel": "Aug 14",
+        "distancePct": 1.58,
+        "yearHigh": 4.67,
+        "yearHighDate": "2026-09-25",
+        "label": "Res $4.50 (Aug 14, +1.6%)",
+        "shortLabel": "Res $4.50 +1.6%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $4.43, from the past year: $4.50 on Aug 14 (+1.6% away).",
+        "source": "yahoo-chart-daily"
+      },
       "reverseSplit": {
         "recent": false,
         "label": "No recent R/S",
@@ -303,17 +344,103 @@
         "basis": "No reverse split in the 12 months through Dec 2, 2026.",
         "source": "yahoo-chart-splits"
       }
+    },
+    {
+      "ticker": "BFRG",
+      "name": "Bullfrog AI Holdings Inc",
+      "price": 2.49,
+      "changePct": 15.81,
+      "volume": 3661607,
+      "avgVolume50d": 700189,
+      "rvol": 5.23,
+      "rvolSource": "yahoo-50d",
+      "floatMillion": 1.62,
+      "session": "regular",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": true,
+        "news": true,
+        "price": true,
+        "float": true
+      },
+      "passed": 5,
+      "failed": [],
+      "news": {
+        "headline": "BullFrog AI Secures Research Pilot Agreement with Top 15 Global Pharmaceutical Company for Inflammatory Diseases",
+        "url": "https://investorshub.advfn.com/market-news/article/41088/bullfrog-ai-secures-research-pilot-agreement-with-top-15-global-pharmaceutical-company-for-inflammatory-diseases?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "8:16 AM ET",
+        "timeISO": "2026-12-02T08:16:19-05:00"
+      },
+      "stage": {
+        "dayCount": 2,
+        "label": "Day 2 continuation",
+        "shortLabel": "Day 2",
+        "basis": "Continuing after 1 consecutive prior big-up day: Dec 1 +21.5%, gap -2.3%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-01",
+            "changePct": 21.47,
+            "gapPct": -2.26,
+            "qualifies": true
+          }
+        ]
+      },
+      "sma200": {
+        "available": true,
+        "value": 6.3409,
+        "above": false,
+        "relation": "below",
+        "distancePct": -60.73,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-01",
+        "label": "Below 200 SMA $6.34 (-60.7%)",
+        "shortLabel": "200 $6.34 -60.7%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Feb 17, 2026 through Dec 1, 2026 ($6.34). Last price $2.49 is below the level by -60.7%.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 6.0,
+        "date": "2026-11-10",
+        "dateLabel": "Nov 10",
+        "distancePct": 140.96,
+        "yearHigh": 19.6,
+        "yearHighDate": "2026-03-31",
+        "label": "Res $6.00 (Nov 10, +141.0%)",
+        "shortLabel": "Res $6.00 +141.0%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $2.49, from the past year: $6.00 on Nov 10 (+141.0% away).",
+        "source": "yahoo-chart-daily"
+      },
+      "reverseSplit": {
+        "recent": true,
+        "label": "R/S 1:10 on Nov 30",
+        "shortLabel": "R/S 1:10",
+        "ratio": "1:10",
+        "numerator": 1,
+        "denominator": 10,
+        "date": "2026-11-30",
+        "dateLabel": "Nov 30",
+        "windowMonths": 12,
+        "basis": "Most recent reverse split in the past 12 months: 1:10 on Nov 30.",
+        "source": "yahoo-chart-splits"
+      }
     }
   ],
   "nearMiss": [
     {
       "ticker": "TWG",
       "name": "Top Wealth Group Holding Ltd",
-      "price": 3.0236,
-      "changePct": 91.37,
-      "volume": 53465915,
+      "price": 2.8,
+      "changePct": 77.22,
+      "volume": 54631410,
       "avgVolume50d": 669393,
-      "rvol": 79.92,
+      "rvol": 81.62,
       "rvolSource": "yahoo-50d",
       "floatMillion": 0.16,
       "session": "regular",
@@ -352,6 +479,34 @@
           }
         ]
       },
+      "sma200": {
+        "available": true,
+        "value": 194.7097,
+        "above": false,
+        "relation": "below",
+        "distancePct": -98.56,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-01",
+        "label": "Below 200 SMA $194.71 (-98.6%)",
+        "shortLabel": "200 $194.71 -98.6%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Feb 17, 2026 through Dec 1, 2026 ($194.71). Last price $2.80 is below the level by -98.6%.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 4.13,
+        "date": "2026-11-10",
+        "dateLabel": "Nov 10",
+        "distancePct": 47.5,
+        "yearHigh": 2636.0,
+        "yearHighDate": "2025-12-08",
+        "label": "Res $4.13 (Nov 10, +47.5%)",
+        "shortLabel": "Res $4.13 +47.5%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $2.80, from the past year: $4.13 on Nov 10 (+47.5% away).",
+        "source": "yahoo-chart-daily"
+      },
       "reverseSplit": {
         "recent": true,
         "label": "R/S 1:100 on Oct 26",
@@ -367,13 +522,101 @@
       }
     },
     {
+      "ticker": "BYAH",
+      "name": "Park Ha Biological Technology Co Ltd",
+      "price": 2.115,
+      "changePct": 76.25,
+      "volume": 32258952,
+      "avgVolume50d": 390816,
+      "rvol": 82.57,
+      "rvolSource": "yahoo-50d",
+      "floatMillion": 0.47,
+      "session": "regular",
+      "exchange": null,
+      "country": "China",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": true,
+        "news": false,
+        "price": true,
+        "float": true
+      },
+      "passed": 4,
+      "failed": [
+        "news"
+      ],
+      "news": {
+        "headline": "Park Ha Biological Technology Co., Ltd. Announces Official Approval of Its North American Amazon Store, Launching a New Era of Brand Globalization",
+        "url": "https://finance.yahoo.com/small-business/articles/park-biological-technology-co-ltd-181500605.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "2:15 PM ET",
+        "timeISO": "2026-07-06T14:15:00-04:00"
+      },
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 1 +1.7%, gap +4.2% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-01",
+            "changePct": 1.69,
+            "gapPct": 4.24,
+            "qualifies": false
+          }
+        ]
+      },
+      "sma200": {
+        "available": true,
+        "value": 6.3044,
+        "above": false,
+        "relation": "below",
+        "distancePct": -66.45,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-01",
+        "label": "Below 200 SMA $6.30 (-66.5%)",
+        "shortLabel": "200 $6.30 -66.5%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Feb 17, 2026 through Dec 1, 2026 ($6.30). Last price $2.12 is below the level by -66.5%.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 3.227,
+        "date": "2026-10-07",
+        "dateLabel": "Oct 7",
+        "distancePct": 52.58,
+        "yearHigh": 103.6,
+        "yearHighDate": "2025-12-02",
+        "label": "Res $3.23 (Oct 7, +52.6%)",
+        "shortLabel": "Res $3.23 +52.6%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $2.12, from the past year: $3.23 on Oct 7 (+52.6% away).",
+        "source": "yahoo-chart-daily"
+      },
+      "reverseSplit": {
+        "recent": true,
+        "label": "R/S 1:8 on Aug 6",
+        "shortLabel": "R/S 1:8",
+        "ratio": "1:8",
+        "numerator": 1,
+        "denominator": 8,
+        "date": "2026-08-06",
+        "dateLabel": "Aug 6",
+        "windowMonths": 12,
+        "basis": "Most recent reverse split in the past 12 months: 1:8 on Aug 6. 1 earlier reverse split in the same window.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
       "ticker": "JEM",
       "name": "707 Cayman Holdings Ltd",
-      "price": 21.81,
-      "changePct": 55.45,
-      "volume": 13397314,
+      "price": 22.255,
+      "changePct": 58.62,
+      "volume": 14890520,
       "avgVolume50d": 2106710,
-      "rvol": 6.36,
+      "rvol": 7.09,
       "rvolSource": "yahoo-50d",
       "floatMillion": 0.14,
       "session": "regular",
@@ -412,6 +655,34 @@
           }
         ]
       },
+      "sma200": {
+        "available": true,
+        "value": 12.8219,
+        "above": true,
+        "relation": "above",
+        "distancePct": 73.57,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-01",
+        "label": "Above 200 SMA $12.82 (+73.6%)",
+        "shortLabel": "200 $12.82 +73.6%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Feb 17, 2026 through Dec 1, 2026 ($12.82). Last price $22.25 is above the level by +73.6%.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 24.48,
+        "date": "2026-05-19",
+        "dateLabel": "May 19",
+        "distancePct": 10.0,
+        "yearHigh": 135.24,
+        "yearHighDate": "2026-07-01",
+        "label": "Res $24.48 (May 19, +10.0%)",
+        "shortLabel": "Res $24.48 +10.0%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $22.25, from the past year: $24.48 on May 19 (+10.0% away).",
+        "source": "yahoo-chart-daily"
+      },
       "reverseSplit": {
         "recent": true,
         "label": "R/S 1:12 on Jul 14",
@@ -429,11 +700,11 @@
     {
       "ticker": "AIXI",
       "name": "Xiao-I Corp ADR",
-      "price": 2.0705,
-      "changePct": 47.89,
-      "volume": 47931765,
+      "price": 2.09,
+      "changePct": 49.29,
+      "volume": 49021764,
       "avgVolume50d": 6561480,
-      "rvol": 7.31,
+      "rvol": 7.47,
       "rvolSource": "yahoo-50d",
       "floatMillion": 0.56,
       "session": "regular",
@@ -472,6 +743,34 @@
           }
         ]
       },
+      "sma200": {
+        "available": true,
+        "value": 34.5725,
+        "above": false,
+        "relation": "below",
+        "distancePct": -93.95,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-01",
+        "label": "Below 200 SMA $34.57 (-94.0%)",
+        "shortLabel": "200 $34.57 -94.0%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Feb 17, 2026 through Dec 1, 2026 ($34.57). Last price $2.09 is below the level by -94.0%.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 3.05,
+        "date": "2026-11-03",
+        "dateLabel": "Nov 3",
+        "distancePct": 45.93,
+        "yearHigh": 379.4,
+        "yearHighDate": "2026-04-07",
+        "label": "Res $3.05 (Nov 3, +45.9%)",
+        "shortLabel": "Res $3.05 +45.9%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $2.09, from the past year: $3.05 on Nov 3 (+45.9% away).",
+        "source": "yahoo-chart-daily"
+      },
       "reverseSplit": {
         "recent": true,
         "label": "R/S 1:7 on Sep 8",
@@ -487,13 +786,101 @@
       }
     },
     {
+      "ticker": "TGEN",
+      "name": "Tecogen Inc",
+      "price": 2.8899,
+      "changePct": 44.49,
+      "volume": 1680988,
+      "avgVolume50d": 268464,
+      "rvol": 6.28,
+      "rvolSource": "yahoo-50d",
+      "floatMillion": 18.13,
+      "session": "regular",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": true,
+        "news": false,
+        "price": true,
+        "float": true
+      },
+      "passed": 4,
+      "failed": [
+        "news"
+      ],
+      "news": {
+        "headline": "Tecogen (TGEN) Stock Sees Fair Value Cut As Analysts Lower Targets On Timing Concerns",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/tecogen-tgen-stock-sees-fair-041058209.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "11:10 PM ET",
+        "timeISO": "2026-11-27T23:10:58-05:00"
+      },
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 1 +8.1%, gap +4.3% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-01",
+            "changePct": 8.11,
+            "gapPct": 4.32,
+            "qualifies": false
+          }
+        ]
+      },
+      "sma200": {
+        "available": true,
+        "value": 3.5716,
+        "above": false,
+        "relation": "below",
+        "distancePct": -19.09,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-01",
+        "label": "Below 200 SMA $3.57 (-19.1%)",
+        "shortLabel": "200 $3.57 -19.1%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Feb 17, 2026 through Dec 1, 2026 ($3.57). Last price $2.89 is below the level by -19.1%.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 3.15,
+        "date": "2026-03-25",
+        "dateLabel": "Mar 25",
+        "distancePct": 9.0,
+        "yearHigh": 7.51,
+        "yearHighDate": "2025-12-04",
+        "label": "Res $3.15 (Mar 25, +9.0%)",
+        "shortLabel": "Res $3.15 +9.0%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $2.89, from the past year: $3.15 on Mar 25 (+9.0% away).",
+        "source": "yahoo-chart-daily"
+      },
+      "reverseSplit": {
+        "recent": false,
+        "label": "No recent R/S",
+        "shortLabel": "No R/S",
+        "ratio": null,
+        "numerator": null,
+        "denominator": null,
+        "date": null,
+        "dateLabel": null,
+        "windowMonths": 12,
+        "basis": "No reverse split in the 12 months through Dec 2, 2026.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
       "ticker": "ZNB",
       "name": "Zeta Network Group",
-      "price": 0.2759,
-      "changePct": 27.79,
-      "volume": 47115699,
+      "price": 0.298,
+      "changePct": 38.03,
+      "volume": 50419452,
       "avgVolume50d": 5787450,
-      "rvol": 8.16,
+      "rvol": 8.75,
       "rvolSource": "yahoo-50d",
       "floatMillion": 5.0,
       "session": "regular",
@@ -532,6 +919,34 @@
           }
         ]
       },
+      "sma200": {
+        "available": true,
+        "value": 21.8922,
+        "above": false,
+        "relation": "below",
+        "distancePct": -98.64,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-01",
+        "label": "Below 200 SMA $21.89 (-98.6%)",
+        "shortLabel": "200 $21.89 -98.6%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Feb 17, 2026 through Dec 1, 2026 ($21.89). Last price $0.298 is below the level by -98.6%.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 1.35,
+        "date": "2026-11-06",
+        "dateLabel": "Nov 6",
+        "distancePct": 353.02,
+        "yearHigh": 968.0,
+        "yearHighDate": "2026-01-29",
+        "label": "Res $1.35 (Nov 6, +353.0%)",
+        "shortLabel": "Res $1.35 +353.0%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $0.298, from the past year: $1.35 on Nov 6 (+353.0% away).",
+        "source": "yahoo-chart-daily"
+      },
       "reverseSplit": {
         "recent": true,
         "label": "R/S 1:8 on Jul 27",
@@ -549,11 +964,11 @@
     {
       "ticker": "NCTY",
       "name": "The9 Limited ADR",
-      "price": 2.585,
-      "changePct": 23.68,
-      "volume": 104390,
+      "price": 2.755,
+      "changePct": 31.82,
+      "volume": 144984,
       "avgVolume50d": 70204,
-      "rvol": 1.49,
+      "rvol": 2.06,
       "rvolSource": "yahoo-50d",
       "floatMillion": 14.42,
       "session": "regular",
@@ -592,6 +1007,34 @@
           }
         ]
       },
+      "sma200": {
+        "available": true,
+        "value": 4.5593,
+        "above": false,
+        "relation": "below",
+        "distancePct": -39.57,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-01",
+        "label": "Below 200 SMA $4.56 (-39.6%)",
+        "shortLabel": "200 $4.56 -39.6%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Feb 17, 2026 through Dec 1, 2026 ($4.56). Last price $2.75 is below the level by -39.6%.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 3.27,
+        "date": "2026-11-19",
+        "dateLabel": "Nov 19",
+        "distancePct": 18.69,
+        "yearHigh": 8.31,
+        "yearHighDate": "2025-12-22",
+        "label": "Res $3.27 (Nov 19, +18.7%)",
+        "shortLabel": "Res $3.27 +18.7%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $2.75, from the past year: $3.27 on Nov 19 (+18.7% away).",
+        "source": "yahoo-chart-daily"
+      },
       "reverseSplit": {
         "recent": false,
         "label": "No recent R/S",
@@ -607,73 +1050,13 @@
       }
     },
     {
-      "ticker": "AMOD",
-      "name": "Alpha Modus Holdings Inc",
-      "price": 0.4961,
-      "changePct": 17.0,
-      "volume": 111606975,
-      "avgVolume50d": 8534602,
-      "rvol": 13.11,
-      "rvolSource": "yahoo-50d",
-      "floatMillion": 13.42,
-      "session": "regular",
-      "exchange": null,
-      "country": "USA",
-      "smallAccountPrice": false,
-      "pillars": {
-        "demand": true,
-        "rvol": true,
-        "news": true,
-        "price": false,
-        "float": true
-      },
-      "passed": 4,
-      "failed": [
-        "price"
-      ],
-      "news": {
-        "headline": "BC-Most Active Stocks",
-        "url": "https://finance.yahoo.com/markets/stocks/articles/bc-most-active-stocks-153026697.html?.tsrc=rss",
-        "source": "Yahoo Finance",
-        "timeET": "10:30 AM ET",
-        "timeISO": "2026-12-02T10:30:26-05:00"
-      },
-      "stage": {
-        "dayCount": 1,
-        "label": "Day 1 move",
-        "shortLabel": "Day 1",
-        "basis": "Prior session Dec 1 -21.5%, gap +1.3% was under the +10% demand threshold and was not a gap up of more than 10%.",
-        "priorMoves": [
-          {
-            "date": "2026-12-01",
-            "changePct": -21.48,
-            "gapPct": 1.3,
-            "qualifies": false
-          }
-        ]
-      },
-      "reverseSplit": {
-        "recent": true,
-        "label": "R/S 1:40 on Jun 15",
-        "shortLabel": "R/S 1:40",
-        "ratio": "1:40",
-        "numerator": 1,
-        "denominator": 40,
-        "date": "2026-06-15",
-        "dateLabel": "Jun 15",
-        "windowMonths": 12,
-        "basis": "Most recent reverse split in the past 12 months: 1:40 on Jun 15.",
-        "source": "yahoo-chart-splits"
-      }
-    },
-    {
       "ticker": "SWAG",
       "name": "Stran & Company Inc",
-      "price": 1.3636,
-      "changePct": 14.59,
-      "volume": 172600,
+      "price": 1.43,
+      "changePct": 20.17,
+      "volume": 201209,
       "avgVolume50d": 23606,
-      "rvol": 7.31,
+      "rvol": 8.52,
       "rvolSource": "yahoo-50d",
       "floatMillion": 8.09,
       "session": "regular",
@@ -712,65 +1095,33 @@
           }
         ]
       },
-      "reverseSplit": {
-        "recent": false,
-        "label": "No recent R/S",
-        "shortLabel": "No R/S",
-        "ratio": null,
-        "numerator": null,
-        "denominator": null,
-        "date": null,
-        "dateLabel": null,
-        "windowMonths": 12,
-        "basis": "No reverse split in the 12 months through Dec 2, 2026.",
-        "source": "yahoo-chart-splits"
-      }
-    },
-    {
-      "ticker": "YQ",
-      "name": "17 Education & Technology Group Inc ADR",
-      "price": 3.0,
-      "changePct": 14.07,
-      "volume": 4725,
-      "avgVolume50d": 6734,
-      "rvol": 0.7,
-      "rvolSource": "yahoo-50d",
-      "floatMillion": 6.65,
-      "session": "regular",
-      "exchange": null,
-      "country": "China",
-      "smallAccountPrice": true,
-      "pillars": {
-        "demand": true,
-        "rvol": false,
-        "news": true,
-        "price": true,
-        "float": true
+      "sma200": {
+        "available": true,
+        "value": 1.7184,
+        "above": false,
+        "relation": "below",
+        "distancePct": -16.78,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-01",
+        "label": "Below 200 SMA $1.72 (-16.8%)",
+        "shortLabel": "200 $1.72 -16.8%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Feb 17, 2026 through Dec 1, 2026 ($1.72). Last price $1.43 is below the level by -16.8%.",
+        "source": "yahoo-chart-daily"
       },
-      "passed": 4,
-      "failed": [
-        "rvol"
-      ],
-      "news": {
-        "headline": "17 Education & Technology Group Inc. to Report Third Quarter 2026 Unaudited Financial Results on December 8, 2026",
-        "url": "https://finance.yahoo.com/technology/ai/articles/17-education-technology-group-inc-110000511.html?.tsrc=rss",
-        "source": "Yahoo Finance",
-        "timeET": "6:00 AM ET",
-        "timeISO": "2026-12-02T06:00:00-05:00"
-      },
-      "stage": {
-        "dayCount": 1,
-        "label": "Day 1 move",
-        "shortLabel": "Day 1",
-        "basis": "Prior session Dec 1 -2.6%, gap +0.0% was under the +10% demand threshold and was not a gap up of more than 10%.",
-        "priorMoves": [
-          {
-            "date": "2026-12-01",
-            "changePct": -2.59,
-            "gapPct": 0.0,
-            "qualifies": false
-          }
-        ]
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 1.515,
+        "date": "2026-11-11",
+        "dateLabel": "Nov 11",
+        "distancePct": 5.94,
+        "yearHigh": 2.7,
+        "yearHighDate": "2026-01-26",
+        "label": "Res $1.51 (Nov 11, +5.9%)",
+        "shortLabel": "Res $1.51 +5.9%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $1.43, from the past year: $1.51 on Nov 11 (+5.9% away).",
+        "source": "yahoo-chart-daily"
       },
       "reverseSplit": {
         "recent": false,
@@ -789,11 +1140,11 @@
     {
       "ticker": "FATN",
       "name": "Fatpipe Inc",
-      "price": 4.6694,
-      "changePct": 13.89,
-      "volume": 49013,
+      "price": 4.73,
+      "changePct": 15.37,
+      "volume": 51678,
       "avgVolume50d": 36520,
-      "rvol": 1.34,
+      "rvol": 1.41,
       "rvolSource": "yahoo-50d",
       "floatMillion": 6.27,
       "session": "regular",
@@ -832,6 +1183,34 @@
           }
         ]
       },
+      "sma200": {
+        "available": true,
+        "value": 4.422,
+        "above": true,
+        "relation": "above",
+        "distancePct": 6.96,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-01",
+        "label": "Above 200 SMA $4.42 (+7.0%)",
+        "shortLabel": "200 $4.42 +7.0%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Feb 17, 2026 through Dec 1, 2026 ($4.42). Last price $4.73 is above the level by +7.0%.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 5.3,
+        "date": "2026-05-18",
+        "dateLabel": "May 18",
+        "distancePct": 12.05,
+        "yearHigh": 8.607,
+        "yearHighDate": "2026-05-28",
+        "label": "Res $5.30 (May 18, +12.1%)",
+        "shortLabel": "Res $5.30 +12.1%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $4.73, from the past year: $5.30 on May 18 (+12.1% away).",
+        "source": "yahoo-chart-daily"
+      },
       "reverseSplit": {
         "recent": false,
         "label": "No recent R/S",
@@ -847,18 +1226,18 @@
       }
     },
     {
-      "ticker": "OPHI",
-      "name": "OptiPhi Computing Ltd",
-      "price": 5.01,
-      "changePct": 12.33,
-      "volume": 73521,
-      "avgVolume50d": 64818,
-      "rvol": 1.13,
+      "ticker": "YQ",
+      "name": "17 Education & Technology Group Inc ADR",
+      "price": 3.0,
+      "changePct": 14.07,
+      "volume": 5305,
+      "avgVolume50d": 6734,
+      "rvol": 0.79,
       "rvolSource": "yahoo-50d",
-      "floatMillion": 1.56,
+      "floatMillion": 6.65,
       "session": "regular",
-      "exchange": null,
-      "country": "Israel",
+      "exchange": "NasdaqGS",
+      "country": "China",
       "smallAccountPrice": true,
       "pillars": {
         "demand": true,
@@ -872,97 +1251,229 @@
         "rvol"
       ],
       "news": {
-        "headline": "OptiPhi Computing’s Name to Be Updated on Nasdaq Effective December 2, 2026",
-        "url": "https://finance.yahoo.com/technology/articles/optiphi-computing-name-updated-nasdaq-133000774.html?.tsrc=rss",
+        "headline": "17 Education & Technology Group Inc. to Report Third Quarter 2026 Unaudited Financial Results on December 8, 2026",
+        "url": "https://finance.yahoo.com/technology/ai/articles/17-education-technology-group-inc-110000511.html?.tsrc=rss",
         "source": "Yahoo Finance",
-        "timeET": "8:30 AM ET",
-        "timeISO": "2026-12-02T08:30:00-05:00"
-      },
-      "stage": {
-        "dayCount": 4,
-        "label": "Day 4+ extended",
-        "shortLabel": "Day 4+",
-        "basis": "Continuing after 3 consecutive prior big-up days: Nov 27 +21.7%, gap +10.0%; Nov 30 +10.1%, gap +9.0%; Dec 1 +10.9%, gap +5.0%.",
-        "priorMoves": [
-          {
-            "date": "2026-11-27",
-            "changePct": 21.67,
-            "gapPct": 10.0,
-            "qualifies": true
-          },
-          {
-            "date": "2026-11-30",
-            "changePct": 10.14,
-            "gapPct": 9.04,
-            "qualifies": true
-          },
-          {
-            "date": "2026-12-01",
-            "changePct": 10.95,
-            "gapPct": 4.98,
-            "qualifies": true
-          }
-        ]
-      },
-      "reverseSplit": {
-        "recent": true,
-        "label": "R/S 1:10 on Sep 4",
-        "shortLabel": "R/S 1:10",
-        "ratio": "1:10",
-        "numerator": 1,
-        "denominator": 10,
-        "date": "2026-09-04",
-        "dateLabel": "Sep 4",
-        "windowMonths": 12,
-        "basis": "Most recent reverse split in the past 12 months: 1:10 on Sep 4.",
-        "source": "yahoo-chart-splits"
-      }
-    },
-    {
-      "ticker": "YDES",
-      "name": "YD Bio Ltd",
-      "price": 5.69,
-      "changePct": 11.13,
-      "volume": 21384,
-      "avgVolume50d": 210664,
-      "rvol": 0.1,
-      "rvolSource": "yahoo-50d",
-      "floatMillion": 14.09,
-      "session": "regular",
-      "exchange": null,
-      "country": "Taiwan",
-      "smallAccountPrice": true,
-      "pillars": {
-        "demand": true,
-        "rvol": false,
-        "news": true,
-        "price": true,
-        "float": true
-      },
-      "passed": 4,
-      "failed": [
-        "rvol"
-      ],
-      "news": {
-        "headline": "YD Bio and EG BioMed to Present AI Cancer Risk Factor Assessment and DNA Methylation Testing at Healthcare+ Expo Taiwan 2026",
-        "url": "https://finance.yahoo.com/healthcare/articles/yd-bio-eg-biomed-present-213000714.html?.tsrc=rss",
-        "source": "Yahoo Finance",
-        "timeET": "4:30 PM ET",
-        "timeISO": "2026-12-01T16:30:00-05:00"
+        "timeET": "6:00 AM ET",
+        "timeISO": "2026-12-02T06:00:00-05:00"
       },
       "stage": {
         "dayCount": 1,
         "label": "Day 1 move",
         "shortLabel": "Day 1",
-        "basis": "Prior session Dec 1 -2.7%, gap +5.5% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "basis": "Prior session Dec 1 -2.6%, gap +0.0% was under the +10% demand threshold and was not a gap up of more than 10%.",
         "priorMoves": [
           {
             "date": "2026-12-01",
-            "changePct": -2.66,
-            "gapPct": 5.51,
+            "changePct": -2.59,
+            "gapPct": 0.0,
             "qualifies": false
           }
         ]
+      },
+      "sma200": {
+        "available": true,
+        "value": 2.6286,
+        "above": true,
+        "relation": "above",
+        "distancePct": 14.13,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-01",
+        "label": "Above 200 SMA $2.63 (+14.1%)",
+        "shortLabel": "200 $2.63 +14.1%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Feb 17, 2026 through Dec 1, 2026 ($2.63). Last price $3.00 is above the level by +14.1%.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 3.04,
+        "date": "2026-05-05",
+        "dateLabel": "May 5",
+        "distancePct": 1.33,
+        "yearHigh": 5.02,
+        "yearHighDate": "2025-12-02",
+        "label": "Res $3.04 (May 5, +1.3%)",
+        "shortLabel": "Res $3.04 +1.3%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $3.00, from the past year: $3.04 on May 5 (+1.3% away).",
+        "source": "yahoo-chart-daily"
+      },
+      "reverseSplit": {
+        "recent": false,
+        "label": "No recent R/S",
+        "shortLabel": "No R/S",
+        "ratio": null,
+        "numerator": null,
+        "denominator": null,
+        "date": null,
+        "dateLabel": null,
+        "windowMonths": 12,
+        "basis": "No reverse split in the 12 months through Dec 2, 2026.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "EXOZ",
+      "name": "eXoZymes Inc",
+      "price": 3.29,
+      "changePct": 13.84,
+      "volume": 7599,
+      "avgVolume50d": 12086,
+      "rvol": 0.61,
+      "rvolSource": "yahoo-50d",
+      "floatMillion": 3.26,
+      "session": "regular",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": true,
+        "price": true,
+        "float": true
+      },
+      "passed": 4,
+      "failed": [
+        "rvol"
+      ],
+      "news": {
+        "headline": "eXoZymes and Hypercann Partner to Develop Rare Cannabinoid-Rich Hemp Varieties Using AI-enhanced Enzymes",
+        "url": "https://investorshub.advfn.com/market-news/article/41110/exozymes-and-hypercann-partner-to-develop-rare-cannabinoid-rich-hemp-varieties-using-ai-enhanced-enzymes?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "9:58 AM ET",
+        "timeISO": "2026-12-02T09:58:30-05:00"
+      },
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 1 +0.0%, gap -4.8% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-01",
+            "changePct": 0.0,
+            "gapPct": -4.84,
+            "qualifies": false
+          }
+        ]
+      },
+      "sma200": {
+        "available": true,
+        "value": 7.0132,
+        "above": false,
+        "relation": "below",
+        "distancePct": -53.09,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-01",
+        "label": "Below 200 SMA $7.01 (-53.1%)",
+        "shortLabel": "200 $7.01 -53.1%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Feb 17, 2026 through Dec 1, 2026 ($7.01). Last price $3.29 is below the level by -53.1%.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 4.89,
+        "date": "2026-11-05",
+        "dateLabel": "Nov 5",
+        "distancePct": 48.63,
+        "yearHigh": 16.13,
+        "yearHighDate": "2025-12-10",
+        "label": "Res $4.89 (Nov 5, +48.6%)",
+        "shortLabel": "Res $4.89 +48.6%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $3.29, from the past year: $4.89 on Nov 5 (+48.6% away).",
+        "source": "yahoo-chart-daily"
+      },
+      "reverseSplit": {
+        "recent": false,
+        "label": "No recent R/S",
+        "shortLabel": "No R/S",
+        "ratio": null,
+        "numerator": null,
+        "denominator": null,
+        "date": null,
+        "dateLabel": null,
+        "windowMonths": 12,
+        "basis": "No reverse split in the 12 months through Dec 2, 2026.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "CMCM",
+      "name": "Cheetah Mobile Inc ADR",
+      "price": 2.13,
+      "changePct": 13.3,
+      "volume": 95515,
+      "avgVolume50d": 13170,
+      "rvol": 7.25,
+      "rvolSource": "yahoo-50d",
+      "floatMillion": 10.33,
+      "session": "regular",
+      "exchange": "NYSE",
+      "country": "China",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": true,
+        "news": false,
+        "price": true,
+        "float": true
+      },
+      "passed": 4,
+      "failed": [
+        "news"
+      ],
+      "news": {
+        "headline": "Cheetah Mobile To Report Third Quarter 2026 Financial Results on December 4, 2026",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/cheetah-mobile-report-third-quarter-093000070.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "4:30 AM ET",
+        "timeISO": "2026-11-27T04:30:00-05:00"
+      },
+      "stage": {
+        "dayCount": 2,
+        "label": "Day 2 continuation",
+        "shortLabel": "Day 2",
+        "basis": "Continuing after 1 consecutive prior big-up day: Dec 1 +13.2%, gap -2.5%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-01",
+            "changePct": 13.25,
+            "gapPct": -2.53,
+            "qualifies": true
+          }
+        ]
+      },
+      "sma200": {
+        "available": true,
+        "value": 3.9449,
+        "above": false,
+        "relation": "below",
+        "distancePct": -46.01,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-01",
+        "label": "Below 200 SMA $3.94 (-46.0%)",
+        "shortLabel": "200 $3.94 -46.0%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Feb 17, 2026 through Dec 1, 2026 ($3.94). Last price $2.13 is below the level by -46.0%.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 2.74,
+        "date": "2026-11-02",
+        "dateLabel": "Nov 2",
+        "distancePct": 28.64,
+        "yearHigh": 8.3,
+        "yearHighDate": "2026-03-09",
+        "label": "Res $2.74 (Nov 2, +28.6%)",
+        "shortLabel": "Res $2.74 +28.6%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $2.13, from the past year: $2.74 on Nov 2 (+28.6% away).",
+        "source": "yahoo-chart-daily"
       },
       "reverseSplit": {
         "recent": false,
