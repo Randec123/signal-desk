@@ -6,7 +6,6 @@
     { id: "stocks", label: "Stocks" },
     { id: "mag7", label: "Mag 7" },
     { id: "pillars", label: "5 Pillars", short: "Pillars" },
-    { id: "chains", label: "Chain Volume", short: "Chains" },
   ];
   const SNAPSHOT_MS = 5 * 60 * 1000;
 
@@ -30,10 +29,6 @@
     mag7Err: null,
     fivePillars: null,
     fivePillarsErr: null,
-    chainVol: null,
-    chainVolErr: null,
-    chainDay: null,
-    chainRange: 30,
   };
 
   function emptyFilters() {
@@ -158,6 +153,11 @@
   function parseHash() {
     const raw = (location.hash || "#overview").replace(/^#/, "");
     const [tab, id] = raw.split("/");
+    if (tab === "chains") {
+      // Chain Volume moved to WickHound Terminal.
+      location.replace("https://randec123.github.io/smart-money-terminal/#chains");
+      return;
+    }
     if (tab === "lowfloat") {
       // Low Float was replaced by 5 Pillars; keep old hashes working.
       state.tab = "pillars";
@@ -237,23 +237,13 @@
     } catch (err) {
       state.fivePillarsErr = err.message || String(err);
     }
-    try {
-      const data = await fetchJson("data/chain-volume.json");
-      if (!data || typeof data !== "object" || !Array.isArray(data.days) || !Array.isArray(data.chains) || !data.volume) {
-        throw new Error("Invalid chain-volume.json");
-      }
-      state.chainVol = data;
-      state.chainVolErr = null;
-    } catch (err) {
-      state.chainVolErr = err.message || String(err);
-    }
   }
 
   function startSnapshotPoll() {
     setInterval(() => {
       if (document.hidden) return;
       loadSnapshots().then(() => {
-        if (state.tab === "mag7" || state.tab === "pillars" || state.tab === "chains") render();
+        if (state.tab === "mag7" || state.tab === "pillars") render();
         else {
           renderNav();
           renderStatus();
@@ -263,7 +253,7 @@
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) return;
       loadSnapshots().then(() => {
-        if (state.tab === "mag7" || state.tab === "pillars" || state.tab === "chains") render();
+        if (state.tab === "mag7" || state.tab === "pillars") render();
         else {
           renderNav();
           renderStatus();
@@ -283,7 +273,6 @@
       stocks: sssN,
       mag7: magN == null ? "—" : magN,
       pillars: fpN == null ? "—" : fpN,
-      chains: state.chainVol ? state.chainVol.chains.length : "—",
     };
     const side = document.getElementById("side-nav");
     const mobile = document.getElementById("mobile-tabs");
@@ -320,7 +309,6 @@
       <span class="pill">Stocks ${d.stocks.summary.alerts}</span>
       <span class="pill snap">Mag 7 ${state.mag7 ? "snapshot" : (state.mag7Err ? "error" : "…")}</span>
       <span class="pill snap">5 Pillars ${state.fivePillars ? (state.fivePillars.meets5 || []).length : (state.fivePillarsErr ? "error" : "…")}</span>
-      <span class="pill snap">Chain Volume ${state.chainVol ? "snapshot" : (state.chainVolErr ? "error" : "…")}</span>
       <span class="status-asof">As of ${escapeHtml(d.asOfET)}</span>
     `;
   }
@@ -1628,217 +1616,6 @@
     </div>`;
   }
 
-  const CHAIN_COLORS = ["#26c6da", "#4da3ff", "#e8eef5", "#f5a623", "#a78bfa", "#22c55e", "#f43f5e", "#fb923c", "#2dd4bf", "#f472b6", "#94a3b8", "#facc15"];
-  const CHAIN_OTHER_COLOR = "#3b4658";
-
-  function cvMoney(v) {
-    if (v == null || !isFinite(v)) return "—";
-    const a = Math.abs(v);
-    if (a >= 1e9) return "$" + (v / 1e9).toFixed(2) + "B";
-    if (a >= 1e6) return "$" + (v / 1e6).toFixed(1) + "M";
-    if (a >= 1e3) return "$" + Math.round(v / 1e3) + "K";
-    return "$" + Math.round(v);
-  }
-
-  function cvDayLabel(day, short) {
-    const d = new Date(day + "T12:00:00Z");
-    const opts = short ? { month: "short", day: "numeric", timeZone: "UTC" } : { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" };
-    return d.toLocaleDateString("en-US", opts);
-  }
-
-  function cvChg(cur, prev) {
-    if (cur == null || prev == null || prev <= 0) return null;
-    return (cur / prev - 1) * 100;
-  }
-
-  function cvChgHtml(chg) {
-    if (chg == null) return `<span class="m7-flat">—</span>`;
-    const cls = chg > 0.05 ? "m7-up" : (chg < -0.05 ? "m7-down" : "m7-flat");
-    return `<span class="${cls}">${chg > 0 ? "+" : ""}${chg.toFixed(1)}%</span>`;
-  }
-
-  function cvRows(data, i) {
-    const rows = data.chains.map((c, idx) => {
-      const vals = data.volume[c.id] || [];
-      const v = vals[i] ?? null;
-      const prev = i > 0 ? (vals[i - 1] ?? null) : null;
-      return { id: c.id, name: c.name, note: c.note, hasData: c.hasData, color: CHAIN_COLORS[idx % CHAIN_COLORS.length], v, prev, chg: cvChg(v, prev) };
-    });
-    rows.sort((a, b) => (b.v || 0) - (a.v || 0));
-    return rows;
-  }
-
-  function cvChartSvg(data, startIdx, endIdx, selIdx) {
-    const W = 900, H = 240, padL = 48, padR = 8, padT = 10, padB = 22;
-    const n = endIdx - startIdx + 1;
-    const keys = data.chains.map((c) => c.id);
-    const totals = [];
-    for (let i = startIdx; i <= endIdx; i++) totals.push(data.total[i] || 0);
-    const max = Math.max(...totals, 1);
-    const bw = (W - padL - padR) / n;
-    const y = (v) => padT + (H - padT - padB) * (1 - v / max);
-    let bars = "";
-    for (let k = 0; k < n; k++) {
-      const i = startIdx + k;
-      const x = padL + k * bw;
-      let acc = 0;
-      let segs = "";
-      keys.forEach((id, ci) => {
-        const v = data.volume[id][i];
-        if (!v) return;
-        const y1 = y(acc + v), y0 = y(acc);
-        segs += `<rect x="${(x + bw * 0.12).toFixed(1)}" y="${y1.toFixed(1)}" width="${(bw * 0.76).toFixed(1)}" height="${Math.max(y0 - y1, 0.3).toFixed(1)}" fill="${CHAIN_COLORS[ci % CHAIN_COLORS.length]}"/>`;
-        acc += v;
-      });
-      const oth = data.other[i] || 0;
-      if (oth > 0) {
-        const y1 = y(acc + oth), y0 = y(acc);
-        segs += `<rect x="${(x + bw * 0.12).toFixed(1)}" y="${y1.toFixed(1)}" width="${(bw * 0.76).toFixed(1)}" height="${Math.max(y0 - y1, 0.3).toFixed(1)}" fill="${CHAIN_OTHER_COLOR}"/>`;
-      }
-      const sel = i === selIdx;
-      const partial = data.days[i] === data.partialDay;
-      bars += `<g class="cv-bar" data-cv-day="${data.days[i]}" style="cursor:pointer" opacity="${partial ? 0.55 : 1}">
-        <title>${escapeHtml(cvDayLabel(data.days[i]))}: ${escapeHtml(cvMoney(data.total[i]))}${partial ? " (partial day)" : ""}</title>
-        <rect x="${x.toFixed(1)}" y="${padT}" width="${bw.toFixed(1)}" height="${H - padT - padB}" fill="${sel ? "rgba(77,163,255,0.16)" : "transparent"}"/>
-        ${segs}
-        ${sel ? `<rect x="${x.toFixed(1)}" y="${padT}" width="${bw.toFixed(1)}" height="${H - padT - padB}" fill="none" stroke="#4da3ff" stroke-width="1.2"/>` : ""}
-      </g>`;
-    }
-    let grid = "";
-    for (let t = 0; t <= 4; t++) {
-      const v = (max * t) / 4;
-      grid += `<line x1="${padL}" x2="${W - padR}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="#232c38" stroke-width="1"/>
-        <text x="${padL - 6}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end" fill="#6b7685" font-size="10" font-family="IBM Plex Mono, monospace">${escapeHtml(cvMoney(v))}</text>`;
-    }
-    let xl = "";
-    const step = Math.max(1, Math.round(n / 6));
-    for (let k = 0; k < n; k += step) {
-      xl += `<text x="${(padL + k * bw + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#6b7685" font-size="10" font-family="IBM Plex Mono, monospace">${escapeHtml(cvDayLabel(data.days[startIdx + k], true))}</text>`;
-    }
-    return `<svg class="chart-svg" style="height:240px" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Stacked daily DEX volume by chain">${grid}${bars}${xl}</svg>`;
-  }
-
-  function renderChainVolume() {
-    const data = state.chainVol;
-    const err = state.chainVolErr;
-    const lead = `<div>
-        <h1 class="page-head">Chain Volume</h1>
-        <p class="page-lead">Daily DEX trading volume by chain (BNB Chain, Solana, Robinhood Chain, Elysium and the other big ones), ranked for any day you pick, with each chain's share of all DEX volume and the change from the day before. Data is DefiLlama's free public DEX-volume feed in USD, per UTC day, refreshed hourly (the feed itself only updates daily). It counts spot DEX swaps only, so perps are not included. This is a snapshot, not a live feed.</p>
-      </div>`;
-    if (!data) {
-      workspace().innerHTML = `<div class="stack" style="max-width:1280px">${lead}<section class="panel"><div class="panel-body"><div class="empty">Could not load the Chain Volume snapshot. ${escapeHtml(err || "")}</div></div></section></div>`;
-      return;
-    }
-    const days = data.days;
-    let day = state.chainDay && days.includes(state.chainDay) ? state.chainDay : data.latestCompleteDay;
-    const i = days.indexOf(day);
-    const rows = cvRows(data, i);
-    const tot = data.total[i];
-    const ptot = i > 0 ? data.total[i - 1] : null;
-    const topV = Math.max(...rows.map((r) => r.v || 0), 1);
-    const isPartial = day === data.partialDay;
-    const bodyRows = rows.map((r, n) => {
-      if (!r.hasData) {
-        return `<tr><td class="num m7-rank">—</td><td><span class="cv-dot" style="background:${r.color}"></span><strong>${escapeHtml(r.name)}</strong><div class="fp-name mute">No data on DefiLlama</div></td><td class="num mute">no data</td><td class="num mute">—</td><td class="num mute">—</td></tr>`;
-      }
-      if (r.v == null) {
-        return `<tr><td class="num m7-rank">—</td><td><span class="cv-dot" style="background:${r.color}"></span><strong>${escapeHtml(r.name)}</strong><div class="fp-name mute">No volume reported this day</div></td><td class="num mute">—</td><td class="num mute">—</td><td class="num mute">—</td></tr>`;
-      }
-      const share = tot ? (r.v / tot) * 100 : null;
-      return `<tr class="${n === 0 ? "m7-strong" : ""}">
-        <td class="num m7-rank">${n + 1}</td>
-        <td><span class="cv-dot" style="background:${r.color}"></span><strong>${escapeHtml(r.name)}</strong></td>
-        <td class="num"><div>${escapeHtml(cvMoney(r.v))}</div><div class="cv-bar-track"><div class="cv-bar-fill" style="width:${((r.v / topV) * 100).toFixed(1)}%;background:${r.color}"></div></div></td>
-        <td class="num">${share == null ? "—" : share.toFixed(1) + "%"}</td>
-        <td class="num">${cvChgHtml(r.chg)}</td>
-      </tr>`;
-    }).join("");
-    const oth = data.other[i];
-    const othPrev = i > 0 ? data.other[i - 1] : null;
-    const otherRow = `<tr><td class="num m7-rank">·</td><td><span class="cv-dot" style="background:${CHAIN_OTHER_COLOR}"></span>All other chains</td><td class="num">${escapeHtml(cvMoney(oth))}</td><td class="num">${tot ? ((oth / tot) * 100).toFixed(1) + "%" : "—"}</td><td class="num">${cvChgHtml(cvChg(oth, othPrev))}</td></tr>`;
-    const totalRow = `<tr><td></td><td><strong>All chains</strong></td><td class="num"><strong>${escapeHtml(cvMoney(tot))}</strong></td><td class="num">100%</td><td class="num">${cvChgHtml(cvChg(tot, ptot))}</td></tr>`;
-
-    const range = Math.min(state.chainRange, days.length);
-    const startIdx = days.length - range;
-    const rangeBtns = [30, 60, 90].filter((r) => r <= days.length).map((r) =>
-      `<button type="button" class="btn sm ${state.chainRange === r ? "primary" : ""}" data-cv-range="${r}">${r}d</button>`).join("");
-    const legend = data.chains.map((c, ci) => `<span><i class="cv-dot" style="background:${CHAIN_COLORS[ci % CHAIN_COLORS.length]}"></i>${escapeHtml(c.name)}</span>`).join("")
-      + `<span><i class="cv-dot" style="background:${CHAIN_OTHER_COLOR}"></i>Other chains</span>`;
-
-    const dayRows = [];
-    for (let k = days.length - 1; k >= startIdx; k--) {
-      const rr = cvRows(data, k)[0];
-      const d = days[k];
-      dayRows.push(`<tr class="${d === day ? "selected" : ""}" data-cv-day="${d}" style="cursor:pointer">
-        <td>${escapeHtml(cvDayLabel(d))}${d === data.partialDay ? ` <span class="chip partial">partial</span>` : ""}</td>
-        <td class="num">${escapeHtml(cvMoney(data.total[k]))}</td>
-        <td>${escapeHtml(rr.name)}</td>
-        <td class="num">${escapeHtml(cvMoney(rr.v))}</td>
-        <td class="num">${data.total[k] ? ((rr.v / data.total[k]) * 100).toFixed(1) + "%" : "—"}</td>
-        <td class="num">${cvChgHtml(cvChg(data.total[k], k > 0 ? data.total[k - 1] : null))}</td>
-      </tr>`);
-    }
-    const notes = data.chains.filter((c) => c.note).map((c) => `<li><strong>${escapeHtml(c.name)}:</strong> ${escapeHtml(c.note)}</li>`).join("");
-    const perpsNote = data.perps && data.perps.note ? `<li><strong>Perps:</strong> ${escapeHtml(data.perps.note)}</li>` : "";
-
-    workspace().innerHTML = `<div class="stack" style="max-width:1280px">
-      ${lead}
-      <section class="panel">
-        <div class="panel-head">
-          <h2>${escapeHtml(cvDayLabel(day))}${isPartial ? " · partial day so far" : ""}</h2>
-          <span class="pill snap">Snapshot</span>
-          <span class="panel-updated">SNAPSHOT as of ${escapeHtml(data.asOfET)} · DefiLlama · UTC days</span>
-        </div>
-        <div class="filters cv-controls">
-          <button type="button" class="btn sm" data-cv-step="-1" ${i <= 0 ? "disabled" : ""} aria-label="Previous day">‹ Prev</button>
-          <div class="filter"><label for="cv-date">Day</label><input type="date" id="cv-date" value="${day}" min="${days[0]}" max="${days[days.length - 1]}" /></div>
-          <button type="button" class="btn sm" data-cv-step="1" ${i >= days.length - 1 ? "disabled" : ""} aria-label="Next day">Next ›</button>
-          <button type="button" class="btn sm primary" data-cv-latest>Latest complete day</button>
-          <span class="panel-updated" style="margin-left:auto">${escapeHtml(cvMoney(tot))} across all chains</span>
-        </div>
-        <div class="panel-note">Ranked by DEX volume for the selected day. Share is the chain's slice of all DEX volume on DefiLlama that day; d/d is versus the previous day. Teal-cyan is up, white is down.${isPartial ? " Today's UTC day is still in progress, so its numbers are partial and will look low against full days." : ""}</div>
-        <div class="panel-body"><div class="fp-table-wrap"><table class="data m7-table static-rows cv-table">
-          <thead><tr><th class="num">#</th><th>Chain</th><th class="num">DEX volume</th><th class="num">% share</th><th class="num">d/d</th></tr></thead>
-          <tbody>${bodyRows}${otherRow}${totalRow}</tbody>
-        </table></div></div>
-      </section>
-      <section class="panel">
-        <div class="panel-head">
-          <h2>Daily volume by chain</h2>
-          <span class="panel-updated" style="margin-left:8px">click a bar to pick that day</span>
-          <span class="cv-range">${rangeBtns}</span>
-        </div>
-        <div class="chart-wrap" id="cv-chart">${cvChartSvg(data, startIdx, days.length - 1, i)}</div>
-        <div class="chart-legend">${legend}</div>
-      </section>
-      <section class="panel">
-        <div class="panel-head"><h2>Pick a day</h2><span class="panel-updated">last ${range} days · click a row</span></div>
-        <div class="panel-body cv-days"><div class="fp-table-wrap"><table class="data static-rows">
-          <thead><tr><th>Day (UTC)</th><th class="num">All chains</th><th>#1 chain</th><th class="num">#1 volume</th><th class="num">#1 share</th><th class="num">Total d/d</th></tr></thead>
-          <tbody>${dayRows.join("")}</tbody>
-        </table></div></div>
-      </section>
-      <section class="panel"><div class="panel-body"><ul class="cv-notes">${notes}${perpsNote}</ul></div></section>
-      ${data.disclaimer ? `<p class="page-lead fp-disclaimer">${escapeHtml(data.disclaimer)}</p>` : ""}
-    </div>`;
-
-    const root = workspace();
-    const pick = (d) => { state.chainDay = d; renderChainVolume(); };
-    root.querySelectorAll("[data-cv-day]").forEach((el) => el.addEventListener("click", () => pick(el.getAttribute("data-cv-day"))));
-    root.querySelectorAll("[data-cv-range]").forEach((el) => el.addEventListener("click", () => { state.chainRange = Number(el.getAttribute("data-cv-range")); renderChainVolume(); }));
-    root.querySelectorAll("[data-cv-step]").forEach((el) => el.addEventListener("click", () => {
-      const j = i + Number(el.getAttribute("data-cv-step"));
-      if (j >= 0 && j < days.length) pick(days[j]);
-    }));
-    const latest = root.querySelector("[data-cv-latest]");
-    if (latest) latest.addEventListener("click", () => { state.chainDay = null; renderChainVolume(); });
-    const dateEl = document.getElementById("cv-date");
-    if (dateEl) dateEl.addEventListener("change", () => {
-      if (days.includes(dateEl.value)) pick(dateEl.value);
-      else toast("No data for that day. Range is " + days[0] + " to " + days[days.length - 1] + ".");
-    });
-  }
-
   function render() {
     parseHash();
     renderNav();
@@ -1852,7 +1629,6 @@
     else if (state.tab === "stocks") renderBot("stocks");
     else if (state.tab === "mag7") renderMag7();
     else if (state.tab === "pillars") renderFivePillars();
-    else if (state.tab === "chains") renderChainVolume();
     else renderOverview();
     if (state.selectedId) renderDrawer(state.selectedId);
     else {
