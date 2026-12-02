@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Rebuild data/desk.json from the paper logs (unless --snapshots-only),
-# refresh Mag 7 and 5 Pillars snapshots, commit data/ only if it changed,
+# refresh Mag 7, 5 Pillars and Chain Volume snapshots, commit data/ only if it changed,
 # then pull --rebase and push to main using $GH_TOKEN (never stored in .git/config).
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -46,6 +46,19 @@ else
   if [ -f data/mag7.json ] && python3 -c "import json;d=json.load(open('data/mag7.json'));assert isinstance(d.get('names'), list) and d['names']"; then
     FILES="${FILES} data/mag7.json"
   fi
+fi
+
+# Chain Volume (DefiLlama free API, daily data). The builder itself skips the
+# refetch when data/chain-volume.json is under 3 hours old. Best-effort.
+if python3 tools/build-chain-volume.py && python3 - <<'PYCV'
+import json
+d = json.load(open("data/chain-volume.json"))
+assert d.get("asOfET") and d.get("days") and isinstance(d.get("chains"), list) and d.get("volume")
+PYCV
+then
+  FILES="${FILES} data/chain-volume.json"
+else
+  echo "chain-volume refresh skipped or invalid; not staging a new file" >&2
 fi
 
 FILES=$(echo $FILES | xargs)
