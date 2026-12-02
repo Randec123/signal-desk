@@ -121,7 +121,8 @@ DISCLAIMER = (
 SOURCE = (
     "Finviz public screener (universe, last price, session volume, reported float) "
     "plus Yahoo Finance day-gainers / small-cap-gainers screeners, Yahoo chart "
-    "(50-day average volume and daily bars for the move-stage label), and Yahoo Finance RSS headlines."
+    "(50-day average volume, daily bars for the move-stage label, and 2-year split events), "
+    "and Yahoo Finance RSS headlines."
 )
 
 # A prior regular session is a "big-up day" if it closed up more than the demand
@@ -140,6 +141,19 @@ STAGE_RULE = {
     ),
     "bigMovePct": BIG_MOVE_PCT,
     "gapUpPct": GAP_UP_PCT,
+}
+
+SPLIT_WINDOW_MONTHS = 12
+STATE_DIR = ROOT / "state"
+REVERSE_SPLIT_RULE = {
+    "rule": (
+        "A recent reverse split is a Yahoo chart split event in the last 12 months "
+        "whose denominator is larger than its numerator (for example 1:10). "
+        "The badge shows the ratio and date of the most recent one. Forward splits "
+        "are ignored. Results are cached per session day."
+    ),
+    "windowMonths": SPLIT_WINDOW_MONTHS,
+    "source": "yahoo-chart-splits",
 }
 
 
@@ -626,6 +640,219 @@ def attach_stage(row: dict, bars: list[dict] | None, session_date: date | str, a
     return row
 
 
+def split_window_start(session_date: date | str, months: int = SPLIT_WINDOW_MONTHS) -> date:
+    session = _as_date(session_date)
+    year = session.year
+    month = session.month - months
+    while month <= 0:
+        month += 12
+        year -= 1
+    day = session.day
+    for last in (31, 30, 29, 28):
+        try:
+            return date(year, month, min(day, last))
+        except ValueError:
+            continue
+    return date(year, month, 1)
+
+
+def splits_cache_path(session_date: date | str) -> Path:
+    return STATE_DIR / f"pillars-splits-{_as_date(session_date).isoformat()}.json"
+
+
+def load_splits_cache(session_date: date | str) -> dict[str, dict]:
+    path = splits_cache_path(session_date)
+    if not path.exists():
+        return {}
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, json.JSONDecodeError) as err:
+        eprint(f"ignored unreadable {path.name}: {err}")
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    if data.get("windowMonths") not in (None, SPLIT_WINDOW_MONTHS):
+        return {}
+    out: dict[str, dict] = {}
+    for ticker, rec in (data.get("tickers") or {}).items():
+        if isinstance(rec, dict) and "recent" in rec:
+            out[str(ticker).upper()] = rec
+    return out
+
+
+def save_splits_cache(session_date: date | str, cache: dict[str, dict], now: datetime | None = None) -> None:
+    now = now or now_et()
+    payload = {
+        "sessionDate": _as_date(session_date).isoformat(),
+        "windowMonths": SPLIT_WINDOW_MONTHS,
+        "updatedET": format_asof(now),
+        "updatedISO": now.isoformat(),
+        "tickers": {
+            ticker: rec
+            for ticker, rec in sorted(cache.items())
+            if isinstance(rec, dict) and "recent" in rec
+        },
+    }
+    path = splits_cache_path(session_date)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
+    tmp.replace(path)
+
+
+def format_ratio(numerator, denominator) -> str:
+    def fmt(value) -> str:
+        num = float(value)
+        if num.is_integer():
+            return str(int(num))
+        return f"{num:.4f}".rstrip("0").rstrip(".")
+    return f"{fmt(numerator)}:{fmt(denominator)}"
+
+
+def format_split_date(value: date, session: date) -> str:
+    if value.year == session.year:
+        return f"{value.strftime('%b')} {value.day}"
+    return f"{value.strftime('%b')} {value.day}, {value.year}"
+
+
+def fetch_yahoo_splits(ticker: str) -> list[dict]:
+    """Split events from the Yahoo chart API (2-year range, filtered later)."""
+    url = (
+        "https://query1.finance.yahoo.com/v8/finance/chart/"
+        + urllib.parse.quote(ticker)
+        + "?interval=1d&range=2y&events=splits"
+    )
+    raw = http_get(url, headers={"User-Agent": BROWSER_UA})
+    data = json.loads(raw)
+    result = ((data.get("chart") or {}).get("result") or [None])[0]
+    if not result:
+        return []
+    events = (result.get("events") or {}).get("splits") or {}
+    splits: list[dict] = []
+    for item in events.values():
+        if not isinstance(item, dict):
+            continue
+        num = item.get("numerator")
+        den = item.get("denominator")
+        ts = item.get("date")
+        if num is None or den is None or ts is None:
+            continue
+        try:
+            numerator = float(num)
+            denominator = float(den)
+            when = datetime.fromtimestamp(int(ts), tz=ET_ZONE).date()
+        except (TypeError, ValueError, OSError):
+            continue
+        if numerator <= 0 or denominator <= 0:
+            continue
+        ratio = (item.get("splitRatio") or "").replace("/", ":").strip() or format_ratio(numerator, denominator)
+        splits.append({
+            "date": when,
+            "numerator": numerator,
+            "denominator": denominator,
+            "ratio": ratio,
+            "reverse": denominator > numerator,
+        })
+    splits.sort(key=lambda s: s["date"])
+    return splits
+
+
+def unknown_reverse_split(reason: str | None = None) -> dict:
+    return {
+        "recent": None,
+        "label": "R/S unknown",
+        "shortLabel": "R/S ?",
+        "ratio": None,
+        "numerator": None,
+        "denominator": None,
+        "date": None,
+        "dateLabel": None,
+        "windowMonths": SPLIT_WINDOW_MONTHS,
+        "basis": reason or "Split events were unavailable.",
+        "source": "yahoo-chart-splits",
+    }
+
+
+def _int_if_whole(value):
+    try:
+        num = float(value)
+    except (TypeError, ValueError):
+        return value
+    return int(num) if num.is_integer() else num
+
+
+def classify_reverse_split(splits: list[dict] | None, session_date: date | str, available: bool = True) -> dict:
+    session = _as_date(session_date)
+    if not available or splits is None:
+        return unknown_reverse_split("Split events were unavailable.")
+    start = split_window_start(session)
+    recent = [
+        s for s in splits
+        if s.get("reverse") and s.get("date") is not None and start <= _as_date(s["date"]) <= session
+    ]
+    if not recent:
+        return {
+            "recent": False,
+            "label": "No recent R/S",
+            "shortLabel": "No R/S",
+            "ratio": None,
+            "numerator": None,
+            "denominator": None,
+            "date": None,
+            "dateLabel": None,
+            "windowMonths": SPLIT_WINDOW_MONTHS,
+            "basis": (
+                f"No reverse split in the {SPLIT_WINDOW_MONTHS} months through "
+                f"{short_date(session)}, {session.year}."
+            ),
+            "source": "yahoo-chart-splits",
+        }
+    last = max(recent, key=lambda s: _as_date(s["date"]))
+    when = _as_date(last["date"])
+    ratio = last.get("ratio") or format_ratio(last["numerator"], last["denominator"])
+    date_label = format_split_date(when, session)
+    n_extra = len(recent) - 1
+    basis = (
+        f"Most recent reverse split in the past {SPLIT_WINDOW_MONTHS} months: "
+        f"{ratio} on {date_label}."
+    )
+    if n_extra:
+        basis += f" {n_extra} earlier reverse split{'s' if n_extra != 1 else ''} in the same window."
+    return {
+        "recent": True,
+        "label": f"R/S {ratio} on {date_label}",
+        "shortLabel": f"R/S {ratio}",
+        "ratio": ratio,
+        "numerator": _int_if_whole(last["numerator"]),
+        "denominator": _int_if_whole(last["denominator"]),
+        "date": when.isoformat(),
+        "dateLabel": date_label,
+        "windowMonths": SPLIT_WINDOW_MONTHS,
+        "basis": basis,
+        "source": "yahoo-chart-splits",
+    }
+
+
+def resolve_reverse_split(ticker: str, session_date: date | str, cache: dict[str, dict]) -> dict:
+    key = (ticker or "").upper()
+    cached = cache.get(key)
+    if isinstance(cached, dict) and "recent" in cached and cached.get("windowMonths") in (None, SPLIT_WINDOW_MONTHS):
+        return cached
+    try:
+        info = classify_reverse_split(fetch_yahoo_splits(ticker), session_date, available=True)
+    except Exception as err:
+        eprint(f"splits {key}: {err}")
+        info = unknown_reverse_split(str(err))
+    if key:
+        cache[key] = info
+    return info
+
+
+def attach_reverse_split(row: dict, ticker: str, session_date: date | str, cache: dict[str, dict]) -> dict:
+    row["reverseSplit"] = resolve_reverse_split(ticker, session_date, cache)
+    return row
+
+
 def parse_rss_date(raw: str) -> datetime | None:
     raw = (raw or "").strip()
     for fmt in ("%a, %d %b %Y %H:%M:%S %z", "%a, %d %b %Y %H:%M:%S GMT"):
@@ -870,6 +1097,7 @@ def build() -> dict:
 
     meets5: list[dict] = []
     near: list[dict] = []
+    splits_cache = load_splits_cache(sess["sessionDate"])
     considered = {r["ticker"] for r in news_targets} | {r["ticker"] for r in targets if (r.get("changePct") or 0) > DEMAND_MIN_PCT}
     # Score the news-target set (and any leftover shortlist names) into lists.
     seen: set[str] = set()
@@ -899,10 +1127,17 @@ def build() -> dict:
                 bars_ok = False
                 eprint(f"stage chart {ticker}: {err}")
         attach_stage(row, bars, sess["sessionDate"], available=bars_ok is not False)
+        attach_reverse_split(row, ticker, sess["sessionDate"], splits_cache)
         if row["passed"] == 5:
             meets5.append(row)
         elif row["passed"] == 4:
             near.append(row)
+
+    if splits_cache:
+        try:
+            save_splits_cache(sess["sessionDate"], splits_cache, now)
+        except OSError as err:
+            eprint(f"splits cache write failed: {err}")
 
     meets5.sort(key=lambda r: (-(r.get("changePct") or 0), -(r.get("rvol") or 0)))
     near.sort(key=lambda r: (-r["passed"], -(r.get("changePct") or 0), -(r.get("rvol") or 0)))
@@ -917,6 +1152,8 @@ def build() -> dict:
         "Move stage: Day 1 means the prior regular session was not up more than 10% and did not gap up more than 10%. "
         "Day 2 and Day 3 count one or two consecutive prior big-up days; three or more is Day 4+ extended. "
         "Premarket and after-hours use completed regular-session history only.",
+        "Reverse split: a Yahoo split event in the last 12 months with a larger denominator than numerator "
+        "(for example 1:10). The most recent ratio and date are shown; names without one are tagged No recent R/S.",
     ]
     if not finviz_ok:
         notes.append("Finviz was unavailable for this build; universe and float may be incomplete.")
@@ -934,6 +1171,7 @@ def build() -> dict:
         "video": VIDEO,
         "gates": GATES,
         "stageRule": STAGE_RULE,
+        "reverseSplitRule": REVERSE_SPLIT_RULE,
         "notes": notes,
         "universeCount": len(by),
         "meets5": meets5,

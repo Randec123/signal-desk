@@ -1499,6 +1499,17 @@
     return `<span class="chip ${cls}" title="${escapeHtml(bits.join(" — "))}">${escapeHtml(short)}</span>`;
   }
 
+  function reverseSplitChip(row) {
+    const rs = row && row.reverseSplit ? row.reverseSplit : {};
+    const short = rs.shortLabel || rs.label;
+    if (!short) return `<span class="mute">—</span>`;
+    let cls = "rs-unknown";
+    if (rs.recent === true) cls = "rs-yes";
+    else if (rs.recent === false) cls = "rs-no";
+    const bits = [rs.label || short, rs.basis].filter(Boolean);
+    return `<span class="chip ${cls}" title="${escapeHtml(bits.join(" — "))}">${escapeHtml(short)}</span>`;
+  }
+
   function fpNewsCell(row) {
     const extra = (row.pillars && row.pillars.news === false && row.news && row.news.headline)
       ? "Older than the prior close — not counted"
@@ -1524,6 +1535,7 @@
         <div class="fp-name mute">${escapeHtml(row.name || "")}</div>${pref}
       </td>
       <td class="fp-stage">${stageChip(row)}</td>
+      <td class="fp-rs">${reverseSplitChip(row)}</td>
       <td class="num">${escapeHtml(formatStockPx(row.price))}</td>
       <td class="num ${pnlClass(row.changePct)}">${escapeHtml(formatPct(row.changePct))}</td>
       <td class="num" title="${escapeHtml(rvolTitle)}">${escapeHtml(formatRvol(row.rvol))}</td>
@@ -1538,7 +1550,7 @@
     if (!rows.length) return "";
     return `<div class="fp-table-wrap"><table class="data fp-table static-rows">
       <thead><tr>
-        <th>Ticker</th><th>Stage</th><th class="num">Price</th><th class="num">Change</th><th class="num">RVOL</th>
+        <th>Ticker</th><th>Stage</th><th>R/S</th><th class="num">Price</th><th class="num">Change</th><th class="num">RVOL</th>
         <th class="num">Float</th><th class="num">Volume</th><th>News</th><th>${near ? "Missed" : "Pillars"}</th>
       </tr></thead>
       <tbody>${rows.map((row) => fpRow(row, near)).join("")}</tbody>
@@ -1555,7 +1567,7 @@
     if (data && data.session) stampBits.push(data.session);
     if (err) stampBits.push("error: " + err);
     const note = data && data.gates
-      ? "Demand > 10% (video 6:08) · RVOL ≥ 5× 50-day avg (6:14, 50-day at 3:49) · News since the prior close (6:14) · Price $2–$20 (6:25) · Float under 20M shares (6:30). The $1.50–$6 small-account band is a preference, not a hard gate. Stage: Day 1 if the prior regular session was not up more than 10% and did not gap up more than 10%; Day 2/3 after one or two consecutive prior big-up days; Day 4+ if longer."
+      ? "Demand > 10% (video 6:08) · RVOL ≥ 5× 50-day avg (6:14, 50-day at 3:49) · News since the prior close (6:14) · Price $2–$20 (6:25) · Float under 20M shares (6:30). The $1.50–$6 small-account band is a preference, not a hard gate. Stage: Day 1 if the prior regular session was not up more than 10% and did not gap up more than 10%; Day 2/3 after one or two consecutive prior big-up days; Day 4+ if longer. R/S flags a reverse split in the past 12 months (ratio and date of the most recent one)."
       : "Thresholds follow the five pillars spoken in the video.";
     const meets = (data && data.meets5) || [];
     let meetBody;
@@ -1576,7 +1588,7 @@
     workspace().innerHTML = `<div class="stack" style="max-width:1240px">
       <div>
         <h1 class="page-head">5 Pillars</h1>
-        <p class="page-lead">US-listed stocks that meet Ross Cameron's five pillars of stock selection from <a href="https://www.youtube.com/watch?v=su9N4hqxffM" target="_blank" rel="noopener noreferrer">this video</a>: up more than 10% on the day, relative volume at least 5× the 50-day average, a news catalyst since the prior regular close, a price between $2 and $20, and a float under 20 million shares. Each name is labeled as a Day 1 move, a Day 2 or Day 3 continuation, or Day 4+ extended, based on whether prior regular sessions closed up more than 10% or gapped up more than 10%. When a name has news, the headline, source, and time (ET) are shown. This is a snapshot, not a live scan.</p>
+        <p class="page-lead">US-listed stocks that meet Ross Cameron's five pillars of stock selection from <a href="https://www.youtube.com/watch?v=su9N4hqxffM" target="_blank" rel="noopener noreferrer">this video</a>: up more than 10% on the day, relative volume at least 5× the 50-day average, a news catalyst since the prior regular close, a price between $2 and $20, and a float under 20 million shares. Each name is labeled as a Day 1 move, a Day 2 or Day 3 continuation, or Day 4+ extended, based on whether prior regular sessions closed up more than 10% or gapped up more than 10%. A reverse-split badge flags whether the stock had a reverse split in the past 12 months, with the ratio and date of the most recent one. When a name has news, the headline, source, and time (ET) are shown. This is a snapshot, not a live scan.</p>
       </div>
       <section class="panel">
         <div class="panel-head">

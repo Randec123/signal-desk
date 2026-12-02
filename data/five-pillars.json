@@ -1,10 +1,10 @@
 {
-  "asOfET": "8:33 AM ET, Dec 2, 2026",
-  "asOfISO": "2026-12-02T08:33:03.036036-05:00",
+  "asOfET": "8:50 AM ET, Dec 2, 2026",
+  "asOfISO": "2026-12-02T08:50:13.413294-05:00",
   "session": "premarket",
   "sessionDate": "2026-12-02",
   "priorCloseET": "4:00 PM ET, Dec 1, 2026",
-  "source": "Finviz public screener (universe, last price, session volume, reported float) plus Yahoo Finance day-gainers / small-cap-gainers screeners, Yahoo chart (50-day average volume and daily bars for the move-stage label), and Yahoo Finance RSS headlines.",
+  "source": "Finviz public screener (universe, last price, session volume, reported float) plus Yahoo Finance day-gainers / small-cap-gainers screeners, Yahoo chart (50-day average volume, daily bars for the move-stage label, and 2-year split events), and Yahoo Finance RSS headlines.",
   "disclaimer": "Snapshot of public US-listed names, not a live feed and not financial advice. Ross often still trades a 4-out-of-5 name when the missing pillar is news.",
   "video": {
     "id": "su9N4hqxffM",
@@ -56,25 +56,31 @@
     "bigMovePct": 10.0,
     "gapUpPct": 10.0
   },
+  "reverseSplitRule": {
+    "rule": "A recent reverse split is a Yahoo chart split event in the last 12 months whose denominator is larger than its numerator (for example 1:10). The badge shows the ratio and date of the most recent one. Forward splits are ignored. Results are cached per session day.",
+    "windowMonths": 12,
+    "source": "yahoo-chart-splits"
+  },
   "notes": [
     "Demand, relative volume, price, and float follow the thresholds spoken in the video. News is a yes/no pillar there; a headline counts here if it was published after the prior regular-session close.",
-    "The $1.50–$6 small-account price mention at 6:25 is a preference, not a hard gate. Names in that band are tagged.",
-    "When a 50-day Yahoo volume average is unavailable, RVOL falls back to Finviz average volume (typically about 3 months) and is labeled finviz-avg.",
+    "Demand uses the extended-hours last price versus the prior regular-session close in premarket and after hours.",
+    "When a 50-day Yahoo volume average is unavailable, RVOL falls back to Finviz average volume and is labeled finviz-avg.",
     "In premarket, RVOL is premarket volume divided by the 50-day full-day average, so it often reads low before the cash open.",
-    "A 4-out-of-5 near miss is listed separately. In the video, several trades were taken at 4/5 with no news catalyst.",
-    "Move stage: Day 1 means the prior regular session was not up more than 10% and did not gap up more than 10%. Day 2 and Day 3 count one or two consecutive prior big-up days; three or more is Day 4+ extended. Premarket and after-hours use completed regular-session history only."
+    "This snapshot was written by the 3-of-5 alert scanner. A 3-out-of-5 watch list is in meets3.",
+    "Move stage: Day 1 means the prior regular session was not up more than 10% and did not gap up more than 10%. Day 2 and Day 3 count one or two consecutive prior big-up days; three or more is Day 4+ extended. Premarket and after-hours use completed regular-session history only.",
+    "Reverse split: a Yahoo split event in the last 12 months with a larger denominator than numerator (for example 1:10). The most recent ratio and date are shown; names without one are tagged No recent R/S."
   ],
-  "universeCount": 458,
+  "universeCount": 373,
   "meets5": [
     {
       "ticker": "VGAS",
       "name": "Verde Clean Fuels Inc",
-      "price": 2.91,
-      "changePct": 191.35,
-      "volume": 27536086,
+      "price": 2.92,
+      "changePct": 192.35,
+      "volume": 33747543,
       "avgVolume50d": 355110,
-      "rvol": 77.54,
-      "rvolSource": "yahoo-50d",
+      "rvol": 95.03,
+      "rvolSource": "yahoo-50d-cache",
       "floatMillion": 1.92,
       "session": "premarket",
       "exchange": null,
@@ -96,6 +102,7 @@
         "timeET": "4:15 PM ET",
         "timeISO": "2026-12-01T16:15:00-05:00"
       },
+      "sessionLabel": "premarket",
       "stage": {
         "dayCount": 1,
         "label": "Day 1 move",
@@ -109,17 +116,30 @@
             "qualifies": false
           }
         ]
+      },
+      "reverseSplit": {
+        "recent": false,
+        "label": "No recent R/S",
+        "shortLabel": "No R/S",
+        "ratio": null,
+        "numerator": null,
+        "denominator": null,
+        "date": null,
+        "dateLabel": null,
+        "windowMonths": 12,
+        "basis": "No reverse split in the 12 months through Dec 2, 2026.",
+        "source": "yahoo-chart-splits"
       }
     },
     {
       "ticker": "EZGO",
       "name": "EZGO Technologies Ltd",
-      "price": 2.3974,
-      "changePct": 93.34,
-      "volume": 21533756,
+      "price": 2.1309,
+      "changePct": 71.85,
+      "volume": 25577441,
       "avgVolume50d": 72054,
-      "rvol": 298.86,
-      "rvolSource": "yahoo-50d",
+      "rvol": 354.98,
+      "rvolSource": "yahoo-50d-cache",
       "floatMillion": 0.05,
       "session": "premarket",
       "exchange": null,
@@ -141,6 +161,7 @@
         "timeET": "8:00 AM ET",
         "timeISO": "2026-12-02T08:00:00-05:00"
       },
+      "sessionLabel": "premarket",
       "stage": {
         "dayCount": 1,
         "label": "Day 1 move",
@@ -154,17 +175,30 @@
             "qualifies": false
           }
         ]
+      },
+      "reverseSplit": {
+        "recent": true,
+        "label": "R/S 1:3 on Nov 5",
+        "shortLabel": "R/S 1:3",
+        "ratio": "1:3",
+        "numerator": 1,
+        "denominator": 3,
+        "date": "2026-11-05",
+        "dateLabel": "Nov 5",
+        "windowMonths": 12,
+        "basis": "Most recent reverse split in the past 12 months: 1:3 on Nov 5. 1 earlier reverse split in the same window.",
+        "source": "yahoo-chart-splits"
       }
     },
     {
       "ticker": "SDOT",
       "name": "Sadot Group Inc",
-      "price": 3.96,
-      "changePct": 13.47,
-      "volume": 7398855,
-      "avgVolume50d": 76912,
-      "rvol": 96.2,
-      "rvolSource": "yahoo-50d",
+      "price": 4.03,
+      "changePct": 15.47,
+      "volume": 7531363,
+      "avgVolume50d": 65914,
+      "rvol": 114.26,
+      "rvolSource": "yahoo-50d-cache",
       "floatMillion": 1.38,
       "session": "premarket",
       "exchange": null,
@@ -186,6 +220,7 @@
         "timeET": "6:44 AM ET",
         "timeISO": "2026-12-02T06:44:20-05:00"
       },
+      "sessionLabel": "premarket",
       "stage": {
         "dayCount": 2,
         "label": "Day 2 continuation",
@@ -199,6 +234,19 @@
             "qualifies": true
           }
         ]
+      },
+      "reverseSplit": {
+        "recent": true,
+        "label": "R/S 1:20 on May 27",
+        "shortLabel": "R/S 1:20",
+        "ratio": "1:20",
+        "numerator": 1,
+        "denominator": 20,
+        "date": "2026-05-27",
+        "dateLabel": "May 27",
+        "windowMonths": 12,
+        "basis": "Most recent reverse split in the past 12 months: 1:20 on May 27.",
+        "source": "yahoo-chart-splits"
       }
     }
   ],
@@ -206,12 +254,12 @@
     {
       "ticker": "TWG",
       "name": "Top Wealth Group Holding Ltd",
-      "price": 5.5,
-      "changePct": 248.1,
-      "volume": 37611331,
-      "avgVolume50d": 669393,
-      "rvol": 56.19,
-      "rvolSource": "yahoo-50d",
+      "price": 5.6701,
+      "changePct": 258.87,
+      "volume": 39659003,
+      "avgVolume50d": 369747,
+      "rvol": 107.26,
+      "rvolSource": "yahoo-50d-cache",
       "floatMillion": 0.16,
       "session": "premarket",
       "exchange": null,
@@ -235,6 +283,7 @@
         "timeET": "7:45 AM ET",
         "timeISO": "2026-11-10T07:45:00-05:00"
       },
+      "sessionLabel": "premarket",
       "stage": {
         "dayCount": 2,
         "label": "Day 2 continuation",
@@ -248,6 +297,80 @@
             "qualifies": true
           }
         ]
+      },
+      "reverseSplit": {
+        "recent": true,
+        "label": "R/S 1:100 on Oct 26",
+        "shortLabel": "R/S 1:100",
+        "ratio": "1:100",
+        "numerator": 1,
+        "denominator": 100,
+        "date": "2026-10-26",
+        "dateLabel": "Oct 26",
+        "windowMonths": 12,
+        "basis": "Most recent reverse split in the past 12 months: 1:100 on Oct 26.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "JEM",
+      "name": "707 Cayman Holdings Ltd",
+      "price": 20.6086,
+      "changePct": 46.89,
+      "volume": 7689228,
+      "avgVolume50d": 59442,
+      "rvol": 129.36,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": 0.14,
+      "session": "premarket",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": true,
+        "news": true,
+        "price": false,
+        "float": true
+      },
+      "passed": 4,
+      "failed": [
+        "price"
+      ],
+      "news": {
+        "headline": "707 Cayman Holdings (Nasdaq: JEM) signs 180-day pilot to explore apparel opportunities in Southeast Asia and South America",
+        "url": "https://finance.yahoo.com/small-business/articles/707-cayman-holdings-nasdaq-jem-085000391.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "3:50 AM ET",
+        "timeISO": "2026-12-02T03:50:00-05:00"
+      },
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 2,
+        "label": "Day 2 continuation",
+        "shortLabel": "Day 2",
+        "basis": "Continuing after 1 consecutive prior big-up day: Dec 1 +658.4%, gap +112.7%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-01",
+            "changePct": 658.38,
+            "gapPct": 112.7,
+            "qualifies": true
+          }
+        ]
+      },
+      "reverseSplit": {
+        "recent": true,
+        "label": "R/S 1:12 on Jul 14",
+        "shortLabel": "R/S 1:12",
+        "ratio": "1:12",
+        "numerator": 1,
+        "denominator": 12,
+        "date": "2026-07-14",
+        "dateLabel": "Jul 14",
+        "windowMonths": 12,
+        "basis": "Most recent reverse split in the past 12 months: 1:12 on Jul 14. 1 earlier reverse split in the same window.",
+        "source": "yahoo-chart-splits"
       }
     },
     {
@@ -255,10 +378,10 @@
       "name": "Harte-Hanks Inc",
       "price": 4.42,
       "changePct": 17.24,
-      "volume": 141028,
+      "volume": 196483,
       "avgVolume50d": 39574,
-      "rvol": 3.56,
-      "rvolSource": "yahoo-50d",
+      "rvol": 4.96,
+      "rvolSource": "yahoo-50d-cache",
       "floatMillion": 3.94,
       "session": "premarket",
       "exchange": null,
@@ -282,6 +405,7 @@
         "timeET": "8:00 AM ET",
         "timeISO": "2026-12-02T08:00:00-05:00"
       },
+      "sessionLabel": "premarket",
       "stage": {
         "dayCount": 1,
         "label": "Day 1 move",
@@ -295,17 +419,30 @@
             "qualifies": false
           }
         ]
+      },
+      "reverseSplit": {
+        "recent": false,
+        "label": "No recent R/S",
+        "shortLabel": "No R/S",
+        "ratio": null,
+        "numerator": null,
+        "denominator": null,
+        "date": null,
+        "dateLabel": null,
+        "windowMonths": 12,
+        "basis": "No reverse split in the 12 months through Dec 2, 2026.",
+        "source": "yahoo-chart-splits"
       }
     },
     {
       "ticker": "POAS",
       "name": "Phaos Technology (Cayman) Holdings Ltd",
-      "price": 3.04,
-      "changePct": 16.92,
-      "volume": 796198,
+      "price": 3.01,
+      "changePct": 15.77,
+      "volume": 820771,
       "avgVolume50d": 2928049,
-      "rvol": 0.27,
-      "rvolSource": "yahoo-50d",
+      "rvol": 0.28,
+      "rvolSource": "yahoo-50d-cache",
       "floatMillion": 0.77,
       "session": "premarket",
       "exchange": null,
@@ -329,6 +466,7 @@
         "timeET": "5:13 AM ET",
         "timeISO": "2026-12-02T05:13:00-05:00"
       },
+      "sessionLabel": "premarket",
       "stage": {
         "dayCount": 1,
         "label": "Day 1 move",
@@ -342,6 +480,81 @@
             "qualifies": false
           }
         ]
+      },
+      "reverseSplit": {
+        "recent": true,
+        "label": "R/S 1:15 on Oct 12",
+        "shortLabel": "R/S 1:15",
+        "ratio": "1:15",
+        "numerator": 1,
+        "denominator": 15,
+        "date": "2026-10-12",
+        "dateLabel": "Oct 12",
+        "windowMonths": 12,
+        "basis": "Most recent reverse split in the past 12 months: 1:15 on Oct 12.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "AGPU",
+      "name": "Axe Compute Inc",
+      "price": 8.27,
+      "changePct": 14.23,
+      "volume": 57432,
+      "avgVolume50d": 270884,
+      "rvol": 0.21,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "premarket",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": true,
+        "price": true,
+        "float": true
+      },
+      "passed": 4,
+      "failed": [
+        "rvol"
+      ],
+      "news": {
+        "headline": "Axe Compute's 2,304-GPU NVIDIA B300 AI Factory in Georgia Is Live and Generating Revenue Under $352.6 Million Five-Year Contract",
+        "url": "https://finance.yahoo.com/technology/ai/articles/axe-computes-2-304-gpu-133000534.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "8:30 AM ET",
+        "timeISO": "2026-12-02T08:30:00-05:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 1 +0.7%, gap +0.3% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-01",
+            "changePct": 0.7,
+            "gapPct": 0.28,
+            "qualifies": false
+          }
+        ]
+      },
+      "reverseSplit": {
+        "recent": false,
+        "label": "No recent R/S",
+        "shortLabel": "No R/S",
+        "ratio": null,
+        "numerator": null,
+        "denominator": null,
+        "date": null,
+        "dateLabel": null,
+        "windowMonths": 12,
+        "basis": "No reverse split in the 12 months through Dec 2, 2026.",
+        "source": "yahoo-chart-splits"
       }
     },
     {
@@ -350,9 +563,9 @@
       "price": 8.39,
       "changePct": 11.57,
       "volume": 39,
-      "avgVolume50d": 14498,
+      "avgVolume50d": 14762,
       "rvol": 0.0,
-      "rvolSource": "yahoo-50d",
+      "rvolSource": "yahoo-50d-cache",
       "floatMillion": 2.97,
       "session": "premarket",
       "exchange": null,
@@ -376,6 +589,7 @@
         "timeET": "8:00 AM ET",
         "timeISO": "2026-12-02T08:00:00-05:00"
       },
+      "sessionLabel": "premarket",
       "stage": {
         "dayCount": 1,
         "label": "Day 1 move",
@@ -389,6 +603,19 @@
             "qualifies": false
           }
         ]
+      },
+      "reverseSplit": {
+        "recent": false,
+        "label": "No recent R/S",
+        "shortLabel": "No R/S",
+        "ratio": null,
+        "numerator": null,
+        "denominator": null,
+        "date": null,
+        "dateLabel": null,
+        "windowMonths": 12,
+        "basis": "No reverse split in the 12 months through Dec 2, 2026.",
+        "source": "yahoo-chart-splits"
       }
     },
     {
@@ -397,9 +624,9 @@
       "price": 13.68,
       "changePct": 11.49,
       "volume": 413,
-      "avgVolume50d": 263964,
+      "avgVolume50d": 264500,
       "rvol": 0.0,
-      "rvolSource": "yahoo-50d",
+      "rvolSource": "yahoo-50d-cache",
       "floatMillion": 16.3,
       "session": "premarket",
       "exchange": null,
@@ -423,6 +650,7 @@
         "timeET": "4:05 PM ET",
         "timeISO": "2026-12-01T16:05:00-05:00"
       },
+      "sessionLabel": "premarket",
       "stage": {
         "dayCount": 1,
         "label": "Day 1 move",
@@ -436,6 +664,904 @@
             "qualifies": false
           }
         ]
+      },
+      "reverseSplit": {
+        "recent": false,
+        "label": "No recent R/S",
+        "shortLabel": "No R/S",
+        "ratio": null,
+        "numerator": null,
+        "denominator": null,
+        "date": null,
+        "dateLabel": null,
+        "windowMonths": 12,
+        "basis": "No reverse split in the 12 months through Dec 2, 2026.",
+        "source": "yahoo-chart-splits"
+      }
+    }
+  ],
+  "meets3": [
+    {
+      "ticker": "BYAH",
+      "name": "Park Ha Biological Technology Co Ltd",
+      "price": 1.85,
+      "changePct": 54.17,
+      "volume": 18285614,
+      "avgVolume50d": 390816,
+      "rvol": 46.79,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": 0.47,
+      "session": "premarket",
+      "exchange": null,
+      "country": "China",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": true,
+        "news": false,
+        "price": false,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "news",
+        "price"
+      ],
+      "news": {
+        "headline": "Park Ha Biological Technology Co., Ltd. Announces Official Approval of Its North American Amazon Store, Launching a New Era of Brand Globalization",
+        "url": "https://finance.yahoo.com/small-business/articles/park-biological-technology-co-ltd-181500605.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "2:15 PM ET",
+        "timeISO": "2026-07-06T14:15:00-04:00"
+      },
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 1 +1.7%, gap +4.2% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-01",
+            "changePct": 1.69,
+            "gapPct": 4.24,
+            "qualifies": false
+          }
+        ]
+      },
+      "reverseSplit": {
+        "recent": true,
+        "label": "R/S 1:8 on Aug 6",
+        "shortLabel": "R/S 1:8",
+        "ratio": "1:8",
+        "numerator": 1,
+        "denominator": 8,
+        "date": "2026-08-06",
+        "dateLabel": "Aug 6",
+        "windowMonths": 12,
+        "basis": "Most recent reverse split in the past 12 months: 1:8 on Aug 6. 1 earlier reverse split in the same window.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "ZNB",
+      "name": "Zeta Network Group",
+      "price": 0.2688,
+      "changePct": 24.5,
+      "volume": 33818125,
+      "avgVolume50d": 5787450,
+      "rvol": 5.84,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "premarket",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": true,
+        "news": false,
+        "price": false,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "news",
+        "price"
+      ],
+      "news": {
+        "headline": "BC-Most Active Stocks",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/bc-most-active-stocks-153422188.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "10:34 AM ET",
+        "timeISO": "2026-11-05T10:34:22-05:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 1 +0.0%, gap +0.0% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-01",
+            "changePct": 0.0,
+            "gapPct": 0.0,
+            "qualifies": false
+          }
+        ]
+      },
+      "reverseSplit": {
+        "recent": true,
+        "label": "R/S 1:8 on Jul 27",
+        "shortLabel": "R/S 1:8",
+        "ratio": "1:8",
+        "numerator": 1,
+        "denominator": 8,
+        "date": "2026-07-27",
+        "dateLabel": "Jul 27",
+        "windowMonths": 12,
+        "basis": "Most recent reverse split in the past 12 months: 1:8 on Jul 27. 1 earlier reverse split in the same window.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "BVC",
+      "name": "BitVentures Ltd",
+      "price": 12.7,
+      "changePct": 22.12,
+      "volume": 885,
+      "avgVolume50d": 35950,
+      "rvol": 0.02,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "premarket",
+      "exchange": null,
+      "country": "Hong Kong",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": false,
+        "price": true,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "news"
+      ],
+      "news": {
+        "headline": "UK Penny Stocks: 3 Picks With Market Caps Over £50M",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/uk-penny-stocks-3-picks-140547062.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "10:05 AM ET",
+        "timeISO": "2026-04-20T10:05:47-04:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 1 +0.5%, gap +4.2% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-01",
+            "changePct": 0.48,
+            "gapPct": 4.15,
+            "qualifies": false
+          }
+        ]
+      },
+      "reverseSplit": {
+        "recent": true,
+        "label": "R/S 1:10 on Jan 5",
+        "shortLabel": "R/S 1:10",
+        "ratio": "1:10",
+        "numerator": 1,
+        "denominator": 10,
+        "date": "2026-01-05",
+        "dateLabel": "Jan 5",
+        "windowMonths": 12,
+        "basis": "Most recent reverse split in the past 12 months: 1:10 on Jan 5.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "BSIN",
+      "name": "Big Sky Industrial Inc",
+      "price": 1.27,
+      "changePct": 20.95,
+      "volume": 12262804,
+      "avgVolume50d": 494650,
+      "rvol": 24.79,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "premarket",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": true,
+        "news": true,
+        "price": false,
+        "float": false
+      },
+      "passed": 3,
+      "failed": [
+        "price",
+        "float"
+      ],
+      "news": {
+        "headline": "Big Sky Industrial Announces EPA Approval of Montana’s First MRV Plan for Carbon Sequestration at the Wolf Gas Plant",
+        "url": "https://finance.yahoo.com/energy/articles/big-sky-industrial-announces-epa-130000280.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "8:00 AM ET",
+        "timeISO": "2026-12-02T08:00:00-05:00"
+      },
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 1 +1.9%, gap +1.9% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-01",
+            "changePct": 1.94,
+            "gapPct": 1.94,
+            "qualifies": false
+          }
+        ]
+      },
+      "reverseSplit": {
+        "recent": false,
+        "label": "No recent R/S",
+        "shortLabel": "No R/S",
+        "ratio": null,
+        "numerator": null,
+        "denominator": null,
+        "date": null,
+        "dateLabel": null,
+        "windowMonths": 12,
+        "basis": "No reverse split in the 12 months through Dec 2, 2026.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "CLRB",
+      "name": "Cellectar Biosciences Inc",
+      "price": 0.981,
+      "changePct": 19.62,
+      "volume": 8437,
+      "avgVolume50d": 119428,
+      "rvol": 0.07,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "premarket",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": true,
+        "price": false,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "price"
+      ],
+      "news": {
+        "headline": "Cellectar Biosciences to Present Two Posters Highlighting Initial Clinical Data from Phase 1b Trial of CLR 125 in Triple Negative Breast Cancer (TNBC) Patients at the San Antonio Breast Cancer Symposium",
+        "url": "https://finance.yahoo.com/healthcare/articles/cellectar-biosciences-present-two-posters-130000890.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "8:00 AM ET",
+        "timeISO": "2026-12-02T08:00:00-05:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 1 -2.4%, gap +0.0% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-01",
+            "changePct": -2.38,
+            "gapPct": 0.0,
+            "qualifies": false
+          }
+        ]
+      },
+      "reverseSplit": {
+        "recent": false,
+        "label": "No recent R/S",
+        "shortLabel": "No R/S",
+        "ratio": null,
+        "numerator": null,
+        "denominator": null,
+        "date": null,
+        "dateLabel": null,
+        "windowMonths": 12,
+        "basis": "No reverse split in the 12 months through Dec 2, 2026.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "DUKR",
+      "name": "DUKE Robotics Corp",
+      "price": 2.98,
+      "changePct": 15.95,
+      "volume": 952,
+      "avgVolume50d": 41960,
+      "rvol": 0.02,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "premarket",
+      "exchange": null,
+      "country": "Israel",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": false,
+        "price": true,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "news"
+      ],
+      "news": {
+        "headline": "Duke Robotics Reports Third Quarter 2026 Financial Results and Provides Business Update",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/duke-robotics-reports-third-quarter-120000653.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "7:00 AM ET",
+        "timeISO": "2026-11-16T07:00:00-05:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 3,
+        "label": "Day 3 continuation",
+        "shortLabel": "Day 3",
+        "basis": "Continuing after 2 consecutive prior big-up days: Nov 30 +11.1%, gap +3.0%; Dec 1 +16.3%, gap +5.0%.",
+        "priorMoves": [
+          {
+            "date": "2026-11-30",
+            "changePct": 11.06,
+            "gapPct": 3.02,
+            "qualifies": true
+          },
+          {
+            "date": "2026-12-01",
+            "changePct": 16.29,
+            "gapPct": 4.98,
+            "qualifies": true
+          }
+        ]
+      },
+      "reverseSplit": {
+        "recent": false,
+        "label": "No recent R/S",
+        "shortLabel": "No R/S",
+        "ratio": null,
+        "numerator": null,
+        "denominator": null,
+        "date": null,
+        "dateLabel": null,
+        "windowMonths": 12,
+        "basis": "No reverse split in the 12 months through Dec 2, 2026.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "TDIC",
+      "name": "Dreamland Ltd",
+      "price": 2.0691,
+      "changePct": 14.95,
+      "volume": 2953633,
+      "avgVolume50d": 1876120,
+      "rvol": 1.57,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "premarket",
+      "exchange": null,
+      "country": "Hong Kong",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": false,
+        "price": true,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "news"
+      ],
+      "news": {
+        "headline": "Compromised Advisor Credentials Used in Pump-and-Dump Schemes",
+        "url": "https://www.wealthmanagement.com/regulation-compliance/doj-seizes-195m-from-cyber-pump-and-dump-schemes?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "1:02 PM ET",
+        "timeISO": "2026-07-01T13:02:36-04:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 2,
+        "label": "Day 2 continuation",
+        "shortLabel": "Day 2",
+        "basis": "Continuing after 1 consecutive prior big-up day: Dec 1 +33.3%, gap +17.8%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-01",
+            "changePct": 33.33,
+            "gapPct": 17.78,
+            "qualifies": true
+          }
+        ]
+      },
+      "reverseSplit": {
+        "recent": true,
+        "label": "R/S 1:25 on Jun 15",
+        "shortLabel": "R/S 1:25",
+        "ratio": "1:25",
+        "numerator": 1,
+        "denominator": 25,
+        "date": "2026-06-15",
+        "dateLabel": "Jun 15",
+        "windowMonths": 12,
+        "basis": "Most recent reverse split in the past 12 months: 1:25 on Jun 15. 1 earlier reverse split in the same window.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "SLE",
+      "name": "Super League Enterprise Inc",
+      "price": 4.8699,
+      "changePct": 14.32,
+      "volume": 11442,
+      "avgVolume50d": 93730,
+      "rvol": 0.12,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "premarket",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": false,
+        "price": true,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "news"
+      ],
+      "news": {
+        "headline": "Super League Enterprise: Q3 Earnings Snapshot",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/super-league-enterprise-q3-earnings-225656465.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "5:56 PM ET",
+        "timeISO": "2026-11-16T17:56:56-05:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 1 +1.2%, gap +0.7% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-01",
+            "changePct": 1.19,
+            "gapPct": 0.71,
+            "qualifies": false
+          }
+        ]
+      },
+      "reverseSplit": {
+        "recent": true,
+        "label": "R/S 1:12 on Jan 23",
+        "shortLabel": "R/S 1:12",
+        "ratio": "1:12",
+        "numerator": 1,
+        "denominator": 12,
+        "date": "2026-01-23",
+        "dateLabel": "Jan 23",
+        "windowMonths": 12,
+        "basis": "Most recent reverse split in the past 12 months: 1:12 on Jan 23.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "RML",
+      "name": "Resolution Minerals Ltd ADR",
+      "price": 3.39,
+      "changePct": 13.0,
+      "volume": 3986,
+      "avgVolume50d": 13126,
+      "rvol": 0.3,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "premarket",
+      "exchange": null,
+      "country": "Australia",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": true,
+        "price": true,
+        "float": false
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "float"
+      ],
+      "news": {
+        "headline": "Small Caps Snapshot: St George Mining, Resolution Minerals, and Noble Helium",
+        "url": "https://finance.yahoo.com/video/small-caps-snapshot-st-george-044014327.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "11:40 PM ET",
+        "timeISO": "2026-12-01T23:40:14-05:00"
+      },
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 1 +3.1%, gap +3.4% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-01",
+            "changePct": 3.09,
+            "gapPct": 3.44,
+            "qualifies": false
+          }
+        ]
+      },
+      "reverseSplit": {
+        "recent": false,
+        "label": "No recent R/S",
+        "shortLabel": "No R/S",
+        "ratio": null,
+        "numerator": null,
+        "denominator": null,
+        "date": null,
+        "dateLabel": null,
+        "windowMonths": 12,
+        "basis": "No reverse split in the 12 months through Dec 2, 2026.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "CRNC",
+      "name": "Cerence Inc",
+      "price": 8.09,
+      "changePct": 12.99,
+      "volume": 21024,
+      "avgVolume50d": 638108,
+      "rvol": 0.03,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "premarket",
+      "exchange": "NasdaqGS",
+      "country": "USA",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": true,
+        "price": true,
+        "float": false
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "float"
+      ],
+      "news": {
+        "headline": "Cerence Inc (CRNC) (Q4 2026) Earnings Call Highlights: Record Fiscal 2026 Revenue and AI ...",
+        "url": "https://finance.yahoo.com/technology/ai/articles/cerence-inc-crnc-q4-2026-232042870.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "6:20 PM ET",
+        "timeISO": "2026-12-01T18:20:42-05:00"
+      },
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 1 +5.5%, gap +1.5% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-01",
+            "changePct": 5.45,
+            "gapPct": 1.47,
+            "qualifies": false
+          }
+        ]
+      },
+      "reverseSplit": {
+        "recent": false,
+        "label": "No recent R/S",
+        "shortLabel": "No R/S",
+        "ratio": null,
+        "numerator": null,
+        "denominator": null,
+        "date": null,
+        "dateLabel": null,
+        "windowMonths": 12,
+        "basis": "No reverse split in the 12 months through Dec 2, 2026.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "ITP",
+      "name": "IT Tech Packaging Inc",
+      "price": 3.22,
+      "changePct": 12.59,
+      "volume": 4904,
+      "avgVolume50d": 16430,
+      "rvol": 0.3,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "premarket",
+      "exchange": null,
+      "country": "China",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": false,
+        "price": true,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "news"
+      ],
+      "news": {
+        "headline": "IT Tech Packaging, Inc. Announces Receipt of Going Concern Opinion from Its Independent Registered Public Accounting Firm",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/tech-packaging-inc-announces-receipt-013000400.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "8:30 PM ET",
+        "timeISO": "2026-11-19T20:30:00-05:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 1 +9.6%, gap -3.5% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-01",
+            "changePct": 9.58,
+            "gapPct": -3.45,
+            "qualifies": false
+          }
+        ]
+      },
+      "reverseSplit": {
+        "recent": true,
+        "label": "R/S 1:40 on Nov 23",
+        "shortLabel": "R/S 1:40",
+        "ratio": "1:40",
+        "numerator": 1,
+        "denominator": 40,
+        "date": "2026-11-23",
+        "dateLabel": "Nov 23",
+        "windowMonths": 12,
+        "basis": "Most recent reverse split in the past 12 months: 1:40 on Nov 23.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "WCT",
+      "name": "Wellchange Holdings Co Ltd",
+      "price": 3.09,
+      "changePct": 11.55,
+      "volume": 119195,
+      "avgVolume50d": 490356,
+      "rvol": 0.24,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "premarket",
+      "exchange": null,
+      "country": "Hong Kong",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": false,
+        "price": true,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "news"
+      ],
+      "news": {
+        "headline": "Wellchange Holdings Company Limited Announces 1-for-10 Reverse Stock Split Effective November 9, 2026",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/wellchange-holdings-company-limited-announces-130000930.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "8:00 AM ET",
+        "timeISO": "2026-11-05T08:00:00-05:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 1 -0.7%, gap -3.2% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-01",
+            "changePct": -0.72,
+            "gapPct": -3.23,
+            "qualifies": false
+          }
+        ]
+      },
+      "reverseSplit": {
+        "recent": true,
+        "label": "R/S 1:10 on Nov 9",
+        "shortLabel": "R/S 1:10",
+        "ratio": "1:10",
+        "numerator": 1,
+        "denominator": 10,
+        "date": "2026-11-09",
+        "dateLabel": "Nov 9",
+        "windowMonths": 12,
+        "basis": "Most recent reverse split in the past 12 months: 1:10 on Nov 9. 2 earlier reverse splits in the same window.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "SIGA",
+      "name": "SIGA Technologies Inc",
+      "price": 2.9374,
+      "changePct": 11.27,
+      "volume": 187262,
+      "avgVolume50d": 613334,
+      "rvol": 0.31,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "premarket",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": true,
+        "price": true,
+        "float": false
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "float"
+      ],
+      "news": {
+        "headline": "SIGA Secures Contract Valued at Up to $47 Million from Public Health Agency of Canada to Purchase TPOXX®",
+        "url": "https://finance.yahoo.com/healthcare/articles/siga-secures-contract-valued-47-123000367.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "7:30 AM ET",
+        "timeISO": "2026-12-02T07:30:00-05:00"
+      },
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 1 -2.2%, gap +0.0% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-01",
+            "changePct": -2.22,
+            "gapPct": 0.0,
+            "qualifies": false
+          }
+        ]
+      },
+      "reverseSplit": {
+        "recent": false,
+        "label": "No recent R/S",
+        "shortLabel": "No R/S",
+        "ratio": null,
+        "numerator": null,
+        "denominator": null,
+        "date": null,
+        "dateLabel": null,
+        "windowMonths": 12,
+        "basis": "No reverse split in the 12 months through Dec 2, 2026.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "ZEO",
+      "name": "Zeo Energy Corp",
+      "price": 0.259,
+      "changePct": 10.21,
+      "volume": 95448,
+      "avgVolume50d": 10574850,
+      "rvol": 0.01,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "premarket",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": true,
+        "price": false,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "price"
+      ],
+      "news": {
+        "headline": "Zeo Energy Expects Safe-Harbored Equipment Supply to Extend Residential Solar Tax Credit Through 2030",
+        "url": "https://finance.yahoo.com/energy/articles/zeo-energy-expects-safe-harbored-133000314.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "8:30 AM ET",
+        "timeISO": "2026-12-02T08:30:00-05:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 1 -6.0%, gap -1.2% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-01",
+            "changePct": -6.0,
+            "gapPct": -1.2,
+            "qualifies": false
+          }
+        ]
+      },
+      "reverseSplit": {
+        "recent": false,
+        "label": "No recent R/S",
+        "shortLabel": "No R/S",
+        "ratio": null,
+        "numerator": null,
+        "denominator": null,
+        "date": null,
+        "dateLabel": null,
+        "windowMonths": 12,
+        "basis": "No reverse split in the 12 months through Dec 2, 2026.",
+        "source": "yahoo-chart-splits"
       }
     }
   ]

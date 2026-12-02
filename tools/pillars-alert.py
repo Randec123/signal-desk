@@ -15,7 +15,7 @@ The 5 pillars (same gates as tools/build-five-pillars.py):
 
 Data: Finviz public screener (including extended-hours last price/change),
 Yahoo day-gainers and small-cap-gainers (pre/post fields when present),
-Yahoo chart (50-day average volume), Yahoo Finance RSS headlines.
+Yahoo chart (50-day average volume and split events), Yahoo Finance RSS headlines.
 
   python3 /workspace/signal-desk/tools/pillars-alert.py
   python3 /workspace/signal-desk/tools/pillars-alert.py --no-snapshot
@@ -500,6 +500,9 @@ def format_name(fp: Any, row: dict, prev_passed: int | None) -> str:
     )
     if stage:
         head += f" · {stage}"
+    rs = (row.get("reverseSplit") or {}).get("label") or ""
+    if rs:
+        head += f" · {rs}"
     lines = [head]
     lines.extend(format_headline(fp, row.get("news"), bool((row.get("pillars") or {}).get("news"))))
     lines.append(tradingview_url(ticker))
@@ -529,6 +532,8 @@ def build_snapshot(fp: Any, now: datetime, sess: dict, by: dict[str, dict], rows
         "Move stage: Day 1 means the prior regular session was not up more than 10% and did not gap up more than 10%. "
         "Day 2 and Day 3 count one or two consecutive prior big-up days; three or more is Day 4+ extended. "
         "Premarket and after-hours use completed regular-session history only.",
+        "Reverse split: a Yahoo split event in the last 12 months with a larger denominator than numerator "
+        "(for example 1:10). The most recent ratio and date are shown; names without one are tagged No recent R/S.",
     ]
     if not finviz_ok:
         notes.append("Finviz was unavailable for this build; universe and float may be incomplete.")
@@ -545,6 +550,7 @@ def build_snapshot(fp: Any, now: datetime, sess: dict, by: dict[str, dict], rows
         "video": fp.VIDEO,
         "gates": fp.GATES,
         "stageRule": fp.STAGE_RULE,
+        "reverseSplitRule": fp.REVERSE_SPLIT_RULE,
         "notes": notes,
         "universeCount": len(by),
         "meets5": meets5,
@@ -655,6 +661,27 @@ def scan(fp: Any, write_snapshot: bool, dry_run: bool = False) -> int:
         eprint(f"stage charts {len(need_stage)}")
     for row in rows:
         apply_stage(fp, rec_by_ticker[row["ticker"]], row, sess["sessionDate"])
+
+    splits_cache = fp.load_splits_cache(sess["sessionDate"])
+    need_splits = [row["ticker"] for row in rows if row["ticker"] not in splits_cache]
+    if need_splits:
+        def fetch_split(ticker: str) -> tuple[str, dict]:
+            local: dict[str, dict] = {}
+            info = fp.resolve_reverse_split(ticker, sess["sessionDate"], local)
+            return ticker, info
+
+        with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+            futs = [pool.submit(fetch_split, ticker) for ticker in need_splits]
+            for fut in as_completed(futs):
+                ticker, info = fut.result()
+                splits_cache[ticker] = info
+        eprint(f"split events {len(need_splits)}")
+    for row in rows:
+        fp.attach_reverse_split(row, row["ticker"], sess["sessionDate"], splits_cache)
+    try:
+        fp.save_splits_cache(sess["sessionDate"], splits_cache, now)
+    except OSError as err:
+        eprint(f"splits cache write failed: {err}")
 
     rows.sort(key=lambda r: (-r["passed"], -(r.get("changePct") or 0), -(r.get("rvol") or 0)))
     eprint(
