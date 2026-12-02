@@ -336,6 +336,7 @@ def enrich_one(fp: Any, rec: dict) -> None:
             bars = fp.fetch_yahoo_daily(ticker)
             rec["dailyBars"] = bars
             rec["dailyBarsOk"] = True
+            fp.apply_chart_exchange(rec, bars)
             today_vol, avg50 = fp.avg50_from_bars(bars, fp.now_et().date())
             if avg50 and avg50 > 0 and rec.get("avgVolume50d") is None:
                 rec["avgVolume50d"] = avg50
@@ -387,6 +388,7 @@ def apply_stage(fp: Any, rec: dict, row: dict, session_date: str, window: str | 
             bars = fp.fetch_yahoo_daily(rec["ticker"])
             rec["dailyBars"] = bars
             rec["dailyBarsOk"] = True
+            fp.apply_chart_exchange(rec, bars)
             bars_ok = True
         except Exception as err:
             rec["dailyBarsOk"] = False

@@ -1379,6 +1379,100 @@
     return `<div class="m7-levels">${parts.join("")}</div>`;
   }
 
+
+  const WEBULL_KNOWN_EXCHANGE = {
+    TSLA: "NasdaqGS",
+    AAPL: "NasdaqGS",
+    MSFT: "NasdaqGS",
+    AMZN: "NasdaqGS",
+    GOOGL: "NasdaqGS",
+    GOOG: "NasdaqGS",
+    META: "NasdaqGS",
+    NVDA: "NasdaqGS",
+    QQQ: "NasdaqGM",
+    SPY: "NYSEArca",
+  };
+
+  function webullExchangeSlug(exchange) {
+    if (!exchange) return null;
+    const key = String(exchange).trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+    const map = {
+      nms: "nasdaq",
+      ngm: "nasdaq",
+      ncm: "nasdaq",
+      nas: "nasdaq",
+      nasdaq: "nasdaq",
+      nasdaqgs: "nasdaq",
+      nasdaqgm: "nasdaq",
+      nasdaqcm: "nasdaq",
+      nasdaqglobalselect: "nasdaq",
+      nasdaqglobalmarket: "nasdaq",
+      nasdaqcapitalmarket: "nasdaq",
+      nyq: "nyse",
+      nys: "nyse",
+      nyse: "nyse",
+      pcx: "nysearca",
+      nya: "nysearca",
+      arca: "nysearca",
+      nysearca: "nysearca",
+      ase: "amex",
+      amx: "amex",
+      amex: "amex",
+      nyseamerican: "amex",
+      nyseamex: "amex",
+      nysemkt: "amex",
+      bts: "bats",
+      bats: "bats",
+      bzx: "bats",
+      cboe: "bats",
+      cboeus: "bats",
+      cboebzx: "bats",
+      cboebats: "bats",
+      pnk: "otcmkts",
+      oqb: "otcmkts",
+      oqx: "otcmkts",
+      obb: "otcmkts",
+      otc: "otcmkts",
+      otcmkts: "otcmkts",
+      otcmarkets: "otcmkts",
+      otcmarketsotcpk: "otcmkts",
+      otcmarketsotcqb: "otcmkts",
+      otcmarketsotcqx: "otcmkts",
+      otcpk: "otcmkts",
+      otcqb: "otcmkts",
+      otcqx: "otcmkts",
+      otherotc: "otcmkts",
+    };
+    return map[key] || null;
+  }
+
+  function webullQuoteUrl(symbol, exchange) {
+    const ticker = String(symbol || "").trim();
+    if (!ticker) return "https://www.webull.com/quote";
+    if (ticker.includes("=") || ticker.startsWith("^")) {
+      return "https://www.webull.com/quote?search=" + encodeURIComponent(ticker);
+    }
+    const slug = ticker.replace(/\./g, "-").toLowerCase();
+    const exch = webullExchangeSlug(exchange) || webullExchangeSlug(WEBULL_KNOWN_EXCHANGE[ticker.toUpperCase()]);
+    if (exch && slug) return "https://www.webull.com/quote/" + exch + "-" + encodeURIComponent(slug);
+    return "https://www.webull.com/quote?search=" + encodeURIComponent(ticker);
+  }
+
+  function rowQuoteExchange(row) {
+    const sym = String((row && (row.symbol || row.ticker)) || "").toUpperCase();
+    if (row && row.exchange) return row.exchange;
+    const pack = sym && state.charts ? state.charts[sym] : null;
+    if (pack && pack.exchange) return pack.exchange;
+    return WEBULL_KNOWN_EXCHANGE[sym] || null;
+  }
+
+  function tickerQuoteLink(symbol, exchange, label) {
+    const text = label || symbol || "";
+    const href = webullQuoteUrl(symbol, exchange);
+    if (!href) return escapeHtml(text);
+    return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="fp-sym" title="Open ${escapeHtml(String(symbol || text))} on Webull">${escapeHtml(text)}</a>`;
+  }
+
   function m7Row(row, i) {
     const pxLab = (row.priceLabel && row.priceLabel !== "regular")
       ? `<div class="m7-px-lab mute">${escapeHtml(m7SessionLabel(row.priceLabel) + (row.priceAsOfET ? " · " + row.priceAsOfET : ""))}</div>`
@@ -1390,7 +1484,7 @@
     return `<tr class="m7-row${i === 0 ? " m7-strong" : ""}">
       <td class="num m7-rank">${i + 1}</td>
       <td class="m7-ticker">
-        <a href="https://finance.yahoo.com/quote/${encodeURIComponent(row.symbol)}" target="_blank" rel="noopener noreferrer" class="fp-sym">${escapeHtml(row.symbol)}</a>
+        ${tickerQuoteLink(row.symbol, rowQuoteExchange(row))}
         <div class="fp-name mute">${escapeHtml(row.name || "")}</div>
       </td>
       <td class="num m7-px"><div class="mono">${escapeHtml(formatMagPx(row.price))}</div>${pxLab}</td>
@@ -1560,7 +1654,7 @@
     const last = near ? escapeHtml(miss || "—") : pillarChips(row);
     return `<tr class="${near ? "fp-near" : "fp-hit"}">
       <td class="fp-ticker">
-        <a href="https://finance.yahoo.com/quote/${encodeURIComponent(row.ticker)}" target="_blank" rel="noopener noreferrer" class="fp-sym">${escapeHtml(row.ticker)}</a>
+        ${tickerQuoteLink(row.ticker, rowQuoteExchange(row))}
         <div class="fp-name mute">${escapeHtml(row.name || "")}</div>${pref}
       </td>
       <td class="fp-stage">${stageChip(row)}</td>

@@ -21,6 +21,8 @@ from zoneinfo import ZoneInfo
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+from webull_quote import KNOWN_EXCHANGE  # noqa: E402
 DEFAULT_OUT = ROOT / "data" / "mag7.json"
 PREMARKET_LIB = Path("/workspace/recap/premarket")
 ET_ZONE = ZoneInfo("America/New_York")
@@ -171,6 +173,8 @@ def fetch_regular_pack(symbol: str, session: date, prior: date) -> dict | None:
         "pivots": piv,
         "nearby": [{"name": n, "level": lvl} for n, lvl in near],
         "futures": False,
+        "exchange": ((daily.get("meta") or {}).get("fullExchangeName")
+                     or (daily.get("meta") or {}).get("exchangeName")),
     }
 
 
@@ -371,6 +375,7 @@ def row_from_pack(rec: dict, price_session: str, rvol: dict, news: dict | None) 
         "rvolHighlight": bool(rvol.get("rvol_highlight")),
         "rvolSource": rvol.get("rvol_source"),
         "news": news,
+        "exchange": rec.get("exchange") or KNOWN_EXCHANGE.get(rec["symbol"]),
         "levels": {
             "priorHigh": _round(rec.get("prior_high"), 4),
             "priorLow": _round(rec.get("prior_low"), 4),

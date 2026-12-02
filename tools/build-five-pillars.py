@@ -37,6 +37,8 @@ from zoneinfo import ZoneInfo
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+from webull_quote import apply_chart_exchange  # noqa: E402
 DEFAULT_OUT = ROOT / "data" / "five-pillars.json"
 ET_ZONE = ZoneInfo("America/New_York")
 UA = "Mozilla/5.0 (compatible; WickHoundSignals/1.0; +https://randec123.github.io/signal-desk/)"
@@ -498,11 +500,12 @@ def _parse_split_events(events: dict | None) -> list[dict]:
     return splits
 
 
-def _with_splits(bars: list[dict], splits: list[dict]) -> list[dict]:
+def _with_splits(bars: list[dict], splits: list[dict], exchange: str | None = None) -> list[dict]:
     class _Bars(list):
         pass
     out = _Bars(bars)
     out.splits = splits
+    out.exchange = exchange
     return out
 
 
@@ -518,6 +521,8 @@ def fetch_yahoo_daily(ticker: str) -> list[dict]:
     result = ((data.get("chart") or {}).get("result") or [None])[0]
     if not result:
         return _with_splits([], [])
+    meta = result.get("meta") or {}
+    exchange = meta.get("fullExchangeName") or meta.get("exchangeName")
     ts = result.get("timestamp") or []
     quote = ((result.get("indicators") or {}).get("quote") or [{}])[0]
     opens = quote.get("open") or []
@@ -545,7 +550,7 @@ def fetch_yahoo_daily(ticker: str) -> list[dict]:
         })
     bars.sort(key=lambda b: b["date"])
     splits = _parse_split_events(((result.get("events") or {}).get("splits")) or {})
-    return _with_splits(bars, splits)
+    return _with_splits(bars, splits, exchange)
 
 
 def avg50_from_bars(bars: list[dict], today: date) -> tuple[float | None, float | None]:
@@ -1544,6 +1549,7 @@ def build() -> dict:
             bars = fetch_yahoo_daily(ticker)
             rec["dailyBars"] = bars
             rec["dailyBarsOk"] = True
+            apply_chart_exchange(rec, bars)
             today_vol, avg50 = avg50_from_bars(bars, now.date())
             if avg50 and avg50 > 0:
                 vol = today_vol if today_vol else rec.get("volume")
@@ -1616,6 +1622,7 @@ def build() -> dict:
                 bars = fetch_yahoo_daily(ticker)
                 rec["dailyBars"] = bars
                 rec["dailyBarsOk"] = True
+                apply_chart_exchange(rec, bars)
                 bars_ok = True
             except Exception as err:
                 rec["dailyBarsOk"] = False
