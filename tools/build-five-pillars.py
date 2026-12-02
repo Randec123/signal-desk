@@ -121,8 +121,26 @@ DISCLAIMER = (
 SOURCE = (
     "Finviz public screener (universe, last price, session volume, reported float) "
     "plus Yahoo Finance day-gainers / small-cap-gainers screeners, Yahoo chart "
-    "(50-day average volume), and Yahoo Finance RSS headlines."
+    "(50-day average volume and daily bars for the move-stage label), and Yahoo Finance RSS headlines."
 )
+
+# A prior regular session is a "big-up day" if it closed up more than the demand
+# pillar threshold, or opened more than that amount above the previous close (a gap up).
+BIG_MOVE_PCT = DEMAND_MIN_PCT
+GAP_UP_PCT = DEMAND_MIN_PCT
+STAGE_RULE = {
+    "rule": (
+        "Day 1 move means the prior regular session was not a big-up day. "
+        "A prior session counts as a big-up day if it closed up more than 10% versus "
+        "the previous regular close, or opened more than 10% above that close (a gap up). "
+        "Day 2 and Day 3 continuations count one or two consecutive prior big-up days. "
+        "Three or more prior big-up days is Day 4+ extended. Premarket and after-hours "
+        "are scored against completed regular-session daily bars only; today's in-progress "
+        "session is always the current day of the move."
+    ),
+    "bigMovePct": BIG_MOVE_PCT,
+    "gapUpPct": GAP_UP_PCT,
+}
 
 
 def eprint(*args: object) -> None:
@@ -395,8 +413,20 @@ def session_quote(q: dict, window: str) -> tuple[float | None, float | None, flo
     return reg_px, reg_chg if reg_chg is not None else full_chg, reg_vol
 
 
-def yahoo_avg50(ticker: str) -> tuple[float | None, float | None]:
-    """Return (today's daily volume if present, 50-day average of prior completed days)."""
+def _as_date(value) -> date:
+    if isinstance(value, datetime):
+        return value.date()
+    if isinstance(value, date):
+        return value
+    return date.fromisoformat(str(value)[:10])
+
+
+def short_date(value: date) -> str:
+    return f"{value.strftime('%b')} {value.day}"
+
+
+def fetch_yahoo_daily(ticker: str) -> list[dict]:
+    """Daily OHLCV bars from Yahoo chart (about 3 months of regular sessions)."""
     url = (
         "https://query1.finance.yahoo.com/v8/finance/chart/"
         + urllib.parse.quote(ticker)
@@ -406,25 +436,194 @@ def yahoo_avg50(ticker: str) -> tuple[float | None, float | None]:
     data = json.loads(raw)
     result = ((data.get("chart") or {}).get("result") or [None])[0]
     if not result:
-        return None, None
+        return []
     ts = result.get("timestamp") or []
     quote = ((result.get("indicators") or {}).get("quote") or [{}])[0]
+    opens = quote.get("open") or []
+    highs = quote.get("high") or []
+    lows = quote.get("low") or []
+    closes = quote.get("close") or []
     vols = quote.get("volume") or []
-    today = now_et().date()
-    completed: list[float] = []
-    today_vol = None
+    bars: list[dict] = []
+    seen: set[date] = set()
     for i, t in enumerate(ts):
-        if i >= len(vols) or vols[i] in (None, 0):
+        if i >= len(closes) or closes[i] is None:
             continue
         d = datetime.fromtimestamp(t, tz=ET_ZONE).date()
+        if d in seen:
+            continue
+        seen.add(d)
+        vol = vols[i] if i < len(vols) else None
+        bars.append({
+            "date": d,
+            "open": float(opens[i]) if i < len(opens) and opens[i] is not None else None,
+            "high": float(highs[i]) if i < len(highs) and highs[i] is not None else None,
+            "low": float(lows[i]) if i < len(lows) and lows[i] is not None else None,
+            "close": float(closes[i]),
+            "volume": float(vol) if vol not in (None, 0) else None,
+        })
+    bars.sort(key=lambda b: b["date"])
+    return bars
+
+
+def avg50_from_bars(bars: list[dict], today: date) -> tuple[float | None, float | None]:
+    """Return (today's daily volume if present, 50-day average of prior completed days)."""
+    completed: list[float] = []
+    today_vol = None
+    for bar in bars:
+        vol = bar.get("volume")
+        if vol in (None, 0):
+            continue
+        d = bar["date"]
         if d == today:
-            today_vol = float(vols[i])
+            today_vol = float(vol)
         elif d < today:
-            completed.append(float(vols[i]))
+            completed.append(float(vol))
     if len(completed) < 5:
         return today_vol, (sum(completed) / len(completed) if completed else None)
     window = completed[-50:]
     return today_vol, sum(window) / len(window)
+
+
+def yahoo_avg50(ticker: str) -> tuple[float | None, float | None]:
+    """Return (today's daily volume if present, 50-day average of prior completed days)."""
+    return avg50_from_bars(fetch_yahoo_daily(ticker), now_et().date())
+
+
+def _bar_move(prev_close: float | None, bar: dict) -> dict | None:
+    close = bar.get("close")
+    if prev_close in (None, 0) or close is None:
+        return None
+    change = round((float(close) / float(prev_close) - 1.0) * 100.0, 2)
+    open_px = bar.get("open")
+    gap = None if open_px in (None, 0) else round((float(open_px) / float(prev_close) - 1.0) * 100.0, 2)
+    qualifies = change > BIG_MOVE_PCT or (gap is not None and gap > GAP_UP_PCT)
+    return {
+        "date": bar["date"],
+        "changePct": change,
+        "gapPct": gap,
+        "qualifies": qualifies,
+    }
+
+
+def _fmt_move(mv: dict) -> str:
+    gap = mv.get("gapPct")
+    gap_txt = f", gap {gap:+.1f}%" if gap is not None else ""
+    return f"{short_date(mv['date'])} {mv['changePct']:+.1f}%{gap_txt}"
+
+
+def _serialize_moves(moves: list[dict]) -> list[dict]:
+    out = []
+    for mv in moves:
+        d = mv["date"]
+        out.append({
+            "date": d.isoformat() if hasattr(d, "isoformat") else str(d),
+            "changePct": round(float(mv["changePct"]), 2),
+            "gapPct": None if mv.get("gapPct") is None else round(float(mv["gapPct"]), 2),
+            "qualifies": bool(mv.get("qualifies")),
+        })
+    return out
+
+
+def classify_stage(bars: list[dict] | None, session_date: date | str, available: bool = True) -> dict:
+    """Label today as Day 1, a Day 2/3 continuation, or Day 4+ extended.
+
+    Counts consecutive qualifying regular sessions immediately before session_date.
+    Today (including premarket and after-hours) is always the current day of the move.
+    """
+    session = _as_date(session_date)
+
+    def pack(day_count: int | None, basis: str, prior_moves: list[dict], unknown: bool = False) -> dict:
+        if unknown or day_count is None:
+            return {
+                "dayCount": None,
+                "label": "Unknown",
+                "shortLabel": "Unknown",
+                "basis": basis,
+                "priorMoves": _serialize_moves(prior_moves),
+            }
+        if day_count <= 1:
+            label, short, day_count = "Day 1 move", "Day 1", 1
+        elif day_count == 2:
+            label, short = "Day 2 continuation", "Day 2"
+        elif day_count == 3:
+            label, short = "Day 3 continuation", "Day 3"
+        else:
+            label, short = "Day 4+ extended", "Day 4+"
+        return {
+            "dayCount": day_count,
+            "label": label,
+            "shortLabel": short,
+            "basis": basis,
+            "priorMoves": _serialize_moves(prior_moves),
+        }
+
+    if not available or bars is None:
+        return pack(None, "Daily bars were unavailable.", [], unknown=True)
+
+    ordered = sorted(
+        (b for b in bars if b.get("date") is not None and b.get("close") is not None),
+        key=lambda b: b["date"],
+    )
+    if not ordered:
+        return pack(None, "Daily bars were unavailable.", [], unknown=True)
+
+    prior_bars = [b for b in ordered if b["date"] < session]
+    if not prior_bars:
+        return pack(
+            1,
+            "No prior regular session in the daily history; treated as the first day of the move.",
+            [],
+        )
+
+    moves: list[dict] = []
+    for i, bar in enumerate(ordered):
+        if bar["date"] >= session:
+            break
+        if i == 0:
+            continue
+        mv = _bar_move(ordered[i - 1].get("close"), bar)
+        if mv:
+            moves.append(mv)
+
+    if not moves:
+        last = prior_bars[-1]
+        return pack(
+            1,
+            f"Prior session {short_date(last['date'])} has no previous close to measure against; "
+            "treated as the first day of the move.",
+            [],
+        )
+
+    consec: list[dict] = []
+    for mv in reversed(moves):
+        if mv["qualifies"]:
+            consec.append(mv)
+        else:
+            break
+    last = moves[-1]
+    if not consec:
+        basis = (
+            f"Prior session {_fmt_move(last)} was under the +{BIG_MOVE_PCT:.0f}% demand threshold "
+            f"and was not a gap up of more than {GAP_UP_PCT:.0f}%."
+        )
+        return pack(1, basis, [last])
+
+    chron = list(reversed(consec))
+    day_count = len(consec) + 1
+    n = len(consec)
+    noun = "day" if n == 1 else "days"
+    basis = (
+        f"Continuing after {n} consecutive prior big-up {noun}: "
+        + "; ".join(_fmt_move(mv) for mv in chron)
+        + "."
+    )
+    return pack(day_count, basis, chron)
+
+
+def attach_stage(row: dict, bars: list[dict] | None, session_date: date | str, available: bool = True) -> dict:
+    row["stage"] = classify_stage(bars, session_date, available=available)
+    return row
 
 
 def parse_rss_date(raw: str) -> datetime | None:
@@ -620,7 +819,10 @@ def build() -> dict:
     for i, rec in enumerate(sorted(targets, key=lambda r: -(r.get("changePct") or 0))):
         ticker = rec["ticker"]
         try:
-            today_vol, avg50 = yahoo_avg50(ticker)
+            bars = fetch_yahoo_daily(ticker)
+            rec["dailyBars"] = bars
+            rec["dailyBarsOk"] = True
+            today_vol, avg50 = avg50_from_bars(bars, now.date())
             if avg50 and avg50 > 0:
                 vol = today_vol if today_vol else rec.get("volume")
                 if vol:
@@ -630,6 +832,7 @@ def build() -> dict:
                     if rec.get("volume") is None:
                         rec["volume"] = today_vol
         except Exception as err:
+            rec["dailyBarsOk"] = False
             eprint(f"chart {ticker}: {err}")
         if rec.get("rvol") is None:
             if rec.get("relativeVolume") is not None:
@@ -683,6 +886,19 @@ def build() -> dict:
         if ticker not in news_map and row["passed"] < 4:
             continue
         seen.add(ticker)
+        bars = rec.get("dailyBars")
+        bars_ok = rec.get("dailyBarsOk")
+        if bars is None and bars_ok is not False:
+            try:
+                bars = fetch_yahoo_daily(ticker)
+                rec["dailyBars"] = bars
+                rec["dailyBarsOk"] = True
+                bars_ok = True
+            except Exception as err:
+                rec["dailyBarsOk"] = False
+                bars_ok = False
+                eprint(f"stage chart {ticker}: {err}")
+        attach_stage(row, bars, sess["sessionDate"], available=bars_ok is not False)
         if row["passed"] == 5:
             meets5.append(row)
         elif row["passed"] == 4:
@@ -698,6 +914,9 @@ def build() -> dict:
         "When a 50-day Yahoo volume average is unavailable, RVOL falls back to Finviz average volume (typically about 3 months) and is labeled finviz-avg.",
         "In premarket, RVOL is premarket volume divided by the 50-day full-day average, so it often reads low before the cash open.",
         "A 4-out-of-5 near miss is listed separately. In the video, several trades were taken at 4/5 with no news catalyst.",
+        "Move stage: Day 1 means the prior regular session was not up more than 10% and did not gap up more than 10%. "
+        "Day 2 and Day 3 count one or two consecutive prior big-up days; three or more is Day 4+ extended. "
+        "Premarket and after-hours use completed regular-session history only.",
     ]
     if not finviz_ok:
         notes.append("Finviz was unavailable for this build; universe and float may be incomplete.")
@@ -714,6 +933,7 @@ def build() -> dict:
         "disclaimer": DISCLAIMER,
         "video": VIDEO,
         "gates": GATES,
+        "stageRule": STAGE_RULE,
         "notes": notes,
         "universeCount": len(by),
         "meets5": meets5,
