@@ -7,6 +7,7 @@
     { id: "mag7", label: "Mag 7" },
     { id: "pillars", label: "5 Pillars", short: "Pillars" },
     { id: "lowfloat", label: "Low Float", short: "Float" },
+    { id: "results", label: "Results", short: "Results" },
   ];
   const SNAPSHOT_MS = 5 * 60 * 1000;
 
@@ -26,6 +27,9 @@
       options: { key: "alert_time_et", dir: "desc" },
       stocks: { key: "alert_time_et", dir: "desc" },
       lowfloat: { key: "changePct", dir: "desc" },
+      resBot: { key: "n", dir: "desc" },
+      resSetup: { key: "n", dir: "desc" },
+      resAlerts: { key: "alertTimeET", dir: "desc" },
     },
     mag7: null,
     mag7Err: null,
@@ -33,6 +37,10 @@
     fivePillarsErr: null,
     lowFloat: null,
     lowFloatErr: null,
+    outcomes: null,
+    outcomesErr: null,
+    outcomesLoadedAt: 0,
+    results: { bot: "", setupBot: "", ticker: "", showAll: false },
   };
 
   function emptyFilters() {
@@ -216,7 +224,23 @@
     return res.json();
   }
 
+  async function loadOutcomes(force) {
+    if (!force && state.outcomes && Date.now() - state.outcomesLoadedAt < 60 * 1000) return;
+    try {
+      const data = await fetchJson("data/outcomes.json");
+      if (!data || typeof data !== "object" || !Array.isArray(data.alerts) || !data.stats) {
+        throw new Error("Invalid outcomes.json");
+      }
+      state.outcomes = data;
+      state.outcomesErr = null;
+      state.outcomesLoadedAt = Date.now();
+    } catch (err) {
+      state.outcomesErr = err.message || String(err);
+    }
+  }
+
   async function loadSnapshots() {
+    if (!state.outcomes || state.tab === "results") await loadOutcomes(true);
     try {
       const data = await fetchJson("data/mag7.json");
       if (!data || typeof data !== "object" || !Array.isArray(data.names) || data.names.length < 1) {
@@ -253,7 +277,7 @@
     setInterval(() => {
       if (document.hidden) return;
       loadSnapshots().then(() => {
-        if (state.tab === "mag7" || state.tab === "pillars" || state.tab === "lowfloat") render();
+        if (state.tab === "mag7" || state.tab === "pillars" || state.tab === "lowfloat" || state.tab === "results") render();
         else {
           renderNav();
           renderStatus();
@@ -263,7 +287,7 @@
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) return;
       loadSnapshots().then(() => {
-        if (state.tab === "mag7" || state.tab === "pillars" || state.tab === "lowfloat") render();
+        if (state.tab === "mag7" || state.tab === "pillars" || state.tab === "lowfloat" || state.tab === "results") render();
         else {
           renderNav();
           renderStatus();
@@ -285,6 +309,7 @@
       mag7: magN == null ? "—" : magN,
       pillars: fpN == null ? "—" : fpN,
       lowfloat: lfN == null ? "—" : lfN,
+      results: state.outcomes ? state.outcomes.alerts.length : "—",
     };
     const side = document.getElementById("side-nav");
     const mobile = document.getElementById("mobile-tabs");
@@ -322,6 +347,7 @@
       <span class="pill snap">Mag 7 ${state.mag7 ? "snapshot" : (state.mag7Err ? "error" : "…")}</span>
       <span class="pill snap">5 Pillars ${state.fivePillars ? (state.fivePillars.meets5 || []).length : (state.fivePillarsErr ? "error" : "…")}</span>
       <span class="pill snap">Low Float ${state.lowFloat ? (state.lowFloat.hits || []).length : (state.lowFloatErr ? "error" : "…")}</span>
+      <span class="pill snap">Results ${state.outcomes ? state.outcomes.alerts.length + " alerts" : (state.outcomesErr ? "error" : "…")}</span>
       <span class="status-asof">As of ${escapeHtml(d.asOfET)}</span>
     `;
   }
@@ -1899,6 +1925,252 @@
     if (hits.length) bindSort("lowfloat");
   }
 
+  // ---------------------------------------------------------------- Results tab
+  const RES_HZ = [["eod", "EOD"], ["d1", "+1 day"], ["d3", "+3 days"], ["d5", "+5 days"]];
+  const RES_LEVEL_LABEL = {
+    target: "Target first", stop: "Stop first", neither: "Neither", ambiguous: "Ambiguous",
+    pending: "Pending", unknown: "Unknown", na: "—",
+  };
+  const RES_LEVEL_CLASS = { target: "hit", stop: "stop", pending: "partial", ambiguous: "missed", neither: "closed" };
+
+  function resSmallChip(n, threshold) {
+    return n < threshold ? ` <span class="chip partial" title="Fewer than ${threshold} alerts: treat as anecdotal">small sample</span>` : "";
+  }
+
+  function resHzCell(h, threshold) {
+    if (!h || !h.n) return `<span class="mute">—</span>`;
+    const dim = h.n < threshold ? " res-dim" : "";
+    return `<div class="res-cell${dim}" title="${h.wins} of ${h.n} alerts had a positive return. Median ${formatPct(h.median)}.">
+      <div class="res-main">${formatNumber(h.winRate * 100, 0)}%<span class="res-n"> n=${h.n}</span></div>
+      <div class="res-sub ${pnlClass(h.avg)}">${formatPct(h.avg)} avg</div></div>`;
+  }
+
+  function resLevelCell(lv) {
+    if (!lv || !lv.withLevels) return `<span class="mute" title="This bot does not publish a stop and a target.">no stop/target</span>`;
+    const rate = lv.targetBeforeStopRate;
+    const dim = lv.decided < SMALL_N ? " res-dim" : "";
+    return `<div class="res-cell${dim}" title="Target first ${lv.target}, stop first ${lv.stop}, neither by +5 sessions ${lv.neither}, ambiguous ${lv.ambiguous}, still pending ${lv.pending}. Rate = target first / (target first + stop first).">
+      <div class="res-main">${rate == null ? "—" : formatNumber(rate * 100, 0) + "%"}<span class="res-n"> ${lv.target}/${lv.decided}</span></div>
+      <div class="res-sub">${lv.neither ? lv.neither + " neither · " : ""}${lv.pending ? lv.pending + " pending" : (lv.ambiguous ? lv.ambiguous + " ambiguous" : "decided")}</div></div>`;
+  }
+
+  const SMALL_N = 30;
+
+  function resStatRow(g, first) {
+    const thr = SMALL_N;
+    const hz = g.horizons || {};
+    return `<tr class="static-row">
+      ${first}
+      <td class="num">${g.n}${g.smallSample ? ` <span class="chip partial" title="Fewer than ${thr} alerts: treat as anecdotal">small sample</span>` : ""}
+        <div class="res-sub mute">${g.nEvaluated} measured${g.nUnknown ? " · " + g.nUnknown + " unknown" : ""}</div></td>
+      ${RES_HZ.map(([k]) => `<td class="num">${resHzCell(hz[k], thr)}</td>`).join("")}
+      <td class="num">${resLevelCell(g.levels)}</td>
+      <td class="num ${pnlClass(g.avgMfePct)}" title="Average over finished alerts (n=${g.nExcursion})">${g.nExcursion ? formatPct(g.avgMfePct) : "—"}</td>
+      <td class="num ${pnlClass(g.avgMaePct)}" title="Average over finished alerts (n=${g.nExcursion})">${g.nExcursion ? formatPct(g.avgMaePct) : "—"}</td>
+    </tr>`;
+  }
+
+  function resSortThs(table, defs) {
+    const sort = state.sort[table];
+    return defs.map(([label, key, cls]) => {
+      const active = sort.key === key;
+      const c = `sortable ${cls || ""} ${active ? "sorted" : ""} ${active && sort.dir === "asc" ? "asc" : ""}`.trim();
+      return `<th class="${c}" data-res-table="${table}" data-sort="${escapeHtml(key)}">${escapeHtml(label)}</th>`;
+    }).join("");
+  }
+
+  function resStatValue(g, key) {
+    if (key === "n") return g.n;
+    if (key === "name") return g.name;
+    if (key === "setup") return g.setup;
+    if (key === "tbs") return g.levels ? g.levels.targetBeforeStopRate : null;
+    if (key === "mfe") return g.nExcursion ? g.avgMfePct : null;
+    if (key === "mae") return g.nExcursion ? g.avgMaePct : null;
+    const m = String(key).match(/^(eod|d1|d3|d5)$/);
+    if (m) {
+      const h = g.horizons && g.horizons[key];
+      return h && h.n ? h.winRate : null;
+    }
+    return null;
+  }
+
+  function resBindSort() {
+    workspace().querySelectorAll("th[data-res-table]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const kind = el.getAttribute("data-res-table");
+        const key = el.getAttribute("data-sort");
+        const cur = state.sort[kind];
+        if (cur.key === key) cur.dir = cur.dir === "asc" ? "desc" : "asc";
+        else { cur.key = key; cur.dir = (key === "name" || key === "setup" || key === "ticker") ? "asc" : "desc"; }
+        render();
+      });
+    });
+  }
+
+  function resSorted(rows, kind) {
+    const sort = state.sort[kind];
+    const copy = rows.slice();
+    copy.sort((a, b) => {
+      const av = resStatValue(a, sort.key);
+      const bv = resStatValue(b, sort.key);
+      const aB = isBlank(av), bB = isBlank(bv);
+      if (aB && bB) return 0;
+      if (aB) return 1;
+      if (bB) return -1;
+      const cmp = typeof av === "number" && typeof bv === "number" ? av - bv : String(av).localeCompare(String(bv), "en", { numeric: true });
+      return sort.dir === "asc" ? cmp : -cmp;
+    });
+    return copy;
+  }
+
+  function resAlertValue(a, key) {
+    const e = a.eval || {};
+    if (key === "alertTimeET") return a.alertTimeET;
+    if (key === "ticker") return a.ticker;
+    if (key === "sourceName") return a.sourceName;
+    if (key === "direction") return a.direction;
+    if (key === "entry") return a.entry;
+    if (key === "stop") return a.stop;
+    if (key === "setupType") return a.setupType;
+    if (key === "mfe") return e.mfePct;
+    if (key === "mae") return e.maePct;
+    if (key === "level") return e.levelOutcome && e.levelOutcome !== "na" ? e.levelOutcome : null;
+    if (key === "status") return e.status;
+    if (["eod", "d1", "d3", "d5"].includes(key)) return e.returns ? e.returns[key] : null;
+    return null;
+  }
+
+  function resRetCell(v) {
+    if (v === null || v === undefined) return `<td class="num mute">—</td>`;
+    return `<td class="num ${pnlClass(v)}">${formatPct(v)}</td>`;
+  }
+
+  function resAlertRow(a) {
+    const e = a.eval || {};
+    const r = e.returns || {};
+    const lvl = e.levelOutcome && e.levelOutcome !== "na"
+      ? `<span class="chip ${RES_LEVEL_CLASS[e.levelOutcome] || ""}" title="${escapeHtml(e.levelNote || "")}">${escapeHtml(RES_LEVEL_LABEL[e.levelOutcome] || e.levelOutcome)}</span>`
+      : `<span class="mute">—</span>`;
+    const statusCls = e.status === "final" ? "closed" : e.status === "partial" ? "partial" : e.status === "unknown" ? "stop" : "missed";
+    const when = String(a.alertTimeET || "").replace("T", " ").slice(0, 16);
+    const stopTgt = [a.stop != null ? "S " + formatNumber(a.stop, 2) : "", a.target != null ? "T " + formatNumber(a.target, 2) : ""].filter(Boolean).join(" · ");
+    return `<tr class="static-row">
+      <td class="mono">${escapeHtml(when)}</td>
+      <td>${tickerQuoteLink(a.ticker, rowQuoteExchange(a))}</td>
+      <td>${escapeHtml(a.sourceName)}</td>
+      <td><span class="${sideClass(a.direction)}" title="${escapeHtml(a.directionBasis || "")}">${escapeHtml(String(a.direction).toUpperCase())}${/assumed/.test(a.directionBasis || "") ? "*" : ""}</span></td>
+      <td class="num">${a.entry != null ? formatNumber(a.entry, a.entry < 1 ? 4 : 2) : (e.entry != null ? formatNumber(e.entry, e.entry < 1 ? 4 : 2) : "—")}</td>
+      <td class="res-lvls">${escapeHtml(stopTgt) || `<span class="mute">—</span>`}</td>
+      <td class="res-setup" title="${escapeHtml(a.setupType || "")}">${escapeHtml(a.setupType || "—")}</td>
+      ${resRetCell(r.eod)}${resRetCell(r.d1)}${resRetCell(r.d3)}${resRetCell(r.d5)}
+      ${resRetCell(e.mfePct)}${resRetCell(e.maePct)}
+      <td>${lvl}</td>
+      <td><span class="chip ${statusCls}" title="${escapeHtml(e.reason || "")}">${escapeHtml(e.status || "pending")}</span></td>
+    </tr>`;
+  }
+
+  function renderResults() {
+    const out = state.outcomes;
+    if (!out) {
+      workspace().innerHTML = `<div class="stack" style="max-width:1240px"><div><h1 class="page-head">Results</h1>
+        <div class="callout warn">${state.outcomesErr ? "Could not load the outcomes file: " + escapeHtml(state.outcomesErr) : "Loading outcomes…"}</div></div></div>`;
+      return;
+    }
+    const st = out.stats;
+    const names = out.sources || {};
+    const view = state.results;
+    const botOptions = Object.keys(st.bySource).map((id) => `<option value="${id}">${escapeHtml(names[id] || id)}</option>`).join("");
+
+    // headline cards
+    const cards = Object.entries(st.bySource).map(([id, g]) => {
+      const eod = g.horizons.eod;
+      const d5 = g.horizons.d5;
+      return `<div class="score-card">
+        <div class="k">${escapeHtml(names[id] || id)}</div>
+        <div class="v">${eod && eod.n ? formatNumber(eod.winRate * 100, 0) + "% win · EOD" : "—"}</div>
+        <div class="d">${g.n} alerts${g.smallSample ? ` <span class="chip partial">small sample</span>` : ""}<br>
+          EOD avg ${eod && eod.n ? formatPct(eod.avg) : "—"} (n=${eod ? eod.n : 0}) · +5d avg ${d5 && d5.n ? formatPct(d5.avg) : "pending"} (n=${d5 ? d5.n : 0})</div>
+      </div>`;
+    }).join("");
+
+    // by bot
+    const botRows = resSorted(Object.entries(st.bySource).map(([id, g]) => ({ ...g, id, name: names[id] || id })), "resBot");
+    const botTable = `<div class="table-wrap"><table class="data res-table"><thead><tr>
+      ${resSortThs("resBot", [["Bot", "name"], ["Alerts", "n", "num"], ["EOD win · avg", "eod", "num"], ["+1 day", "d1", "num"], ["+3 days", "d3", "num"], ["+5 days", "d5", "num"], ["Target before stop", "tbs", "num"], ["Avg MFE", "mfe", "num"], ["Avg MAE", "mae", "num"]])}
+    </tr></thead><tbody>${botRows.map((g) => resStatRow(g, `<td><strong>${escapeHtml(g.name)}</strong></td>`)).join("")}</tbody></table></div>`;
+
+    // by setup
+    const setupAll = st.bySetup.map((g) => ({ ...g, name: g.sourceName }));
+    const setupFiltered = setupAll.filter((g) => !view.setupBot || g.source === view.setupBot);
+    const setupRows = resSorted(setupFiltered, "resSetup");
+    const setupTable = `<div class="table-wrap"><table class="data res-table"><thead><tr>
+      ${resSortThs("resSetup", [["Setup type", "setup"], ["Alerts", "n", "num"], ["EOD win · avg", "eod", "num"], ["+1 day", "d1", "num"], ["+3 days", "d3", "num"], ["+5 days", "d5", "num"], ["Target before stop", "tbs", "num"], ["Avg MFE", "mfe", "num"], ["Avg MAE", "mae", "num"]])}
+    </tr></thead><tbody>${setupRows.map((g) => resStatRow(g, `<td><div>${escapeHtml(g.setup)}</div><div class="res-sub mute">${escapeHtml(g.sourceName)}</div></td>`)).join("") || `<tr><td colspan="9" class="empty">No setups for this filter.</td></tr>`}</tbody></table></div>`;
+
+    // recent alerts
+    let alerts = out.alerts.filter((a) => (!view.bot || a.source === view.bot)
+      && (!view.ticker || a.ticker.includes(view.ticker.toUpperCase())));
+    const sortA = state.sort.resAlerts;
+    alerts = alerts.slice().sort((a, b) => {
+      const av = resAlertValue(a, sortA.key), bv = resAlertValue(b, sortA.key);
+      const aB = isBlank(av), bB = isBlank(bv);
+      if (aB && bB) return 0;
+      if (aB) return 1;
+      if (bB) return -1;
+      const cmp = typeof av === "number" && typeof bv === "number" ? av - bv : String(av).localeCompare(String(bv), "en", { numeric: true });
+      return sortA.dir === "asc" ? cmp : -cmp;
+    });
+    const LIMIT = 150;
+    const shown = view.showAll ? alerts : alerts.slice(0, LIMIT);
+    const alertThs = resSortThs("resAlerts", [["Alert time (ET)", "alertTimeET"], ["Ticker", "ticker"], ["Bot", "sourceName"], ["Dir", "direction"], ["Entry", "entry", "num"], ["Stop / target", "stop"], ["Setup", "setupType"], ["EOD", "eod", "num"], ["+1d", "d1", "num"], ["+3d", "d3", "num"], ["+5d", "d5", "num"], ["MFE", "mfe", "num"], ["MAE", "mae", "num"], ["Stop vs target", "level"], ["Status", "status"]]);
+    const alertTable = `<div class="table-wrap res-alerts-wrap"><table class="data res-table"><thead><tr>${alertThs}</tr></thead>
+      <tbody>${shown.map(resAlertRow).join("") || `<tr><td colspan="15" class="empty">No alerts match.</td></tr>`}</tbody></table></div>
+      ${alerts.length > LIMIT ? `<div class="res-more"><button type="button" class="btn sm" id="res-toggle-all">${view.showAll ? "Show newest " + LIMIT : "Show all " + alerts.length}</button></div>` : ""}`;
+
+    const m = out.method || {};
+    const methodHtml = Object.values(m).map((t) => `<li>${escapeHtml(t)}</li>`).join("");
+    const all = st.all;
+    workspace().innerHTML = `<div class="stack" style="max-width:1320px">
+      <div>
+        <h1 class="page-head">Results</h1>
+        <p class="page-lead">A running scorecard for every alert the bots have sent. Each alert is logged once, then measured from its alert price with free, delayed Yahoo Finance data: how far it moved for and against the alert (max favorable / adverse excursion), whether the first target or the stop came first, and the return at the end of the day and after 1, 3 and 5 trading days, with direction taken into account. Results are historical and informational only. Nothing here predicts future performance.</p>
+      </div>
+      <div class="callout warn"><strong>Not financial advice. For educational purposes only.</strong> ${all.n} alerts logged · ${all.nFinal} fully measured · ${all.nEvaluated - all.nFinal} still in their 5-day window · ${all.nPending} waiting for price data · ${all.nUnknown} unknown. Groups under ${SMALL_N} alerts are flagged <em>small sample</em> and should not be read as a track record. Pending and unknown results are shown as such, never filled in.</div>
+      <div class="score-grid">${cards}</div>
+      <section class="panel">
+        <div class="panel-head"><h2>By source bot</h2><span class="panel-updated">As of ${escapeHtml(out.asOfET || "")}</span></div>
+        <div class="panel-note">Win rate = share of alerts with a positive return at that horizon (n shown beside each rate; faded when n is under ${SMALL_N}). Avg is the average return. Target before stop = first target hit before the stop, among alerts that hit either; only Options and Stock Signal Scout publish both levels. MFE / MAE are averages over finished alerts only.</div>
+        <div class="panel-body">${botTable}</div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>By setup type</h2>
+          <label class="res-filter">Bot <select id="res-setup-bot"><option value="">All bots</option>${botOptions}</select></label>
+          <span class="panel-updated">${setupFiltered.length} setups</span></div>
+        <div class="panel-note">An alert with several setups counts once in each of them, so the rows overlap. Options and Stock Signal Scout setups come from the alert's setup text, 5 Pillars from pillars met, Low Float Momo from alert type, and Low Float News from the news catalyst, session and stage.</div>
+        <div class="panel-body">${setupTable}</div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Recent alerts and outcomes</h2>
+          <label class="res-filter">Bot <select id="res-bot"><option value="">All bots</option>${botOptions}</select></label>
+          <label class="res-filter">Ticker <input id="res-ticker" type="search" placeholder="e.g. TSLA" value="${escapeHtml(view.ticker)}" /></label>
+          <span class="panel-updated">${alerts.length} alerts</span></div>
+        <div class="panel-note">Click a column to sort. Ticker symbols open the Webull quote page. Returns are direction-adjusted from the alert price. * Direction assumed long: that bot does not publish a direction. Options alerts are measured on the underlying stock, not the option price. A dash means not yet known.</div>
+        <div class="panel-body">${alertTable}</div>
+      </section>
+      <details class="panel res-method"><summary>How results are measured</summary><ul>${methodHtml}</ul>
+        <p class="mute res-src">Source: ${escapeHtml("Yahoo Finance chart data (free, delayed), fetched hourly. Raw log: ")}<a href="data/outcomes.json">data/outcomes.json</a></p></details>
+    </div>`;
+    workspace().querySelector("#res-setup-bot").value = view.setupBot;
+    workspace().querySelector("#res-bot").value = view.bot;
+    workspace().querySelector("#res-setup-bot").addEventListener("change", (ev) => { view.setupBot = ev.target.value; render(); });
+    workspace().querySelector("#res-bot").addEventListener("change", (ev) => { view.bot = ev.target.value; render(); });
+    const tk = workspace().querySelector("#res-ticker");
+    tk.addEventListener("change", (ev) => { view.ticker = ev.target.value.trim(); render(); });
+    const toggle = workspace().querySelector("#res-toggle-all");
+    if (toggle) toggle.addEventListener("click", () => { view.showAll = !view.showAll; render(); });
+    resBindSort();
+  }
+
   function render() {
     parseHash();
     renderNav();
@@ -1913,6 +2185,7 @@
     else if (state.tab === "mag7") renderMag7();
     else if (state.tab === "pillars") renderFivePillars();
     else if (state.tab === "lowfloat") renderLowFloat();
+    else if (state.tab === "results") renderResults();
     else renderOverview();
     if (state.selectedId) renderDrawer(state.selectedId);
     else {

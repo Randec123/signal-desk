@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Rebuild data/desk.json from the paper logs (unless --snapshots-only),
-# refresh Mag 7 and 5 Pillars snapshots, include the Low Float snapshot if present,
+# refresh Mag 7 and 5 Pillars snapshots, update the signal outcome tracker (data/outcomes.json),
+# include the Low Float snapshot if present,
 # commit data/ only if it changed,
 # then pull --rebase and push to main using $GH_TOKEN (never stored in .git/config).
 set -euo pipefail
@@ -47,6 +48,20 @@ else
   if [ -f data/mag7.json ] && python3 -c "import json;d=json.load(open('data/mag7.json'));assert isinstance(d.get('names'), list) and d['names']"; then
     FILES="${FILES} data/mag7.json"
   fi
+fi
+
+# Signal outcome tracker: logs each alert once into data/outcomes.json and measures it
+# with free Yahoo data (backfills everything still in the logs). Best-effort: if it fails,
+# the last good outcomes.json stays published and the rest of the publish continues.
+if timeout 600 python3 tools/track_outcomes.py && python3 - <<'PYOUT'
+import json
+d = json.load(open("data/outcomes.json"))
+assert isinstance(d.get("alerts"), list) and d.get("stats") and d.get("asOfET")
+PYOUT
+then
+  FILES="${FILES} data/outcomes.json"
+else
+  echo "outcome tracker failed or invalid; keeping the last committed outcomes.json" >&2
 fi
 
 # Low Float scanner snapshot is written by tools/low-float-momo-scan.py

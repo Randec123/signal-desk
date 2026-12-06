@@ -1,11 +1,13 @@
 /* Cache version: bump this whenever the app shell (html/css/js/icons) changes. */
-const CACHE_VERSION = "signal-desk-shell-v14";
+const CACHE_VERSION = "signal-desk-shell-v15";
 
 const SHELL = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./privacy.html",
+  "./disclaimer.html",
   "./favicon.svg",
   "./favicon.png",
   "./icons/logo-128.png",
