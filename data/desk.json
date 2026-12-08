@@ -1,19 +1,19 @@
 {
-  "asOfET": "9:26 AM ET, Dec 8, 2026",
-  "asOfISO": "2026-12-08T09:26:26.366773-05:00",
+  "asOfET": "10:22 AM ET, Dec 8, 2026",
+  "asOfISO": "2026-12-08T10:22:43.106906-05:00",
   "todayET": "2026-12-08",
   "disclaimer": "Paper trades only. No real orders, and no Webull or TradingView paper orders, are placed from these alerts. Low Float News Scout rows are news alerts, not paper trades.",
   "chartSource": "Yahoo Finance chart API, fetched at build time. A missing ticker or failed request is omitted; the rest of the desk still builds.",
   "sources": {
     "oss": {
       "file": "oss_alerts_log.csv",
-      "logMtimeET": "1:48 PM ET, Dec 7, 2026",
+      "logMtimeET": "10:17 AM ET, Dec 8, 2026",
       "rows": 19
     },
     "sss": {
       "file": "sss_alerts_log.csv",
-      "logMtimeET": "1:43 PM ET, Dec 7, 2026",
-      "rows": 16
+      "logMtimeET": "9:52 AM ET, Dec 8, 2026",
+      "rows": 18
     },
     "lowfloat": {
       "file": "lowfloat_alerts_log.csv",
@@ -747,33 +747,33 @@
         "stop_level": 649.3,
         "expiry": "2026-12-18",
         "time_exit_date": "2026-12-16",
-        "status": "open",
+        "status": "closed",
         "contracts": 1,
         "entry_fill": 13.5,
         "entry_source": "retest fill: 9:51 ET 1-min option print",
         "exit1_time": "2026-12-07 12:33",
         "exit1_px": 16.33,
         "exit1_reason": "TP1 (75%; QQQ 1-min bar 12:33 ET traded through 642.15: O642.415 H642.57 L641.91 C641.94, vol 88443; fill = actual Webull 1-min print on QQQ261218P00645000 at 12:33 ET, bar O16.20 H16.33 L16.20 C16.33 vol 2, using the 16.33 close). Underlying fill 642.15 (bar opened 642.415, not a gap).",
-        "exit2_time": null,
-        "exit2_px": null,
-        "exit2_reason": null,
+        "exit2_time": "2026-12-08 09:45",
+        "exit2_px": 11.56,
+        "exit2_reason": "stop (25%; 15m close above 649.30: 9:30 ET 15m bar closed 649.765 at 9:45; fill = last option print 9:44 ET bar close 11.56, actual 1-min option bars)",
         "exit3_time": null,
         "exit3_px": null,
         "exit3_reason": null,
-        "pnl_usd": null,
-        "pnl_pct": null,
-        "r_underlying": null,
+        "pnl_usd": 162.45,
+        "pnl_pct": 12.03,
+        "r_underlying": 0.749,
         "mfe_opt": 3.32,
-        "mae_opt": -0.75,
+        "mae_opt": -2.08,
         "mfe_und": 5.02,
-        "mae_und": -2.36,
+        "mae_und": -3.62,
         "first_hit": "TP1",
         "exit_rule": "75/25",
         "alt_rule": "thirds",
-        "alt_pnl_usd": null,
-        "alt_pnl_pct": null,
-        "alt_r_underlying": null,
-        "notes": "Logged on arrival. Underlying 645.46 at alert (OSS quote 9:48:47 AM ET) is BELOW the 646.30-647.70 zone; OSS says wait for a retest of the broken premarket low from below, do not chase. Pending: enter 1 contract at the option price when QQQ first trades into 646.30-647.70 (fill = nearest actual 1-min option print); if no retest by the end of the session on 12/7, mark missed. Alert mid 14.00 (bid 13.93 / ask 14.07), delta -0.48, OI 38,908. Stop: 15-minute close above 649.30; R unit measured from fill price to 649.30. Time exit 12/16 close. TP3 631.20 ignored. Alt 640P (mid 12.04) not traded. Chart: /workspace/options-signal-scout/charts/QQQ_2026-12-07_0948.png | 12/7 FILLED 09:51 ET: Webull QQQ 1-min RTH bar 9:51 ET high 646.675 traded into the 646.30-647.70 zone (first touch after the 9:48 alert; 9:48-9:50 highs 645.84/645.66/646.04). Underlying entry = zone low 646.30. Option fill 13.50 = actual Webull 1-min print on QQQ261218P00645000 at 9:51 ET (bar O13.50 H14.25 L13.50 C14.25, vol 14), the print matching the bar high. R unit = 649.30-646.30 = 3.00. No stop (no 15m close above 649.30) and no TP1 (low since 644.035 at 9:53) before or at fill. Status open. | 10:17 ET 12/7 check: QQQ 1-min RTH bars (actual bars) from the 9:51 ET fill through 10:17: high 648.66 (10:11 ET) < stop 649.30, low 644.035 (9:53 ET) > TP1 642.15. Completed 15m closes 10:00=645.19 and 10:15=645.85, both below 649.30, so no stop. Option last actual 1-min print 10:16 ET close 13.95 (bar 13.99/13.99/13.95/13.95, volume 52). Unrealized (13.95-13.50)*100 - $1.30 comm = +$43.70 (+3.24%); underlying 646.26 = +0.01R. Status open. | 12/7 12:33 ET TP1: first post-fill trade at or below 642.15 was the 12:33 ET 1-min bar (low 641.91; prior lows 642.25 at 11:41 and 642.32 at 12:30 stayed above 642.15). No 15m close above 649.30 (post-fill 15m high 648.66 at 10:11, 15m closes through 13:00 all <=646.55). 75% exited at 16.33 (actual 12:33 option bar close). Realized on the 75% slice = 0.75*(16.33-13.50)*100 = +$212.25, before the $1.30 round-trip commission taken at the full close. R on that slice = (646.30-642.15)/3.00 = +1.38R. TP2 637.00 not hit (post-fill low 641.28 at 13:01 ET). 25% remains open, still working TP2 637.00 / stop 15m close above 649.30 / time exit 12/16. Running MFE/MAE opt 3.32 / -0.75 (1-min high 16.82 at 12:37, low 12.75 at 10:11). Running MFE/MAE und 5.02 / -2.36 (low 641.28 at 13:01, high 648.66 at 10:11). Alt thirds: 1/3 would be out at 16.33, 2/3 still open. Status open (partial)."
+        "alt_pnl_usd": -36.3,
+        "alt_pnl_pct": -2.69,
+        "alt_r_underlying": -0.309,
+        "notes": "Logged on arrival. Underlying 645.46 at alert (OSS quote 9:48:47 AM ET) is BELOW the 646.30-647.70 zone; OSS says wait for a retest of the broken premarket low from below, do not chase. Pending: enter 1 contract at the option price when QQQ first trades into 646.30-647.70 (fill = nearest actual 1-min option print); if no retest by the end of the session on 12/7, mark missed. Alert mid 14.00 (bid 13.93 / ask 14.07), delta -0.48, OI 38,908. Stop: 15-minute close above 649.30; R unit measured from fill price to 649.30. Time exit 12/16 close. TP3 631.20 ignored. Alt 640P (mid 12.04) not traded. Chart: /workspace/options-signal-scout/charts/QQQ_2026-12-07_0948.png | 12/7 FILLED 09:51 ET: Webull QQQ 1-min RTH bar 9:51 ET high 646.675 traded into the 646.30-647.70 zone (first touch after the 9:48 alert; 9:48-9:50 highs 645.84/645.66/646.04). Underlying entry = zone low 646.30. Option fill 13.50 = actual Webull 1-min print on QQQ261218P00645000 at 9:51 ET (bar O13.50 H14.25 L13.50 C14.25, vol 14), the print matching the bar high. R unit = 649.30-646.30 = 3.00. No stop (no 15m close above 649.30) and no TP1 (low since 644.035 at 9:53) before or at fill. Status open. | 10:17 ET 12/7 check: QQQ 1-min RTH bars (actual bars) from the 9:51 ET fill through 10:17: high 648.66 (10:11 ET) < stop 649.30, low 644.035 (9:53 ET) > TP1 642.15. Completed 15m closes 10:00=645.19 and 10:15=645.85, both below 649.30, so no stop. Option last actual 1-min print 10:16 ET close 13.95 (bar 13.99/13.99/13.95/13.95, volume 52). Unrealized (13.95-13.50)*100 - $1.30 comm = +$43.70 (+3.24%); underlying 646.26 = +0.01R. Status open. | 12/7 12:33 ET TP1: first post-fill trade at or below 642.15 was the 12:33 ET 1-min bar (low 641.91; prior lows 642.25 at 11:41 and 642.32 at 12:30 stayed above 642.15). No 15m close above 649.30 (post-fill 15m high 648.66 at 10:11, 15m closes through 13:00 all <=646.55). 75% exited at 16.33 (actual 12:33 option bar close). Realized on the 75% slice = 0.75*(16.33-13.50)*100 = +$212.25, before the $1.30 round-trip commission taken at the full close. R on that slice = (646.30-642.15)/3.00 = +1.38R. TP2 637.00 not hit (post-fill low 641.28 at 13:01 ET). 25% remains open, still working TP2 637.00 / stop 15m close above 649.30 / time exit 12/16. Running MFE/MAE opt 3.32 / -0.75 (1-min high 16.82 at 12:37, low 12.75 at 10:11). Running MFE/MAE und 5.02 / -2.36 (low 641.28 at 13:01, high 648.66 at 10:11). Alt thirds: 1/3 would be out at 16.33, 2/3 still open. Status open (partial). | 12/8 close: tracker flagged STOP at 9:44 ET; the completed Webull 15m RTH bar 9:30-9:45 closed 649.765 > 649.30 at 9:45 ET, so the stop is confirmed (flag one minute early, same pattern as OSS-013/OSS-015). QQQ 9:30 open 646.22 was below the stop, no gap through. 12/7 afternoon 15m closes all <=644.21. TP2 637.00 never hit (12/8 post-open low before the stop 645.50 at 9:31 ET; 12/7 low 641.28). Remaining 25% closed at 9:45 ET at option 11.56 = last actual Webull 1-min print at or before the 15m close on QQQ261218P00645000 (9:44 ET bar O11.55 H11.56 L11.55 C11.56, vol 5; next print 9:45 ET bar 11.37/11.35). Total: 0.75*(16.33-13.50)*100 + 0.25*(11.56-13.50)*100 = +$163.75 less $1.30 commission = +$162.45 (+12.03% of $1,350 premium). r_underlying weighted = (0.75*(646.30-642.15) + 0.25*(646.30-649.765))/3.00 = +0.749R. MFE/MAE opt 3.32 / -2.08 (1-min low 11.42 at 9:43 ET 12/8). MFE/MAE und 5.02 / -3.62 (high 649.92 at 9:43 ET 12/8 before the stop). Alt thirds: 1/3 at 16.33, 2/3 stopped at 11.56 = -$36.30 (-2.69%, -0.309R). first_hit TP1. CLOSED."
       },
       {
         "alert_id": "OSS-017",
@@ -798,9 +798,9 @@
         "contracts": 1,
         "entry_fill": 16.125,
         "entry_source": "OSS alert mid",
-        "exit1_time": null,
-        "exit1_px": null,
-        "exit1_reason": null,
+        "exit1_time": "2026-12-08 09:30",
+        "exit1_px": 20.59,
+        "exit1_reason": "TP1 (75%; TSLA 1-min bar 9:30 ET traded through 357.70: O359.545 H361.18 L356.5501 C356.7999; open 359.545 above TP1, not a gap; fill = actual Webull 1-min print on TSLA261218P00370000 at 9:30 ET, bar O19.10 H20.59 L18.98 C20.59 vol 7, using the 20.59 close)",
         "exit2_time": null,
         "exit2_px": null,
         "exit2_reason": null,
@@ -810,17 +810,17 @@
         "pnl_usd": null,
         "pnl_pct": null,
         "r_underlying": null,
-        "mfe_opt": null,
-        "mae_opt": null,
-        "mfe_und": null,
-        "mae_und": null,
-        "first_hit": null,
+        "mfe_opt": 7.79,
+        "mae_opt": -2.18,
+        "mfe_und": 14.79,
+        "mae_und": -4.17,
+        "first_hit": "TP1",
         "exit_rule": "75/25",
         "alt_rule": "thirds",
         "alt_pnl_usd": null,
         "alt_pnl_pct": null,
         "alt_r_underlying": null,
-        "notes": "Logged on arrival. Underlying 366.73 (OSS quote 1:46 PM ET) inside the 365.50-368.50 zone, so entered at the alert mid 16.125 (bid 15.85 / ask 16.40, delta -0.51, OI 6,216. Alt 360P (mid 11.50) not traded.) Stop: 15m close above 371.70. R unit = 4.97. Time exit 12/16 close. TP3 338.10 ignored. Chart: /workspace/options-signal-scout/charts/TSLA_2026-12-07_1346.png"
+        "notes": "Logged on arrival. Underlying 366.73 (OSS quote 1:46 PM ET) inside the 365.50-368.50 zone, so entered at the alert mid 16.125 (bid 15.85 / ask 16.40, delta -0.51, OI 6,216. Alt 360P (mid 11.50) not traded.) Stop: 15m close above 371.70. R unit = 4.97. Time exit 12/16 close. TP3 338.10 ignored. Chart: /workspace/options-signal-scout/charts/TSLA_2026-12-07_1346.png | 12/8 9:30 ET TP1: first post-entry trade at or below 357.70 was the 9:30 ET 1-min bar (low 356.5501; 12/7 post-entry low 365.55 at 14:00 ET). No 15m close above 371.70 (12/7 post-entry 15m closes all <=370.2, high 370.9; 12/8 9:30-9:45 close 360.945, 9:45-10:00 close 356.60). 75% exited at 20.59 (actual 9:30 option bar close). Realized on the 75% slice = 0.75*(20.59-16.125)*100 = +$334.88, before the $1.30 round-trip commission taken at the full close. R on that slice = (366.73-357.70)/4.97 = +1.82R. TP2 347.60 not hit (post-entry low 351.9435 at 9:32 ET 12/8). 25% remains open, still working TP2 347.60 / stop 15m close above 371.70 / time exit 12/16. Running MFE/MAE opt 7.79 / -2.18 (1-min high 23.91 at 9:32 ET 12/8; low 13.95 on 12/7 at 15:16-15:18 ET). Running MFE/MAE und 14.79 / -4.17 (low 351.9435 at 9:32 ET 12/8; high 370.9 on 12/7 at 15:16-15:18 ET). Alt thirds: 1/3 would be out at 20.59, 2/3 still open. Status open (partial)."
       },
       {
         "alert_id": "OSS-018",
@@ -845,9 +845,9 @@
         "contracts": 1,
         "entry_fill": 8.925,
         "entry_source": "OSS alert mid",
-        "exit1_time": null,
-        "exit1_px": null,
-        "exit1_reason": null,
+        "exit1_time": "2026-12-08 09:30",
+        "exit1_px": 9.3,
+        "exit1_reason": "TP1 (75%; NBIS 1-min bar 9:30 ET traded through 92.80: O94.03 H94.0516 L92.71 C92.76; open 94.03 above TP1, not a gap; fill = actual Webull 1-min print on NBIS261218P00095000 at 9:30 ET, bar 9.30/9.30/9.30/9.30 vol 1)",
         "exit2_time": null,
         "exit2_px": null,
         "exit2_reason": null,
@@ -857,17 +857,17 @@
         "pnl_usd": null,
         "pnl_pct": null,
         "r_underlying": null,
-        "mfe_opt": null,
-        "mae_opt": null,
-        "mfe_und": null,
-        "mae_und": null,
-        "first_hit": null,
+        "mfe_opt": 1.68,
+        "mae_opt": -0.16,
+        "mfe_und": 4.46,
+        "mae_und": -0.74,
+        "first_hit": "TP1",
         "exit_rule": "75/25",
         "alt_rule": "thirds",
         "alt_pnl_usd": null,
         "alt_pnl_pct": null,
         "alt_r_underlying": null,
-        "notes": "Logged on arrival. Underlying 94.86 (OSS quote 1:46 PM ET) inside the 94.50-95.30 zone, so entered at the alert mid 8.925 (bid 8.80 / ask 9.05, delta -0.45, OI 3,141. Alert also allowed entry on a break below 93.35 (not needed). OSS stop text \"above 96.20\" read as trade above. Alt 90P (mid 6.55) not traded.) Stop: trade above 96.20. R unit = 1.34. Time exit 12/16 close. TP3 87.30 ignored. Chart: /workspace/options-signal-scout/charts/NBIS_2026-12-07_1346.png"
+        "notes": "Logged on arrival. Underlying 94.86 (OSS quote 1:46 PM ET) inside the 94.50-95.30 zone, so entered at the alert mid 8.925 (bid 8.80 / ask 9.05, delta -0.45, OI 3,141. Alert also allowed entry on a break below 93.35 (not needed). OSS stop text \"above 96.20\" read as trade above. Alt 90P (mid 6.55) not traded.) Stop: trade above 96.20. R unit = 1.34. Time exit 12/16 close. TP3 87.30 ignored. Chart: /workspace/options-signal-scout/charts/NBIS_2026-12-07_1346.png | 12/8 9:30 ET TP1: first post-entry trade at or below 92.80 was the 9:30 ET 1-min bar (low 92.71; 12/7 post-entry low 93.251 at 15:00 ET). No trade above stop 96.20 (12/7 post-entry high 95.60 at 13:48 ET; 12/8 high 94.0516 at 9:30 ET). 75% exited at 9.30 (actual 9:30 option print). Realized on the 75% slice = 0.75*(9.30-8.925)*100 = +$28.13, before the $1.30 round-trip commission taken at the full close. R on that slice = (94.86-92.80)/1.34 = +1.54R. TP2 90.00 not hit (post-entry low 90.40 at 9:40-9:41 ET 12/8). 25% remains open, still working TP2 90.00 / stop trade above 96.20 / time exit 12/16. Running MFE/MAE opt 1.68 / -0.16 (1-min high 10.60 at 9:41 ET 12/8; low 8.77 on 12/7 at 13:47 ET). Running MFE/MAE und 4.46 / -0.74 (low 90.40 at 9:40-9:41 ET 12/8; high 95.60 on 12/7 at 13:48 ET). Alt thirds: 1/3 would be out at 9.30, 2/3 still open. Status open (partial)."
       },
       {
         "alert_id": "OSS-019",
@@ -888,33 +888,33 @@
         "stop_level": 69.35,
         "expiry": "2026-12-18",
         "time_exit_date": "2026-12-16",
-        "status": "open",
+        "status": "closed",
         "contracts": 1,
         "entry_fill": 4.575,
         "entry_source": "OSS alert mid",
-        "exit1_time": null,
-        "exit1_px": null,
-        "exit1_reason": null,
+        "exit1_time": "2026-12-08 09:30",
+        "exit1_px": 3.8,
+        "exit1_reason": "stop (100%; HOOD gapped through 69.35 at the 9:30 open 70.13, 1-min bar 70.13/70.1629/69.6118/69.6311; fill at the open print 3.80 on HOOD261218P00070000)",
         "exit2_time": null,
         "exit2_px": null,
         "exit2_reason": null,
         "exit3_time": null,
         "exit3_px": null,
         "exit3_reason": null,
-        "pnl_usd": null,
-        "pnl_pct": null,
-        "r_underlying": null,
-        "mfe_opt": null,
-        "mae_opt": null,
-        "mfe_und": null,
-        "mae_und": null,
-        "first_hit": null,
+        "pnl_usd": -78.8,
+        "pnl_pct": -17.22,
+        "r_underlying": -2.22,
+        "mfe_opt": 0.28,
+        "mae_opt": -1.03,
+        "mfe_und": 0.63,
+        "mae_und": -1.45,
+        "first_hit": "stop",
         "exit_rule": "75/25",
         "alt_rule": "thirds",
-        "alt_pnl_usd": null,
-        "alt_pnl_pct": null,
-        "alt_r_underlying": null,
-        "notes": "Logged on arrival. Underlying 68.71 (OSS quote 1:46 PM ET) inside the 68.45-68.95 zone, so entered at the alert mid 4.575 (bid 4.45 / ask 4.70, delta -0.52, OI 6,493. OSS stop text \"above 69.35\" read as trade above. Alt 68P (mid 3.63) not traded. Separate from the SSS-016 HOOD share short.) Stop: trade above 69.35. R unit = 0.64. Time exit 12/16 close. TP3 65.50 ignored. Chart: /workspace/options-signal-scout/charts/HOOD_2026-12-07_1346.png"
+        "alt_pnl_usd": -78.8,
+        "alt_pnl_pct": -17.22,
+        "alt_r_underlying": -2.22,
+        "notes": "Logged on arrival. Underlying 68.71 (OSS quote 1:46 PM ET) inside the 68.45-68.95 zone, so entered at the alert mid 4.575 (bid 4.45 / ask 4.70, delta -0.52, OI 6,493. OSS stop text \"above 69.35\" read as trade above. Alt 68P (mid 3.63) not traded. Separate from the SSS-016 HOOD share short.) Stop: trade above 69.35. R unit = 0.64. Time exit 12/16 close. TP3 65.50 ignored. Chart: /workspace/options-signal-scout/charts/HOOD_2026-12-07_1346.png | 12/8 close: stop hit at the 9:30 ET open. Webull HOOD 1-min RTH bar 9:30 ET opened 70.13 (high 70.1629) > stop 69.35, a gap through the stop. 12/7 after the 1:46 PM ET entry, HOOD high was 69.135 (15:57-15:58 ET), below 69.35, and no TP1 67.80 (12/7 post-entry low 68.08 at 14:58 ET). Option exit 3.80 = first RTH print / open of the Webull 9:30 ET 1-min bar on HOOD261218P00070000 (O3.80 H3.80 L3.55 C3.55, vol 2). Underlying exit = open 70.13. P&L = (3.80-4.575)*100 - $1.30 commission = -$78.80 (-17.22% of $457.50 premium). r_underlying=(68.71-70.13)/0.64=-2.22R. MFE/MAE opt 0.28 / -1.03 (high 4.85 on 12/7 at 14:41-14:42 ET; low 3.55 on the 9:30 exit bar). MFE/MAE und 0.63 / -1.45 (low 68.08 on 12/7 at 14:58 ET; high 70.1629 on the 9:30 bar). first_hit=stop. Alt thirds is the same because no target was hit. CLOSED."
       }
     ],
     "summary": {
@@ -922,21 +922,21 @@
       "botId": "oss",
       "alerts": 19,
       "byStatus": {
-        "closed": 15,
-        "open": 4
+        "closed": 17,
+        "open": 2
       },
-      "open": 4,
+      "open": 2,
       "partial": 0,
-      "closed": 15,
+      "closed": 17,
       "missedEntry": 0,
-      "closedPnlUsd": 1189.33,
-      "markPnlUsd": 1189.33,
-      "closedR": 16.635,
-      "markR": 16.635,
-      "winRate": 0.5333,
-      "winners": 8,
-      "losers": 7,
-      "closedWithPnl": 15,
+      "closedPnlUsd": 1272.98,
+      "markPnlUsd": 1272.98,
+      "closedR": 15.164,
+      "markR": 15.164,
+      "winRate": 0.5294,
+      "winners": 9,
+      "losers": 8,
+      "closedWithPnl": 17,
       "pnlUnit": "USD (1 contract, after commissions)",
       "rUnit": "underlying R vs underlying_at_alert",
       "winRateNote": "Closed paper trades with pnl_usd > 0, divided by closed trades that have a P&L. Open, partial, and missed entries are excluded.",
@@ -992,18 +992,18 @@
         {
           "ticker": "HOOD",
           "alerts": 1,
-          "open": 1,
+          "open": 0,
           "partial": 0,
-          "closed": 0,
+          "closed": 1,
           "missedEntry": 0,
-          "closedPnl": null,
-          "markPnl": null,
-          "winRate": null,
+          "closedPnl": -78.8,
+          "markPnl": -78.8,
+          "winRate": 0.0,
           "winners": 0,
-          "losers": 0,
-          "closedWithPnl": 0,
-          "closedR": null,
-          "markR": null
+          "losers": 1,
+          "closedWithPnl": 1,
+          "closedR": -2.22,
+          "markR": -2.22
         },
         {
           "ticker": "META",
@@ -1072,18 +1072,18 @@
         {
           "ticker": "QQQ",
           "alerts": 2,
-          "open": 1,
+          "open": 0,
           "partial": 0,
-          "closed": 1,
+          "closed": 2,
           "missedEntry": 0,
-          "closedPnl": -141.3,
-          "markPnl": -141.3,
-          "winRate": 0.0,
-          "winners": 0,
+          "closedPnl": 21.15,
+          "markPnl": 21.15,
+          "winRate": 0.5,
+          "winners": 1,
           "losers": 1,
-          "closedWithPnl": 1,
-          "closedR": -1.0,
-          "markR": -1.0
+          "closedWithPnl": 2,
+          "closedR": -0.251,
+          "markR": -0.251
         },
         {
           "ticker": "SPY",
@@ -1238,6 +1238,22 @@
           "alertId": "OSS-015",
           "ticker": "COIN",
           "kind": "closed"
+        },
+        {
+          "timeET": "2026-12-08 09:30",
+          "pnl": -78.8,
+          "cumulative": 1110.53,
+          "alertId": "OSS-019",
+          "ticker": "HOOD",
+          "kind": "closed"
+        },
+        {
+          "timeET": "2026-12-08 09:45",
+          "pnl": 162.45,
+          "cumulative": 1272.98,
+          "alertId": "OSS-016",
+          "ticker": "QQQ",
+          "kind": "closed"
         }
       ],
       "altEquityClosed": [
@@ -1359,6 +1375,22 @@
           "cumulative": 1052.48,
           "alertId": "OSS-015",
           "ticker": "COIN",
+          "kind": "closed"
+        },
+        {
+          "timeET": "2026-12-08 09:30",
+          "pnl": -78.8,
+          "cumulative": 973.68,
+          "alertId": "OSS-019",
+          "ticker": "HOOD",
+          "kind": "closed"
+        },
+        {
+          "timeET": "2026-12-08 09:45",
+          "pnl": -36.3,
+          "cumulative": 937.38,
+          "alertId": "OSS-016",
+          "ticker": "QQQ",
           "kind": "closed"
         }
       ]
@@ -1812,7 +1844,7 @@
         "mae": null,
         "first_hit": null,
         "notes": "Logged on arrival. Alert price 348.04 (Webull quote ~1:40:45 PM ET) at the edge of the 348.04-348.82 zone, so filled at the alert price per the tracker rule (SSS paper midpoint 348.43 not used). 1R = 5.18. TP3 ignored under 75/25. Same-bar stop and target counts as the stop first.",
-        "alert_chart": null
+        "alert_chart": "data/alert-charts/SSS_AAPL_20261207_1340.png"
       },
       {
         "alert_id": "SSS-015",
@@ -1844,7 +1876,7 @@
         "mae": null,
         "first_hit": null,
         "notes": "Logged on arrival. Alert price 46.22 (Webull quote ~1:40:45 PM ET) at the edge of the 46.22-46.48 zone, so filled at the alert price per the tracker rule (SSS paper midpoint 46.35 not used). 1R = 1.72. TP3 ignored under 75/25. Same-bar stop and target counts as the stop first.",
-        "alert_chart": null
+        "alert_chart": "data/alert-charts/SSS_CRCL_20261207_1340.png"
       },
       {
         "alert_id": "SSS-016",
@@ -1876,19 +1908,83 @@
         "mae": null,
         "first_hit": null,
         "notes": "Logged on arrival. Alert price 68.73 (Webull quote ~1:40:45 PM ET) at the edge of the 68.73-68.99 zone, so filled at the alert price per the tracker rule (SSS paper midpoint 68.86 not used). 1R = 1.74. TP3 ignored under 75/25. Same-bar stop and target counts as the stop first.",
-        "alert_chart": null
+        "alert_chart": "data/alert-charts/SSS_HOOD_20261207_1340.png"
+      },
+      {
+        "alert_id": "SSS-017",
+        "alert_time_et": "2026-12-08 09:48:00",
+        "ticker": "COIN",
+        "side": "SHORT",
+        "setup_type": "SSS short alert (SPY/QQQ trend bear on daily and hourly)",
+        "rating": "4/5",
+        "entry_zone_lo": 97.29,
+        "entry_zone_hi": 97.58,
+        "price_at_alert": 97.29,
+        "tp1": 95.37,
+        "tp2": 93.45,
+        "tp3": 91.53,
+        "stop": 99.21,
+        "exit_rule": "75/25",
+        "status": "open",
+        "entry_time": "2026-12-08 09:48",
+        "entry_px": 97.29,
+        "exit1_time": null,
+        "exit1_px": null,
+        "exit1_reason": null,
+        "exit2_time": null,
+        "exit2_px": null,
+        "exit2_reason": null,
+        "r_result": null,
+        "pnl_per_share": null,
+        "mfe": null,
+        "mae": null,
+        "first_hit": null,
+        "notes": "Logged on arrival. Alert price 97.29 (Webull quote 9:48:59 AM ET) at the edge of the 97.29-97.58 zone, so filled at the alert price per the tracker rule (SSS paper midpoint 97.435 not used). 1R = 99.21-97.29 = 1.92. TP3 ignored under 75/25. Same-bar stop and target counts as the stop first. Chart: /workspace/stock-signal-scout/charts/COIN_20261208_0948.png. 12/8 9:52 ET check (Webull 1-min RTH bars, 9:48 through in-progress 9:51): COIN range 97.22-98.10; no TP1 95.37, no stop 99.21. Last 97.80 (+0.51/share, +0.27R). Open.",
+        "alert_chart": "data/alert-charts/SSS_COIN_20261208_0948.png"
+      },
+      {
+        "alert_id": "SSS-018",
+        "alert_time_et": "2026-12-08 09:48:00",
+        "ticker": "HOOD",
+        "side": "SHORT",
+        "setup_type": "SSS short alert (SPY/QQQ trend bear on daily and hourly)",
+        "rating": "5/5",
+        "entry_zone_lo": 68.38,
+        "entry_zone_hi": 68.67,
+        "price_at_alert": 68.375,
+        "tp1": 66.38,
+        "tp2": 64.38,
+        "tp3": 62.39,
+        "stop": 70.37,
+        "exit_rule": "75/25",
+        "status": "open",
+        "entry_time": "2026-12-08 09:49",
+        "entry_px": 68.38,
+        "exit1_time": null,
+        "exit1_px": null,
+        "exit1_reason": null,
+        "exit2_time": null,
+        "exit2_px": null,
+        "exit2_reason": null,
+        "r_result": null,
+        "pnl_per_share": null,
+        "mfe": null,
+        "mae": null,
+        "first_hit": null,
+        "notes": "Logged on arrival. Alert price 68.375 (Webull quote 9:49:00 AM ET) was 0.005 below the 68.38-68.67 zone, so the short needed a retest into the zone (SSS paper midpoint 68.525 not used). The 9:48 ET Webull 1-min RTH bar was O/H/L/C 68.27/68.5128/68.27/68.375; that high 68.5128 came before the bar closed at the 68.375 alert price, so it does not count as a post-alert retest. The 9:49 ET bar O/H/L/C 68.375/68.615/68.34/68.61 opened at 68.375 below the zone and traded up to 68.615, so filled at the zone bottom 68.38 at 9:49 ET (first trade inside the zone after the alert). 1R = 70.37-68.38 = 1.99. TP3 ignored under 75/25. Same-bar stop and target counts as the stop first. Chart: /workspace/stock-signal-scout/charts/HOOD_20261208_0949.png. 12/8 9:52 ET check (Webull 1-min RTH bars, 9:49 through in-progress 9:51): HOOD post-fill range 68.34-68.92; no TP1 66.38, no stop 70.37. Last 68.78 (-0.40/share, -0.20R). Open. Separate from SSS-016 HOOD short (12/7, entry 68.73).",
+        "alert_chart": "data/alert-charts/SSS_HOOD_20261208_0948.png"
       }
     ],
     "summary": {
       "bot": "Stock Signal Scout",
       "botId": "sss",
-      "alerts": 16,
+      "alerts": 18,
       "byStatus": {
         "closed": 11,
-        "open": 3,
+        "open": 5,
         "missed entry": 2
       },
-      "open": 3,
+      "open": 5,
       "partial": 0,
       "closed": 11,
       "missedEntry": 2,
@@ -1922,8 +2018,8 @@
         },
         {
           "ticker": "COIN",
-          "alerts": 2,
-          "open": 0,
+          "alerts": 3,
+          "open": 1,
           "partial": 0,
           "closed": 2,
           "missedEntry": 0,
@@ -1970,8 +2066,8 @@
         },
         {
           "ticker": "HOOD",
-          "alerts": 2,
-          "open": 1,
+          "alerts": 3,
+          "open": 2,
           "partial": 0,
           "closed": 1,
           "missedEntry": 0,
@@ -2251,8 +2347,8 @@
         "highSinceAlert": 4.22,
         "highSinceAlertTime": "2026-11-24 14:45",
         "highSinceAlertPct": -11.8998,
-        "lastPrice": 3.42,
-        "chgToLastPct": -28.6013,
+        "lastPrice": 3.327,
+        "chgToLastPct": -30.5428,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 11 was not a big move (+0%); no earlier alert in the prior 2 trading days."
@@ -2275,8 +2371,8 @@
         "highSinceAlert": 0.95,
         "highSinceAlertTime": "2026-11-24 14:30",
         "highSinceAlertPct": -46.0227,
-        "lastPrice": 0.6591,
-        "chgToLastPct": -62.5511,
+        "lastPrice": 0.6399,
+        "chgToLastPct": -63.642,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 11 was not a big move (-7% on 0.9x volume); no earlier alert in the prior 2 trading days."
@@ -2299,8 +2395,8 @@
         "highSinceAlert": 4.6289,
         "highSinceAlertTime": "2026-12-01 12:15",
         "highSinceAlertPct": 40.696,
-        "lastPrice": 4.03,
-        "chgToLastPct": 22.4924,
+        "lastPrice": 3.98,
+        "chgToLastPct": 20.9726,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 11 was not a big move (-1% on 1.1x volume); no earlier alert in the prior 2 trading days."
@@ -2323,8 +2419,8 @@
         "highSinceAlert": 2.345,
         "highSinceAlertTime": "2026-11-25 06:15",
         "highSinceAlertPct": -13.7868,
-        "lastPrice": 1.76,
-        "chgToLastPct": -35.2941,
+        "lastPrice": 1.761,
+        "chgToLastPct": -35.2574,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 11 was not a big move (+7% on 1.0x volume); no earlier alert in the prior 2 trading days."
@@ -2347,8 +2443,8 @@
         "highSinceAlert": 4.6289,
         "highSinceAlertTime": "2026-12-01 12:15",
         "highSinceAlertPct": 36.1441,
-        "lastPrice": 4.03,
-        "chgToLastPct": 18.5294,
+        "lastPrice": 3.98,
+        "chgToLastPct": 17.0588,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 11 was not a big move (-1% on 1.1x volume); no earlier alert in the prior 2 trading days."
@@ -2371,8 +2467,8 @@
         "highSinceAlert": 2.345,
         "highSinceAlertTime": "2026-11-25 06:15",
         "highSinceAlertPct": -17.1378,
-        "lastPrice": 1.76,
-        "chgToLastPct": -37.8092,
+        "lastPrice": 1.761,
+        "chgToLastPct": -37.7739,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 11 was not a big move (+7% on 1.0x volume); no earlier alert in the prior 2 trading days."
@@ -2395,8 +2491,8 @@
         "highSinceAlert": 2.345,
         "highSinceAlertTime": "2026-11-25 06:15",
         "highSinceAlertPct": -13.7868,
-        "lastPrice": 1.76,
-        "chgToLastPct": -35.2941,
+        "lastPrice": 1.761,
+        "chgToLastPct": -35.2574,
         "chartAvailable": true,
         "move_day": "Day 2",
         "move_day_basis": "1 trading day after Nov 12 -1% on 12x volume"
@@ -2419,8 +2515,8 @@
         "highSinceAlert": 2.84,
         "highSinceAlertTime": "2026-11-27 11:45",
         "highSinceAlertPct": 140.678,
-        "lastPrice": 1.83,
-        "chgToLastPct": 55.0847,
+        "lastPrice": 1.9,
+        "chgToLastPct": 61.0169,
         "chartAvailable": true,
         "move_day": "Day 2",
         "move_day_basis": "1 trading day after Nov 12 +0% on 71x volume"
@@ -2443,8 +2539,8 @@
         "highSinceAlert": 4.6289,
         "highSinceAlertTime": "2026-12-01 12:15",
         "highSinceAlertPct": 33.0144,
-        "lastPrice": 4.03,
-        "chgToLastPct": 15.8046,
+        "lastPrice": 3.98,
+        "chgToLastPct": 14.3678,
         "chartAvailable": true,
         "move_day": "Day 2",
         "move_day_basis": "1 trading day after Nov 12 +6% on 147x volume"
@@ -2467,8 +2563,8 @@
         "highSinceAlert": 1.63,
         "highSinceAlertTime": "2026-11-24 04:00",
         "highSinceAlertPct": 56.7308,
-        "lastPrice": 0.64,
-        "chgToLastPct": -38.4615,
+        "lastPrice": 0.561,
+        "chgToLastPct": -46.0577,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 13 was not a big move (-2% on 0.4x volume); no earlier alert in the prior 2 trading days."
@@ -2491,8 +2587,8 @@
         "highSinceAlert": 2.48,
         "highSinceAlertTime": "2026-11-24 04:00",
         "highSinceAlertPct": 71.0345,
-        "lastPrice": 1.23,
-        "chgToLastPct": -15.1724,
+        "lastPrice": 1.21,
+        "chgToLastPct": -16.5517,
         "chartAvailable": true,
         "move_day": "Day 3",
         "move_day_basis": "2 trading days after Nov 12 +175% on 123x volume"
@@ -2515,8 +2611,8 @@
         "highSinceAlert": 1.1498,
         "highSinceAlertTime": "2026-11-24 09:15",
         "highSinceAlertPct": -17.2806,
-        "lastPrice": 0.7061,
-        "chgToLastPct": -49.2014,
+        "lastPrice": 0.707,
+        "chgToLastPct": -49.1367,
         "chartAvailable": true,
         "move_day": "Day 3",
         "move_day_basis": "2 trading days after Nov 12 +119% on 1,382x volume"
@@ -2539,8 +2635,8 @@
         "highSinceAlert": 2.7485,
         "highSinceAlertTime": "2026-12-03 12:15",
         "highSinceAlertPct": -1.8393,
-        "lastPrice": 2.4,
-        "chgToLastPct": -14.2857,
+        "lastPrice": 2.35,
+        "chgToLastPct": -16.0714,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 13 was not a big move (-1% on 1.5x volume); no earlier alert in the prior 2 trading days."
@@ -2587,8 +2683,8 @@
         "highSinceAlert": 0.5738,
         "highSinceAlertTime": "2026-12-02 04:00",
         "highSinceAlertPct": -74.4978,
-        "lastPrice": 0.3789,
-        "chgToLastPct": -83.16,
+        "lastPrice": 0.3738,
+        "chgToLastPct": -83.3867,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 13 was not a big move (-7% on 2.3x volume); no earlier alert in the prior 2 trading days."
@@ -2611,8 +2707,8 @@
         "highSinceAlert": 2.7485,
         "highSinceAlertTime": "2026-12-03 12:15",
         "highSinceAlertPct": -9.5888,
-        "lastPrice": 2.4,
-        "chgToLastPct": -21.0526,
+        "lastPrice": 2.35,
+        "chgToLastPct": -22.6974,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 13 was not a big move (-1% on 1.5x volume); no earlier alert in the prior 2 trading days."
@@ -2659,8 +2755,8 @@
         "highSinceAlert": 2.7485,
         "highSinceAlertTime": "2026-12-03 12:15",
         "highSinceAlertPct": -7.4579,
-        "lastPrice": 2.4,
-        "chgToLastPct": -19.1919,
+        "lastPrice": 2.35,
+        "chgToLastPct": -20.8754,
         "chartAvailable": true,
         "move_day": "Day 2",
         "move_day_basis": "1 trading day after Nov 16 -11% on 25x volume"
@@ -2683,8 +2779,8 @@
         "highSinceAlert": 2.48,
         "highSinceAlertTime": "2026-11-24 04:00",
         "highSinceAlertPct": -17.608,
-        "lastPrice": 1.23,
-        "chgToLastPct": -59.1362,
+        "lastPrice": 1.21,
+        "chgToLastPct": -59.8007,
         "chartAvailable": true,
         "move_day": "Day 4+",
         "move_day_basis": "3 trading days after Nov 12 +175% on 123x volume"
@@ -2707,8 +2803,8 @@
         "highSinceAlert": 4.03,
         "highSinceAlertTime": "2026-12-02 15:15",
         "highSinceAlertPct": 0.4988,
-        "lastPrice": 3.72,
-        "chgToLastPct": -7.2319,
+        "lastPrice": 3.685,
+        "chgToLastPct": -8.1047,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 16 was not a big move (-4% on 1.1x volume); no earlier alert in the prior 2 trading days."
@@ -2731,8 +2827,8 @@
         "highSinceAlert": 10.96,
         "highSinceAlertTime": "2026-12-01 11:15",
         "highSinceAlertPct": 235.1682,
-        "lastPrice": 7.75,
-        "chgToLastPct": 137.0031,
+        "lastPrice": 7.46,
+        "chgToLastPct": 128.1346,
         "chartAvailable": true,
         "move_day": "Day 2",
         "move_day_basis": "1 trading day after Nov 17 -80% on 29x volume"
@@ -2755,8 +2851,8 @@
         "highSinceAlert": 2.6,
         "highSinceAlertTime": "2026-11-24 06:30",
         "highSinceAlertPct": -1.8868,
-        "lastPrice": 0.6934,
-        "chgToLastPct": -73.834,
+        "lastPrice": 0.6932,
+        "chgToLastPct": -73.8415,
         "chartAvailable": true,
         "move_day": "Day 3",
         "move_day_basis": "2 trading days after Nov 16 +21% on 0.3x volume"
@@ -2779,8 +2875,8 @@
         "highSinceAlert": 1.63,
         "highSinceAlertTime": "2026-11-24 04:00",
         "highSinceAlertPct": -11.8919,
-        "lastPrice": 0.64,
-        "chgToLastPct": -65.4054,
+        "lastPrice": 0.561,
+        "chgToLastPct": -69.6757,
         "chartAvailable": true,
         "move_day": "Day 3",
         "move_day_basis": "2 trading days after Nov 16 +52% on 3,193x volume"
@@ -2803,8 +2899,8 @@
         "highSinceAlert": 3.21,
         "highSinceAlertTime": "2026-12-01 15:15",
         "highSinceAlertPct": 2.2293,
-        "lastPrice": 1.8,
-        "chgToLastPct": -42.6752,
+        "lastPrice": 1.82,
+        "chgToLastPct": -42.0382,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 17 was not a big move (-2% on 1.3x volume); no earlier alert in the prior 2 trading days."
@@ -2827,8 +2923,8 @@
         "highSinceAlert": 3.21,
         "highSinceAlertTime": "2026-12-01 15:15",
         "highSinceAlertPct": -14.4,
-        "lastPrice": 1.8,
-        "chgToLastPct": -52.0,
+        "lastPrice": 1.82,
+        "chgToLastPct": -51.4667,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 17 was not a big move (-2% on 1.3x volume); no earlier alert in the prior 2 trading days."
@@ -2851,8 +2947,8 @@
         "highSinceAlert": 2.68,
         "highSinceAlertTime": "2026-11-27 12:00",
         "highSinceAlertPct": 27.0142,
-        "lastPrice": 1.57,
-        "chgToLastPct": -25.5924,
+        "lastPrice": 1.56,
+        "chgToLastPct": -26.0664,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 18 was not a big move (+2% on 0.7x volume); no earlier alert in the prior 2 trading days."
@@ -2875,8 +2971,8 @@
         "highSinceAlert": 3.21,
         "highSinceAlertTime": "2026-12-01 15:15",
         "highSinceAlertPct": 0.627,
-        "lastPrice": 1.8,
-        "chgToLastPct": -43.5737,
+        "lastPrice": 1.82,
+        "chgToLastPct": -42.9467,
         "chartAvailable": true,
         "move_day": "Day 2",
         "move_day_basis": "1 trading day after Nov 18 -2% on 269x volume"
@@ -2899,8 +2995,8 @@
         "highSinceAlert": 1.3497,
         "highSinceAlertTime": "2026-12-02 07:30",
         "highSinceAlertPct": 23.8257,
-        "lastPrice": 1.06,
-        "chgToLastPct": -2.7523,
+        "lastPrice": 1.005,
+        "chgToLastPct": -7.7982,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 18 was not a big move (+1% on 0.9x volume); no earlier alert in the prior 2 trading days."
@@ -2923,8 +3019,8 @@
         "highSinceAlert": 2.68,
         "highSinceAlertTime": "2026-11-27 12:00",
         "highSinceAlertPct": 5.5118,
-        "lastPrice": 1.57,
-        "chgToLastPct": -38.189,
+        "lastPrice": 1.56,
+        "chgToLastPct": -38.5827,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 18 was not a big move (+2% on 0.7x volume); no earlier alert in the prior 2 trading days."
@@ -2947,8 +3043,8 @@
         "highSinceAlert": 2.0,
         "highSinceAlertTime": "2026-11-24 09:30",
         "highSinceAlertPct": 73.913,
-        "lastPrice": 1.23,
-        "chgToLastPct": 6.9565,
+        "lastPrice": 1.225,
+        "chgToLastPct": 6.5217,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 18 was not a big move (+15% on 3.9x volume); no earlier alert in the prior 2 trading days."
@@ -2971,8 +3067,8 @@
         "highSinceAlert": 30.599998,
         "highSinceAlertTime": "2026-11-24 09:45",
         "highSinceAlertPct": 2584.2104,
-        "lastPrice": 1.63,
-        "chgToLastPct": 42.9825,
+        "lastPrice": 1.451,
+        "chgToLastPct": 27.2807,
         "chartAvailable": true,
         "move_day": "Day 4+",
         "move_day_basis": "3 trading days after Nov 17 +25% on 1.6x volume"
@@ -2995,8 +3091,8 @@
         "highSinceAlert": 2.0,
         "highSinceAlertTime": "2026-11-24 09:30",
         "highSinceAlertPct": 94.1748,
-        "lastPrice": 1.23,
-        "chgToLastPct": 19.4175,
+        "lastPrice": 1.225,
+        "chgToLastPct": 18.932,
         "chartAvailable": true,
         "move_day": "Day 2",
         "move_day_basis": "1 trading day after Nov 19 -1% on 27x volume"
@@ -3019,8 +3115,8 @@
         "highSinceAlert": 1.105,
         "highSinceAlertTime": "2026-11-25 09:30",
         "highSinceAlertPct": -5.5556,
-        "lastPrice": 1.01,
-        "chgToLastPct": -13.6752,
+        "lastPrice": 1.0,
+        "chgToLastPct": -14.5299,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 19 was not a big move (-2% on 0.2x volume); no earlier alert in the prior 2 trading days."
@@ -3043,8 +3139,8 @@
         "highSinceAlert": 0.9999,
         "highSinceAlertTime": "2026-11-25 10:00",
         "highSinceAlertPct": -17.3636,
-        "lastPrice": 0.5866,
-        "chgToLastPct": -51.5207,
+        "lastPrice": 0.45,
+        "chgToLastPct": -62.8099,
         "chartAvailable": true,
         "move_day": "Day 2",
         "move_day_basis": "1 trading day after Nov 20 -2% on 5.7x volume"
@@ -3067,8 +3163,8 @@
         "highSinceAlert": 0.9999,
         "highSinceAlertTime": "2026-11-25 10:00",
         "highSinceAlertPct": -24.8195,
-        "lastPrice": 0.5866,
-        "chgToLastPct": -55.8947,
+        "lastPrice": 0.45,
+        "chgToLastPct": -66.1654,
         "chartAvailable": true,
         "move_day": "Day 2",
         "move_day_basis": "1 trading day after Nov 20 -2% on 5.7x volume"
@@ -3091,8 +3187,8 @@
         "highSinceAlert": 7.87,
         "highSinceAlertTime": "2026-12-03 10:15",
         "highSinceAlertPct": 53.4113,
-        "lastPrice": 6.81,
-        "chgToLastPct": 32.7485,
+        "lastPrice": 6.6,
+        "chgToLastPct": 28.655,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 20 was not a big move (-8% on 1.8x volume); no earlier alert in the prior 2 trading days."
@@ -3115,8 +3211,8 @@
         "highSinceAlert": 5.0399,
         "highSinceAlertTime": "2026-11-30 09:45",
         "highSinceAlertPct": 176.9176,
-        "lastPrice": 3.32,
-        "chgToLastPct": 82.4176,
+        "lastPrice": 3.3,
+        "chgToLastPct": 81.3187,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 20 was not a big move (-8% on 0.8x volume); no earlier alert in the prior 2 trading days."
@@ -3142,8 +3238,8 @@
         "highSinceAlert": 5.0399,
         "highSinceAlertTime": "2026-11-30 09:45",
         "highSinceAlertPct": 151.995,
-        "lastPrice": 3.32,
-        "chgToLastPct": 66.0,
+        "lastPrice": 3.3,
+        "chgToLastPct": 65.0,
         "chartAvailable": true,
         "move_day": "Day 2",
         "move_day_basis": "1 trading day after Nov 23 -6% on 65x volume"
@@ -3166,8 +3262,8 @@
         "highSinceAlert": 1.89,
         "highSinceAlertTime": "2026-11-24 17:15",
         "highSinceAlertPct": 26.0,
-        "lastPrice": 0.91,
-        "chgToLastPct": -39.3333,
+        "lastPrice": 0.903,
+        "chgToLastPct": -39.8,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 23 was not a big move (-6% on 0.1x volume); no earlier alert in the prior 2 trading days."
@@ -3190,8 +3286,8 @@
         "highSinceAlert": 1.88,
         "highSinceAlertTime": "2026-11-25 05:15",
         "highSinceAlertPct": 13.253,
-        "lastPrice": 0.91,
-        "chgToLastPct": -45.1807,
+        "lastPrice": 0.903,
+        "chgToLastPct": -45.6024,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 23 was not a big move (-6% on 0.1x volume); no earlier alert in the prior 2 trading days."
@@ -3214,8 +3310,8 @@
         "highSinceAlert": 1.6699,
         "highSinceAlertTime": "2026-11-25 04:15",
         "highSinceAlertPct": 35.7642,
-        "lastPrice": 1.17,
-        "chgToLastPct": -4.878,
+        "lastPrice": 1.2,
+        "chgToLastPct": -2.439,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 23 was not a big move (+2% on 0.0x volume); no earlier alert in the prior 2 trading days."
@@ -3241,8 +3337,8 @@
         "highSinceAlert": 3.95,
         "highSinceAlertTime": "2026-11-25 08:30",
         "highSinceAlertPct": 12.5356,
-        "lastPrice": 0.908,
-        "chgToLastPct": -74.1311,
+        "lastPrice": 0.8999,
+        "chgToLastPct": -74.3618,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 24 was not a big move (-3% on 0.2x volume); no earlier alert in the prior 2 trading days."
@@ -3265,8 +3361,8 @@
         "highSinceAlert": 1.44,
         "highSinceAlertTime": "2026-12-04 16:15",
         "highSinceAlertPct": 27.4336,
-        "lastPrice": 1.17,
-        "chgToLastPct": 3.5398,
+        "lastPrice": 1.2,
+        "chgToLastPct": 6.1947,
         "chartAvailable": true,
         "move_day": "Day 2",
         "move_day_basis": "1 trading day after the Nov 24 alert on this ticker (-1% on 2.1x volume)"
@@ -3289,8 +3385,8 @@
         "highSinceAlert": 3.28,
         "highSinceAlertTime": "2026-12-03 04:00",
         "highSinceAlertPct": 126.2069,
-        "lastPrice": 1.77,
-        "chgToLastPct": 22.069,
+        "lastPrice": 1.735,
+        "chgToLastPct": 19.6552,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 27 was not a big move (-4% on 0.1x volume); no earlier alert in the prior 2 trading days."
@@ -3313,8 +3409,8 @@
         "highSinceAlert": 5.88,
         "highSinceAlertTime": "2026-12-07 12:15",
         "highSinceAlertPct": 5.5655,
-        "lastPrice": 5.73,
-        "chgToLastPct": 2.8725,
+        "lastPrice": 5.637,
+        "chgToLastPct": 1.2029,
         "chartAvailable": true,
         "move_day": "Day 1",
         "move_day_basis": "Prior session Nov 27 was not a big move (+1% on 0.3x volume); no earlier alert in the prior 2 trading days."
@@ -3390,144 +3486,209 @@
   "today": {
     "dateET": "2026-12-08",
     "options": [],
-    "stocks": [],
+    "stocks": [
+      {
+        "alert_id": "SSS-017",
+        "alert_time_et": "2026-12-08 09:48:00",
+        "ticker": "COIN",
+        "side": "SHORT",
+        "setup_type": "SSS short alert (SPY/QQQ trend bear on daily and hourly)",
+        "rating": "4/5",
+        "entry_zone_lo": 97.29,
+        "entry_zone_hi": 97.58,
+        "price_at_alert": 97.29,
+        "tp1": 95.37,
+        "tp2": 93.45,
+        "tp3": 91.53,
+        "stop": 99.21,
+        "exit_rule": "75/25",
+        "status": "open",
+        "entry_time": "2026-12-08 09:48",
+        "entry_px": 97.29,
+        "exit1_time": null,
+        "exit1_px": null,
+        "exit1_reason": null,
+        "exit2_time": null,
+        "exit2_px": null,
+        "exit2_reason": null,
+        "r_result": null,
+        "pnl_per_share": null,
+        "mfe": null,
+        "mae": null,
+        "first_hit": null,
+        "notes": "Logged on arrival. Alert price 97.29 (Webull quote 9:48:59 AM ET) at the edge of the 97.29-97.58 zone, so filled at the alert price per the tracker rule (SSS paper midpoint 97.435 not used). 1R = 99.21-97.29 = 1.92. TP3 ignored under 75/25. Same-bar stop and target counts as the stop first. Chart: /workspace/stock-signal-scout/charts/COIN_20261208_0948.png. 12/8 9:52 ET check (Webull 1-min RTH bars, 9:48 through in-progress 9:51): COIN range 97.22-98.10; no TP1 95.37, no stop 99.21. Last 97.80 (+0.51/share, +0.27R). Open.",
+        "alert_chart": "data/alert-charts/SSS_COIN_20261208_0948.png"
+      },
+      {
+        "alert_id": "SSS-018",
+        "alert_time_et": "2026-12-08 09:48:00",
+        "ticker": "HOOD",
+        "side": "SHORT",
+        "setup_type": "SSS short alert (SPY/QQQ trend bear on daily and hourly)",
+        "rating": "5/5",
+        "entry_zone_lo": 68.38,
+        "entry_zone_hi": 68.67,
+        "price_at_alert": 68.375,
+        "tp1": 66.38,
+        "tp2": 64.38,
+        "tp3": 62.39,
+        "stop": 70.37,
+        "exit_rule": "75/25",
+        "status": "open",
+        "entry_time": "2026-12-08 09:49",
+        "entry_px": 68.38,
+        "exit1_time": null,
+        "exit1_px": null,
+        "exit1_reason": null,
+        "exit2_time": null,
+        "exit2_px": null,
+        "exit2_reason": null,
+        "r_result": null,
+        "pnl_per_share": null,
+        "mfe": null,
+        "mae": null,
+        "first_hit": null,
+        "notes": "Logged on arrival. Alert price 68.375 (Webull quote 9:49:00 AM ET) was 0.005 below the 68.38-68.67 zone, so the short needed a retest into the zone (SSS paper midpoint 68.525 not used). The 9:48 ET Webull 1-min RTH bar was O/H/L/C 68.27/68.5128/68.27/68.375; that high 68.5128 came before the bar closed at the 68.375 alert price, so it does not count as a post-alert retest. The 9:49 ET bar O/H/L/C 68.375/68.615/68.34/68.61 opened at 68.375 below the zone and traded up to 68.615, so filled at the zone bottom 68.38 at 9:49 ET (first trade inside the zone after the alert). 1R = 70.37-68.38 = 1.99. TP3 ignored under 75/25. Same-bar stop and target counts as the stop first. Chart: /workspace/stock-signal-scout/charts/HOOD_20261208_0949.png. 12/8 9:52 ET check (Webull 1-min RTH bars, 9:49 through in-progress 9:51): HOOD post-fill range 68.34-68.92; no TP1 66.38, no stop 70.37. Last 68.78 (-0.40/share, -0.20R). Open. Separate from SSS-016 HOOD short (12/7, entry 68.73).",
+        "alert_chart": "data/alert-charts/SSS_HOOD_20261208_0948.png"
+      }
+    ],
     "lowfloat": []
   },
   "chartTickers": {
     "TSLA": {
-      "last": 368.12,
+      "last": 358.58,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "MSTR": {
-      "last": 65.07,
+      "last": 62.62,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "GOOGL": {
-      "last": 287.75,
+      "last": 286.53,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "META": {
-      "last": 650.6,
+      "last": 661.87,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "AMZN": {
-      "last": 255.26,
+      "last": 257.805,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "NBIS": {
-      "last": 93.71,
+      "last": 91.03,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "QQQ": {
-      "last": 644.16,
+      "last": 647.08,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "SPY": {
-      "last": 721.14,
+      "last": 722.79,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "NVDA": {
-      "last": 130.87,
+      "last": 131.33,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "COIN": {
-      "last": 98.55,
+      "last": 96.69,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "HOOD": {
-      "last": 69.09,
+      "last": 68.39,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "MSFT": {
-      "last": 458.57,
+      "last": 468.95,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "CRCL": {
-      "last": 45.57,
+      "last": 45.785,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "AAPL": {
-      "last": 349.46,
+      "last": 352.395,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "ADXN": {
-      "last": 3.42,
+      "last": 3.327,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "CRMN": {
-      "last": 0.6591,
+      "last": 0.6399,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "VTSI": {
-      "last": 4.03,
+      "last": 3.98,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "SNAL": {
-      "last": 1.76,
+      "last": 1.761,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "SLSN": {
-      "last": 1.83,
+      "last": 1.9,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "HIHO": {
-      "last": 0.64,
+      "last": 0.561,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "GP": {
-      "last": 1.23,
+      "last": 1.21,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "AIMD": {
-      "last": 0.7061,
+      "last": 0.707,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "SPAI": {
-      "last": 2.4,
+      "last": 2.35,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
@@ -3539,118 +3700,114 @@
       "errors": []
     },
     "CSAI": {
-      "last": 0.3789,
+      "last": 0.3738,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "LUCK": {
-      "last": 3.72,
+      "last": 3.685,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "CUE": {
-      "last": 7.75,
+      "last": 7.46,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "NCPL": {
-      "last": 0.6934,
+      "last": 0.6932,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "INHD": {
-      "last": 1.8,
+      "last": 1.82,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "SEAT": {
-      "last": 1.57,
+      "last": 1.56,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "MRKR": {
-      "last": 1.06,
+      "last": 1.005,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "MEDS": {
-      "last": 1.23,
+      "last": 1.225,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "VWAV": {
-      "last": 1.63,
+      "last": 1.451,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "SAGT": {
-      "last": 1.01,
+      "last": 1.0,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "DWTX": {
-      "last": 0.5866,
+      "last": 0.45,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "ALTG": {
-      "last": 6.81,
+      "last": 6.6,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "APUS": {
-      "last": 3.32,
+      "last": 3.3,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "SVRE": {
-      "last": 0.91,
+      "last": 0.903,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "DKI": {
-      "last": 1.17,
+      "last": 1.2,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "NRSN": {
-      "last": 0.908,
+      "last": 0.8999,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "LICN": {
-      "last": 1.77,
+      "last": 1.735,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     },
     "PXS": {
-      "last": 5.73,
+      "last": 5.637,
       "hasDaily": true,
       "hasIntraday": true,
       "errors": []
     }
   },
   "chartErrors": {},
-  "alertChartErrors": {
-    "SSS-014": "renderer not available",
-    "SSS-015": "renderer not available",
-    "SSS-016": "renderer not available"
-  }
+  "alertChartErrors": {}
 }
