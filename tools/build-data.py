@@ -9,6 +9,7 @@ import os
 import re
 import subprocess
 import sys
+import shutil
 import tempfile
 import time
 import urllib.error
@@ -887,7 +888,9 @@ def render_sss_alert_chart(alert: dict, out_path: Path) -> str | None:
             tail = (proc.stderr or proc.stdout or "").strip().splitlines()[-1:] or ["unknown error"]
             return f"renderer failed: {tail[0][:200]}"
         compress_png(tmp_png)
-        tmp_png.replace(out_path)
+        # tmpdir is on /tmp, a different filesystem from /workspace, so Path.replace
+        # (os.rename) fails with "Invalid cross-device link". shutil.move copies instead.
+        shutil.move(str(tmp_png), str(out_path))
     return None
 
 
