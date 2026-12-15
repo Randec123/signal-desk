@@ -8,6 +8,7 @@
     { id: "pillars", label: "5 Pillars", short: "Pillars" },
     { id: "lowfloat", label: "Low Float", short: "Float" },
     { id: "results", label: "Results", short: "Results" },
+    { id: "flow", label: "Options Flow", short: "Opt Flow" },
   ];
   const SNAPSHOT_MS = 5 * 60 * 1000;
 
@@ -240,6 +241,7 @@
   }
 
   async function loadSnapshots() {
+    await loadOptionsFlow();
     if (!state.outcomes || state.tab === "results") await loadOutcomes(true);
     try {
       const data = await fetchJson("data/mag7.json");
@@ -277,7 +279,7 @@
     setInterval(() => {
       if (document.hidden) return;
       loadSnapshots().then(() => {
-        if (state.tab === "mag7" || state.tab === "pillars" || state.tab === "lowfloat" || state.tab === "results") render();
+        if (state.tab === "mag7" || state.tab === "pillars" || state.tab === "lowfloat" || state.tab === "results" || state.tab === "flow") render();
         else {
           renderNav();
           renderStatus();
@@ -287,7 +289,7 @@
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) return;
       loadSnapshots().then(() => {
-        if (state.tab === "mag7" || state.tab === "pillars" || state.tab === "lowfloat" || state.tab === "results") render();
+        if (state.tab === "mag7" || state.tab === "pillars" || state.tab === "lowfloat" || state.tab === "results" || state.tab === "flow") render();
         else {
           renderNav();
           renderStatus();
@@ -310,6 +312,7 @@
       pillars: fpN == null ? "—" : fpN,
       lowfloat: lfN == null ? "—" : lfN,
       results: state.outcomes ? state.outcomes.alerts.length : "—",
+      flow: state.optionsFlow ? (state.optionsFlow.totals?.unusualCount ?? "—") : "—",
     };
     const side = document.getElementById("side-nav");
     const mobile = document.getElementById("mobile-tabs");
@@ -1436,6 +1439,16 @@
     NVDA: "NasdaqGS",
     QQQ: "NasdaqGM",
     SPY: "NYSEArca",
+    // Options Flow universe (Webull "Options" watchlist exchanges)
+    CRWV: "NasdaqGS", AMD: "NasdaqGS", NFLX: "NasdaqGS", MSTR: "NasdaqGS", ARM: "NasdaqGS",
+    UNH: "NYSE", PLTR: "NasdaqGS", COIN: "NasdaqGS", ORCL: "NYSE", MU: "NasdaqGS",
+    MRVL: "NasdaqGS", DELL: "NYSE", HOOD: "NasdaqGS", INTC: "NasdaqGS", IWM: "NYSEArca",
+    LMT: "NYSE", LULU: "NasdaqGS", IREN: "NasdaqGS", ALAB: "NasdaqGS", QCOM: "NasdaqGS",
+    CRM: "NYSE", CRCL: "NYSE", RKLB: "NasdaqGS", DDOG: "NasdaqGS", IBM: "NYSE",
+    HUBS: "NYSE", FTNT: "NasdaqGS", SKHY: "NasdaqGS", SPCX: "NasdaqGS", NET: "NYSE",
+    OKTA: "NasdaqGS", ZS: "NasdaqGS", PANW: "NasdaqGS", SAIL: "NasdaqGS", NOW: "NYSE",
+    CRWD: "NasdaqGS", GLW: "NYSE", SMCI: "NasdaqGS", NBIS: "NasdaqGS", BE: "NYSE",
+    AVGO: "NasdaqGS", SNDK: "NasdaqGS",
   };
 
   function webullExchangeSlug(exchange) {
@@ -2171,6 +2184,217 @@
     resBindSort();
   }
 
+  /* ---------------- Options Flow tab (#flow) ----------------
+     Unusual Whales-style snapshot from data/options-flow.json, built by
+     tools/build_options_flow.py from free Yahoo Finance options chains for the
+     Mag 7 plus Randec's Webull "Options" watchlist. Tickers link to Webull. */
+  state.optionsFlow = null;
+  state.optionsFlowErr = null;
+  state.sort.oflowTickers = { key: "totalVolume", dir: "desc" };
+  state.sort.oflowUnusual = { key: "premium", dir: "desc" };
+  state.oflow = { type: "all", ticker: "" };
+
+  async function loadOptionsFlow() {
+    try {
+      const data = await fetchJson("data/options-flow.json");
+      if (!data || typeof data !== "object" || !Array.isArray(data.tickers) || !Array.isArray(data.unusual)) {
+        throw new Error("Invalid options-flow.json");
+      }
+      state.optionsFlow = data;
+      state.optionsFlowErr = null;
+    } catch (err) {
+      state.optionsFlowErr = err.message || String(err);
+    }
+  }
+
+  function ofInt(v) {
+    return Number.isFinite(toNum(v)) ? Math.round(toNum(v)).toLocaleString("en-US") : "—";
+  }
+  function ofMoney(v) {
+    const n = toNum(v);
+    if (!Number.isFinite(n)) return "—";
+    if (Math.abs(n) >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B";
+    if (Math.abs(n) >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+    if (Math.abs(n) >= 1e3) return "$" + (n / 1e3).toFixed(0) + "K";
+    return "$" + n.toFixed(0);
+  }
+  function ofRatio(v, d = 2) {
+    return Number.isFinite(toNum(v)) ? toNum(v).toFixed(d) : "—";
+  }
+  function ofPx(v) {
+    return Number.isFinite(toNum(v)) ? "$" + toNum(v).toFixed(2) : "—";
+  }
+  function ofExpiry(s) {
+    const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return escapeHtml(s || "—");
+    return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  }
+  function ofSort(rows, sort) {
+    const dir = sort.dir === "asc" ? 1 : -1;
+    return rows.slice().sort((a, b) => {
+      const x = a[sort.key], y = b[sort.key];
+      if (typeof x === "string" || typeof y === "string") return dir * String(x ?? "").localeCompare(String(y ?? ""));
+      const xn = Number.isFinite(toNum(x)) ? toNum(x) : -Infinity;
+      const yn = Number.isFinite(toNum(y)) ? toNum(y) : -Infinity;
+      return dir * (xn - yn);
+    });
+  }
+  function ofTh(cols, sort, table) {
+    return cols.map((c) => {
+      const active = sort.key === c.key;
+      const cls = ["sortable", c.num ? "num" : "", active ? "sorted" : "", active && sort.dir === "asc" ? "asc" : ""].filter(Boolean).join(" ");
+      return '<th class="' + cls + '" data-of-table="' + table + '" data-sort="' + escapeHtml(c.key) + '"' + (c.title ? ' title="' + escapeHtml(c.title) + '"' : "") + ">" + escapeHtml(c.label) + "</th>";
+    }).join("");
+  }
+
+  function ofTickerTable(d) {
+    const cols = [
+      { key: "ticker", label: "Ticker" },
+      { key: "price", label: "Price", num: true },
+      { key: "callVolume", label: "Call vol", num: true },
+      { key: "putVolume", label: "Put vol", num: true },
+      { key: "callVolumeVsAvg", label: "Call vol vs avg", num: true, title: "Today's call volume divided by the average of previous stored trading days" },
+      { key: "pcVolumeRatio", label: "P/C vol", num: true, title: "Put volume / call volume" },
+      { key: "callOI", label: "Call OI", num: true },
+      { key: "putOI", label: "Put OI", num: true },
+      { key: "pcOIRatio", label: "P/C OI", num: true },
+      { key: "volumeOIRatio", label: "Vol/OI", num: true },
+      { key: "avgIV", label: "Avg IV", num: true },
+      { key: "callPremium", label: "Call premium", num: true },
+      { key: "putPremium", label: "Put premium", num: true },
+      { key: "totalVolume", label: "Total vol", num: true },
+    ];
+    const mag7 = new Set(["AAPL", "MSFT", "GOOGL", "AMZN", "META", "NVDA", "TSLA"]);
+    const rows = ofSort((d.tickers || []).filter((r) => !r.error), state.sort.oflowTickers);
+    const body = rows.map((r) => {
+      const vs = toNum(r.callVolumeVsAvg);
+      const pc = toNum(r.pcVolumeRatio);
+      const pcCls = Number.isFinite(pc) ? (pc > 1 ? "side-put" : "side-call") : "";
+      const vsTitle = r.baselineDays ? r.baselineDays + " prior day(s), avg " + ofInt(r.callVolumeAvg) : "baseline builds from the next trading day";
+      const sel = state.oflow.ticker === r.ticker ? " of-sel" : "";
+      return '<tr class="of-row' + sel + '" data-of-ticker="' + escapeHtml(r.ticker) + '" title="Click to filter unusual contracts to ' + escapeHtml(r.ticker) + '">'
+        + "<td>" + tickerQuoteLink(r.ticker, r.exchange) + (mag7.has(r.ticker) ? ' <span class="chip of-mag">Mag 7</span>' : "") + "</td>"
+        + '<td class="num">' + ofPx(r.price) + "</td>"
+        + '<td class="num side-call">' + ofInt(r.callVolume) + "</td>"
+        + '<td class="num side-put">' + ofInt(r.putVolume) + "</td>"
+        + '<td class="num' + (Number.isFinite(vs) && vs >= 1.5 ? " of-hot" : "") + '" title="' + escapeHtml(vsTitle) + '">' + (Number.isFinite(vs) ? vs.toFixed(2) + "x" : "—") + "</td>"
+        + '<td class="num ' + pcCls + '">' + ofRatio(r.pcVolumeRatio) + "</td>"
+        + '<td class="num">' + ofInt(r.callOI) + "</td>"
+        + '<td class="num">' + ofInt(r.putOI) + "</td>"
+        + '<td class="num">' + ofRatio(r.pcOIRatio) + "</td>"
+        + '<td class="num">' + ofRatio(r.volumeOIRatio) + "</td>"
+        + '<td class="num">' + (Number.isFinite(toNum(r.avgIV)) ? Math.round(toNum(r.avgIV) * 100) + "%" : "—") + "</td>"
+        + '<td class="num">' + ofMoney(r.callPremium) + "</td>"
+        + '<td class="num">' + ofMoney(r.putPremium) + "</td>"
+        + '<td class="num">' + ofInt(r.totalVolume) + "</td>"
+        + "</tr>";
+    }).join("");
+    return '<div class="fp-table-wrap"><table class="data static-rows of-table"><thead><tr>' + ofTh(cols, state.sort.oflowTickers, "tickers") + "</tr></thead><tbody>" + body + "</tbody></table></div>";
+  }
+
+  function ofUnusualTable(d) {
+    const cols = [
+      { key: "ticker", label: "Ticker" },
+      { key: "type", label: "C/P" },
+      { key: "strike", label: "Strike", num: true },
+      { key: "expiry", label: "Expiry" },
+      { key: "otmPct", label: "OTM %", num: true, title: "Positive = out of the money, negative = in the money" },
+      { key: "volume", label: "Volume", num: true },
+      { key: "openInterest", label: "OI", num: true },
+      { key: "volOI", label: "Vol/OI", num: true },
+      { key: "last", label: "Last", num: true },
+      { key: "bid", label: "Bid", num: true },
+      { key: "ask", label: "Ask", num: true },
+      { key: "premium", label: "Est. premium", num: true },
+      { key: "nearer", label: "Side" },
+      { key: "iv", label: "IV", num: true },
+    ];
+    const f = state.oflow;
+    let list = (d.unusual || []).filter((c) => (f.type === "all" || c.type === f.type) && (!f.ticker || c.ticker === f.ticker));
+    list = ofSort(list, state.sort.oflowUnusual).slice(0, 75);
+    const body = list.map((c) => {
+      const isCall = c.type === "call";
+      const sideCls = c.nearer === "ask" ? (isCall ? "side-call" : "side-put") : c.nearer === "bid" ? (isCall ? "side-put" : "side-call") : "";
+      const otm = toNum(c.otmPct);
+      const otmTxt = !Number.isFinite(otm) ? "—" : (otm >= 0 ? otm.toFixed(1) + "%" : otm.toFixed(1) + "% (ITM)");
+      const voi = Number.isFinite(toNum(c.volOI)) ? toNum(c.volOI).toFixed(1) + "x" : (c.openInterest === 0 ? "new" : "—");
+      return "<tr>"
+        + "<td>" + tickerQuoteLink(c.ticker, c.exchange) + "</td>"
+        + '<td><span class="chip ' + (isCall ? "of-call" : "of-put") + '">' + (isCall ? "CALL" : "PUT") + "</span></td>"
+        + '<td class="num">' + escapeHtml(dash(c.strike)) + "</td>"
+        + "<td>" + ofExpiry(c.expiry) + "</td>"
+        + '<td class="num">' + otmTxt + "</td>"
+        + '<td class="num">' + ofInt(c.volume) + "</td>"
+        + '<td class="num">' + ofInt(c.openInterest) + "</td>"
+        + '<td class="num">' + voi + "</td>"
+        + '<td class="num">' + ofPx(c.last) + "</td>"
+        + '<td class="num">' + ofPx(c.bid) + "</td>"
+        + '<td class="num">' + ofPx(c.ask) + "</td>"
+        + '<td class="num">' + ofMoney(c.premium) + "</td>"
+        + '<td class="' + sideCls + '">' + escapeHtml(c.read || "unknown") + "</td>"
+        + '<td class="num">' + (Number.isFinite(toNum(c.iv)) ? Math.round(toNum(c.iv) * 100) + "%" : "—") + "</td>"
+        + "</tr>";
+    }).join("") || '<tr><td colspan="' + cols.length + '" class="empty">No unusual contracts match this filter.</td></tr>';
+    return '<div class="fp-table-wrap"><table class="data static-rows of-table"><thead><tr>' + ofTh(cols, state.sort.oflowUnusual, "unusual") + "</tr></thead><tbody>" + body + "</tbody></table></div>";
+  }
+
+  function renderOptionsFlow() {
+    const d = state.optionsFlow;
+    const err = state.optionsFlowErr;
+    const ws = workspace();
+    const head = '<div><h1 class="page-head">Options Flow <span class="pill snap">SNAPSHOT</span></h1>'
+      + '<p class="page-lead">Unusual Whales-style options activity for the Mag 7 plus your Webull "Options" watchlist: call and put volume, open interest, put/call ratios, and unusual contracts where volume is bigger than open interest. Free Yahoo Finance chain data; a snapshot, not a live tape. Tickers open on Webull.</p></div>';
+    if (!d) {
+      ws.innerHTML = '<div class="stack" style="max-width:1400px">' + head + '<div class="empty">' + (err ? "Could not load options flow: " + escapeHtml(err) : "Loading options flow…") + "</div></div>";
+      if (!err) loadOptionsFlow().then(() => { if (state.tab === "flow") render(); });
+      return;
+    }
+    const t = d.totals || {};
+    const okN = (d.tickers || []).filter((r) => !r.error).length;
+    const card = (k, v, cls, dd) => '<div class="score-card"><div class="k">' + k + '</div><div class="v ' + cls + '">' + v + '</div><div class="d">' + dd + "</div></div>";
+    const cards = '<div class="score-grid">'
+      + card("Last updated", escapeHtml(d.asOfET || "—"), "", err ? "refresh failed: " + escapeHtml(err) : "built from Yahoo Finance chains")
+      + card("Call volume", ofInt(t.callVolume), "side-call", okN + " tickers")
+      + card("Put volume", ofInt(t.putVolume), "side-put", "P/C volume " + ofRatio(t.pcVolumeRatio))
+      + card("Unusual contracts", ofInt(t.unusualCount), "", "volume &gt; OI and volume ≥ 500")
+      + "</div>";
+    const stamp = "Updated " + escapeHtml(d.asOfET || "—");
+    const tickersPanel = '<section class="panel"><div class="panel-head"><h2>By ticker</h2><span class="panel-updated">' + stamp + "</span></div>"
+      + '<div class="panel-note">Click a column to sort, click a row to filter the unusual list below. "Call vol vs avg" compares today\'s call volume with the average of previous stored trading days' + (d.baselineDaysAvailable ? " (" + d.baselineDaysAvailable + " so far)" : " (no prior days yet; it fills in from the next trading day)") + ". Volume counts only contracts that traded today.</div>"
+      + ofTickerTable(d) + "</section>";
+    const f = state.oflow;
+    const typeBtn = (k, lbl) => '<button type="button" class="btn sm' + (f.type === k ? " primary" : "") + '" data-of-type="' + k + '">' + lbl + "</button>";
+    const unusualPanel = '<section class="panel"><div class="panel-head"><h2>Top unusual contracts</h2><span class="panel-updated">' + stamp + "</span></div>"
+      + '<div class="of-tools">' + typeBtn("all", "All") + typeBtn("call", "Calls") + typeBtn("put", "Puts") + (f.ticker ? '<button type="button" class="btn sm" data-of-clear="1">Ticker: ' + escapeHtml(f.ticker) + " ✕</button>" : "") + "</div>"
+      + '<div class="panel-note">Unusual = contract volume above its open interest, with at least 500 contracts. Est. premium = volume × mid price × 100. Side: last trade near the ask means buyers were aggressive (bullish for calls, bearish for puts); near the bid means sellers were aggressive. Based on the last trade only, so treat it as a hint.</div>'
+      + ofUnusualTable(d) + "</section>";
+    const errs = (d.errors || []).length ? '<p class="panel-note">No data this run for: ' + escapeHtml(d.errors.map((e) => e.ticker).join(", ")) + "</p>" : "";
+    const limits = '<p class="page-lead fp-disclaimer">Limits: Yahoo quotes can be delayed about 15 minutes; open interest updates once a day (overnight); chains cover the nearest 4 expirations within 45 days. Not financial advice.</p>';
+    const scrollTop = ws.scrollTop;
+    ws.innerHTML = '<div class="stack" style="max-width:1400px">' + head + cards + tickersPanel + unusualPanel + errs + limits + "</div>";
+    ws.scrollTop = scrollTop;
+
+    ws.querySelectorAll("th[data-of-table]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const sort = el.getAttribute("data-of-table") === "tickers" ? state.sort.oflowTickers : state.sort.oflowUnusual;
+        const key = el.getAttribute("data-sort");
+        if (sort.key === key) sort.dir = sort.dir === "asc" ? "desc" : "asc";
+        else { sort.key = key; sort.dir = ["ticker", "type", "expiry"].includes(key) ? "asc" : "desc"; }
+        renderOptionsFlow();
+      });
+    });
+    ws.querySelectorAll("tr[data-of-ticker]").forEach((tr) => {
+      tr.addEventListener("click", (ev) => {
+        if (ev.target.closest("a")) return;
+        const tk = tr.getAttribute("data-of-ticker");
+        f.ticker = f.ticker === tk ? "" : tk;
+        renderOptionsFlow();
+      });
+    });
+    ws.querySelectorAll("[data-of-type]").forEach((b) => b.addEventListener("click", () => { f.type = b.getAttribute("data-of-type"); renderOptionsFlow(); }));
+    ws.querySelectorAll("[data-of-clear]").forEach((b) => b.addEventListener("click", () => { f.ticker = ""; renderOptionsFlow(); }));
+  }
+
   function render() {
     parseHash();
     renderNav();
@@ -2186,6 +2410,7 @@
     else if (state.tab === "pillars") renderFivePillars();
     else if (state.tab === "lowfloat") renderLowFloat();
     else if (state.tab === "results") renderResults();
+    else if (state.tab === "flow") renderOptionsFlow();
     else renderOverview();
     if (state.selectedId) renderDrawer(state.selectedId);
     else {
