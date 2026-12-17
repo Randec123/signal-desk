@@ -1,6 +1,6 @@
 {
-  "asOfET": "8:10 AM ET, Dec 17, 2026",
-  "asOfISO": "2026-12-17T08:10:16.698225-05:00",
+  "asOfET": "8:37 AM ET, Dec 17, 2026",
+  "asOfISO": "2026-12-17T08:37:01.872011-05:00",
   "session": "premarket",
   "sessionDate": "2026-12-17",
   "priorCloseET": "4:00 PM ET, Dec 16, 2026",
@@ -76,43 +76,40 @@
   },
   "notes": [
     "Demand, relative volume, price, and float follow the thresholds spoken in the video. News is a yes/no pillar there; a headline counts here if it was published after the prior regular-session close.",
-    "The $1.50–$6 small-account price mention at 6:25 is a preference, not a hard gate. Names in that band are tagged.",
-    "When a 50-day Yahoo volume average is unavailable, RVOL falls back to Finviz average volume (typically about 3 months) and is labeled finviz-avg.",
+    "Demand uses the extended-hours last price versus the prior regular-session close in premarket and after hours.",
+    "When a 50-day Yahoo volume average is unavailable, RVOL falls back to Finviz average volume and is labeled finviz-avg.",
     "In premarket, RVOL is premarket volume divided by the 50-day full-day average, so it often reads low before the cash open.",
-    "A 4-out-of-5 near miss is listed separately. In the video, several trades were taken at 4/5 with no news catalyst.",
+    "This snapshot was written by the 3-of-5 alert scanner. A 3-out-of-5 watch list is in meets3.",
     "Move stage: Day 1 means the prior regular session was not up more than 10% and did not gap up more than 10%. Day 2 and Day 3 count one or two consecutive prior big-up days; three or more is Day 4+ extended. Premarket and after-hours use completed regular-session history only.",
     "Reverse split: a Yahoo split event in the last 12 months with a larger denominator than numerator (for example 1:10). The most recent ratio and date are shown; names without one are tagged No recent R/S.",
     "Daily 200 SMA: the 200-day average of completed regular-session closes. The level and percent distance above or below the last price are shown; names with fewer than 200 daily bars are tagged n/a.",
     "Closest daily resistance: the nearest confirmed prior daily swing high (5-bar pivot) above the last price over the past year, falling back to the 52-week high. If price is at or above all of those, the tag is At highs / none above."
   ],
-  "universeCount": 418,
-  "meets5": [],
-  "nearMiss": [
+  "universeCount": 350,
+  "meets5": [
     {
       "ticker": "OCC",
       "name": "Optical Cable Corp",
-      "price": 10.56,
-      "changePct": 31.18,
-      "volume": 159252,
-      "avgVolume50d": 116886,
-      "rvol": 1.36,
-      "rvolSource": "yahoo-50d",
+      "price": 11.43,
+      "changePct": 41.99,
+      "volume": 1026342,
+      "avgVolume50d": 123682,
+      "rvol": 8.3,
+      "rvolSource": "yahoo-50d-cache",
       "floatMillion": 5.93,
       "session": "premarket",
-      "exchange": "NasdaqGM",
+      "exchange": null,
       "country": "USA",
       "smallAccountPrice": false,
       "pillars": {
         "demand": true,
-        "rvol": false,
+        "rvol": true,
         "news": true,
         "price": true,
         "float": true
       },
-      "passed": 4,
-      "failed": [
-        "rvol"
-      ],
+      "passed": 5,
+      "failed": [],
       "news": {
         "headline": "OPTICAL CABLE CORPORATION REPORTS FOURTH QUARTER AND FISCAL YEAR 2026 FINANCIAL RESULTS",
         "url": "https://finance.yahoo.com/markets/stocks/articles/optical-cable-corporation-reports-fourth-130000430.html?.tsrc=rss",
@@ -120,6 +117,7 @@
         "timeET": "8:00 AM ET",
         "timeISO": "2026-12-17T08:00:00-05:00"
       },
+      "sessionLabel": "premarket",
       "stage": {
         "dayCount": 2,
         "label": "Day 2 continuation",
@@ -139,27 +137,27 @@
         "value": 12.8599,
         "above": false,
         "relation": "below",
-        "distancePct": -17.88,
+        "distancePct": -11.12,
         "barsUsed": 200,
         "period": 200,
         "asOf": "2026-12-16",
-        "label": "Below 200 SMA $12.86 (-17.9%)",
-        "shortLabel": "200 $12.86 -17.9%",
-        "basis": "Daily 200-day SMA of completed regular-session closes from Mar 4, 2026 through Dec 16, 2026 ($12.86). Last price $10.56 is below the level by -17.9%.",
+        "label": "Below 200 SMA $12.86 (-11.1%)",
+        "shortLabel": "200 $12.86 -11.1%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Mar 4, 2026 through Dec 16, 2026 ($12.86). Last price $11.43 is below the level by -11.1%.",
         "source": "yahoo-chart-daily"
       },
       "resistance": {
         "available": true,
         "kind": "swing-high",
-        "value": 10.56,
-        "date": "2026-03-26",
-        "dateLabel": "Mar 26",
-        "distancePct": 0.0,
+        "value": 13.34,
+        "date": "2026-05-14",
+        "dateLabel": "May 14",
+        "distancePct": 16.71,
         "yearHigh": 27.98,
         "yearHighDate": "2026-06-11",
-        "label": "Res $10.56 (Mar 26, +0.0%)",
-        "shortLabel": "Res $10.56 +0.0%",
-        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $10.56, from the past year: $10.56 on Mar 26 (+0.0% away).",
+        "label": "Res $13.34 (May 14, +16.7%)",
+        "shortLabel": "Res $13.34 +16.7%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $11.43, from the past year: $13.34 on May 14 (+16.7% away).",
         "source": "yahoo-chart-daily"
       },
       "reverseSplit": {
@@ -175,19 +173,21 @@
         "basis": "No reverse split in the 12 months through Dec 17, 2026.",
         "source": "yahoo-chart-splits"
       }
-    },
+    }
+  ],
+  "nearMiss": [
     {
       "ticker": "AMIX",
       "name": "Autonomix Medical Inc",
-      "price": 1.27,
-      "changePct": 21.53,
-      "volume": 12755545,
+      "price": 1.2392,
+      "changePct": 18.58,
+      "volume": 13377817,
       "avgVolume50d": 1589336,
-      "rvol": 8.03,
-      "rvolSource": "yahoo-50d",
+      "rvol": 8.42,
+      "rvolSource": "yahoo-50d-cache",
       "floatMillion": 1.92,
       "session": "premarket",
-      "exchange": "NasdaqCM",
+      "exchange": null,
       "country": "USA",
       "smallAccountPrice": false,
       "pillars": {
@@ -208,6 +208,7 @@
         "timeET": "7:00 PM ET",
         "timeISO": "2026-12-16T19:00:00-05:00"
       },
+      "sessionLabel": "premarket",
       "stage": {
         "dayCount": 1,
         "label": "Day 1 move",
@@ -242,12 +243,12 @@
         "value": 3.3,
         "date": "2026-11-10",
         "dateLabel": "Nov 10",
-        "distancePct": 159.84,
+        "distancePct": 166.3,
         "yearHigh": 6.29,
         "yearHighDate": "2026-08-27",
-        "label": "Res $3.30 (Nov 10, +159.8%)",
-        "shortLabel": "Res $3.30 +159.8%",
-        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $1.27, from the past year: $3.30 on Nov 10 (+159.8% away).",
+        "label": "Res $3.30 (Nov 10, +166.3%)",
+        "shortLabel": "Res $3.30 +166.3%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $1.24, from the past year: $3.30 on Nov 10 (+166.3% away).",
         "source": "yahoo-chart-daily"
       },
       "reverseSplit": {
@@ -265,17 +266,1012 @@
       }
     },
     {
-      "ticker": "BNAI",
-      "name": "Brand Engagement Network Inc",
-      "price": 15.9399,
-      "changePct": 10.01,
-      "volume": 222341,
-      "avgVolume50d": 2516950,
-      "rvol": 0.09,
-      "rvolSource": "yahoo-50d",
-      "floatMillion": 5.22,
+      "ticker": "PPCB",
+      "name": "Propanc Biopharma Inc",
+      "price": 4.2173,
+      "changePct": 16.18,
+      "volume": 1699376,
+      "avgVolume50d": 35150,
+      "rvol": 48.35,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": 0.71,
       "session": "premarket",
-      "exchange": "NasdaqCM",
+      "exchange": null,
+      "country": "Australia",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": true,
+        "news": false,
+        "price": true,
+        "float": true
+      },
+      "passed": 4,
+      "failed": [
+        "news"
+      ],
+      "news": {
+        "headline": "Propanc Biopharma Advances PPC-001 Toward Phase 1b First-In-Human Study and Reports Fiscal Q1 2027 Results",
+        "url": "https://finance.yahoo.com/healthcare/articles/propanc-biopharma-advances-ppc-001-133000685.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "8:30 AM ET",
+        "timeISO": "2026-11-30T08:30:00-05:00"
+      },
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 16 -0.8%, gap -7.9% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-16",
+            "changePct": -0.82,
+            "gapPct": -7.92,
+            "qualifies": false
+          }
+        ]
+      },
+      "sma200": {
+        "available": false,
+        "value": null,
+        "above": null,
+        "relation": null,
+        "distancePct": null,
+        "barsUsed": 75,
+        "period": 200,
+        "asOf": "2026-12-16",
+        "label": "200 SMA n/a",
+        "shortLabel": "200 n/a",
+        "basis": "Only 75 completed daily bars on the current price scale (since Sep 1, 2026, after a large reverse-split or unadjusted data gap); 200 are required.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "52-week-high",
+        "value": 12.75,
+        "date": "2026-09-01",
+        "dateLabel": "Sep 1",
+        "distancePct": 202.33,
+        "yearHigh": 12.75,
+        "yearHighDate": "2026-09-01",
+        "label": "Res $12.75 (high since Sep 1, +202.3%)",
+        "shortLabel": "Res $12.75 +202.3%",
+        "basis": "No confirmed daily swing high in the past year stands above last price $4.22. Fallback is the high since Sep 1: $12.75 on Sep 1 (+202.3% away).",
+        "source": "yahoo-chart-daily"
+      },
+      "reverseSplit": {
+        "recent": true,
+        "label": "R/S 1:10 on Oct 26",
+        "shortLabel": "R/S 1:10",
+        "ratio": "1:10",
+        "numerator": 1,
+        "denominator": 10,
+        "date": "2026-10-26",
+        "dateLabel": "Oct 26",
+        "windowMonths": 12,
+        "basis": "Most recent reverse split in the past 12 months: 1:10 on Oct 26. 1 earlier reverse split in the same window.",
+        "source": "yahoo-chart-splits"
+      }
+    }
+  ],
+  "meets3": [
+    {
+      "ticker": "WIMI",
+      "name": "Wimi Hologram Cloud Inc",
+      "price": 1.66,
+      "changePct": 316.04,
+      "volume": 119492855,
+      "avgVolume50d": 163116,
+      "rvol": 732.56,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "premarket",
+      "exchange": null,
+      "country": "China",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": true,
+        "news": false,
+        "price": false,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "news",
+        "price"
+      ],
+      "news": {
+        "headline": "WiMi Researches Quantum Computing Simulation Model Based on Hybrid Parallel Architecture",
+        "url": "https://finance.yahoo.com/technology/ai/articles/wimi-researches-quantum-computing-simulation-152500052.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "11:25 AM ET",
+        "timeISO": "2026-09-30T11:25:00-04:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 16 -8.5%, gap -1.1% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-16",
+            "changePct": -8.49,
+            "gapPct": -1.15,
+            "qualifies": false
+          }
+        ]
+      },
+      "sma200": {
+        "available": true,
+        "value": 1.2378,
+        "above": true,
+        "relation": "above",
+        "distancePct": 34.11,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-16",
+        "label": "Above 200 SMA $1.24 (+34.1%)",
+        "shortLabel": "200 $1.24 +34.1%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Mar 4, 2026 through Dec 16, 2026 ($1.24). Last price $1.66 is above the level by +34.1%.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 1.72,
+        "date": "2026-06-17",
+        "dateLabel": "Jun 17",
+        "distancePct": 3.61,
+        "yearHigh": 3.07,
+        "yearHighDate": "2025-12-22",
+        "label": "Res $1.72 (Jun 17, +3.6%)",
+        "shortLabel": "Res $1.72 +3.6%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $1.66, from the past year: $1.72 on Jun 17 (+3.6% away).",
+        "source": "yahoo-chart-daily"
+      },
+      "reverseSplit": {
+        "recent": false,
+        "label": "No recent R/S",
+        "shortLabel": "No R/S",
+        "ratio": null,
+        "numerator": null,
+        "denominator": null,
+        "date": null,
+        "dateLabel": null,
+        "windowMonths": 12,
+        "basis": "No reverse split in the 12 months through Dec 17, 2026.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "IMCC",
+      "name": "IM Cannabis Corp",
+      "price": 0.633,
+      "changePct": 73.14,
+      "volume": 73500706,
+      "avgVolume50d": 462819,
+      "rvol": 158.81,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "premarket",
+      "exchange": null,
+      "country": "Israel",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": true,
+        "news": true,
+        "price": false,
+        "float": false
+      },
+      "passed": 3,
+      "failed": [
+        "price",
+        "float"
+      ],
+      "news": {
+        "headline": "IM Cannabis Enters Licensing Agreement with StickIt Technologies Inc. for Patented Plant-Extract Delivery Technology",
+        "url": "https://finance.yahoo.com/healthcare/articles/im-cannabis-enters-licensing-agreement-120700494.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "7:07 AM ET",
+        "timeISO": "2026-12-17T07:07:00-05:00"
+      },
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 16 +3.1%, gap -11.3% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-16",
+            "changePct": 3.1,
+            "gapPct": -11.27,
+            "qualifies": false
+          }
+        ]
+      },
+      "sma200": {
+        "available": false,
+        "value": null,
+        "above": null,
+        "relation": null,
+        "distancePct": null,
+        "barsUsed": 39,
+        "period": 200,
+        "asOf": "2026-12-16",
+        "label": "200 SMA n/a",
+        "shortLabel": "200 n/a",
+        "basis": "Only 39 completed daily bars on the current price scale (since Oct 22, 2026, after a large reverse-split or unadjusted data gap); 200 are required.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 2.031,
+        "date": "2026-11-20",
+        "dateLabel": "Nov 20",
+        "distancePct": 220.85,
+        "yearHigh": 3.465,
+        "yearHighDate": "2026-10-22",
+        "label": "Res $2.03 (Nov 20, +220.9%)",
+        "shortLabel": "Res $2.03 +220.9%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $0.633, from the past year: $2.03 on Nov 20 (+220.9% away).",
+        "source": "yahoo-chart-daily"
+      },
+      "reverseSplit": {
+        "recent": true,
+        "label": "R/S 1:3 on Nov 23",
+        "shortLabel": "R/S 1:3",
+        "ratio": "1:3",
+        "numerator": 1,
+        "denominator": 3,
+        "date": "2026-11-23",
+        "dateLabel": "Nov 23",
+        "windowMonths": 12,
+        "basis": "Most recent reverse split in the past 12 months: 1:3 on Nov 23. 1 earlier reverse split in the same window.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "LVWR",
+      "name": "LiveWire Group Inc",
+      "price": 0.2287,
+      "changePct": 56.32,
+      "volume": 134551914,
+      "avgVolume50d": 3524190,
+      "rvol": 38.18,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "premarket",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": true,
+        "news": false,
+        "price": false,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "news",
+        "price"
+      ],
+      "news": {
+        "headline": "LVWR Stock Alert: What to Know as Harley-Davidson’s LiveWire Files for Bankruptcy",
+        "url": "https://www.barchart.com/story/news/9245820/lvwr-stock-alert-what-to-know-as-harley-davidsons-livewire-files-for-bankruptcy?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "11:15 AM ET",
+        "timeISO": "2026-12-11T11:15:36-05:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 16 -24.4%, gap +1.0% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-16",
+            "changePct": -24.35,
+            "gapPct": 1.04,
+            "qualifies": false
+          }
+        ]
+      },
+      "sma200": {
+        "available": true,
+        "value": 1.3375,
+        "above": false,
+        "relation": "below",
+        "distancePct": -82.9,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-16",
+        "label": "Below 200 SMA $1.34 (-82.9%)",
+        "shortLabel": "200 $1.34 -82.9%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Mar 4, 2026 through Dec 16, 2026 ($1.34). Last price $0.229 is below the level by -82.9%.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 1.275,
+        "date": "2026-06-17",
+        "dateLabel": "Jun 17",
+        "distancePct": 457.5,
+        "yearHigh": 4.955,
+        "yearHighDate": "2025-12-18",
+        "label": "Res $1.27 (Jun 17, +457.5%)",
+        "shortLabel": "Res $1.27 +457.5%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $0.229, from the past year: $1.27 on Jun 17 (+457.5% away).",
+        "source": "yahoo-chart-daily"
+      },
+      "reverseSplit": {
+        "recent": false,
+        "label": "No recent R/S",
+        "shortLabel": "No R/S",
+        "ratio": null,
+        "numerator": null,
+        "denominator": null,
+        "date": null,
+        "dateLabel": null,
+        "windowMonths": 12,
+        "basis": "No reverse split in the 12 months through Dec 17, 2026.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "XPON",
+      "name": "Expion Energy Inc",
+      "price": 1.27,
+      "changePct": 27.0,
+      "volume": 6708910,
+      "avgVolume50d": 18892,
+      "rvol": 355.12,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": 0.66,
+      "session": "premarket",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": true,
+        "news": false,
+        "price": false,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "news",
+        "price"
+      ],
+      "news": {
+        "headline": "Expion Energy to Assume Operatorship of Its Eastern Louisiana Deep Gas Prospect",
+        "url": "https://finance.yahoo.com/energy/articles/expion-energy-assume-operatorship-eastern-130000674.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "8:00 AM ET",
+        "timeISO": "2026-12-16T08:00:00-05:00"
+      },
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 16 -31.5%, gap -17.8% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-16",
+            "changePct": -31.51,
+            "gapPct": -17.81,
+            "qualifies": false
+          }
+        ]
+      },
+      "sma200": {
+        "available": false,
+        "value": null,
+        "above": null,
+        "relation": null,
+        "distancePct": null,
+        "barsUsed": 51,
+        "period": 200,
+        "asOf": "2026-12-16",
+        "label": "200 SMA n/a",
+        "shortLabel": "200 n/a",
+        "basis": "Only 51 completed daily bars on the current price scale (since Oct 6, 2026, after a large reverse-split or unadjusted data gap); 200 are required.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 4.23,
+        "date": "2026-10-29",
+        "dateLabel": "Oct 29",
+        "distancePct": 233.07,
+        "yearHigh": 4.68,
+        "yearHighDate": "2026-10-06",
+        "label": "Res $4.23 (Oct 29, +233.1%)",
+        "shortLabel": "Res $4.23 +233.1%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $1.27, from the past year: $4.23 on Oct 29 (+233.1% away).",
+        "source": "yahoo-chart-daily"
+      },
+      "reverseSplit": {
+        "recent": true,
+        "label": "R/S 1:12 on Jul 21",
+        "shortLabel": "R/S 1:12",
+        "ratio": "1:12",
+        "numerator": 1,
+        "denominator": 12,
+        "date": "2026-07-21",
+        "dateLabel": "Jul 21",
+        "windowMonths": 12,
+        "basis": "Most recent reverse split in the past 12 months: 1:12 on Jul 21.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "RETO",
+      "name": "ReTo Eco-Solutions Inc",
+      "price": 0.145,
+      "changePct": 18.85,
+      "volume": 139659957,
+      "avgVolume50d": 2786376,
+      "rvol": 50.12,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "premarket",
+      "exchange": null,
+      "country": "China",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": true,
+        "news": true,
+        "price": false,
+        "float": false
+      },
+      "passed": 3,
+      "failed": [
+        "price",
+        "float"
+      ],
+      "news": {
+        "headline": "ReTo Eco-Solutions, Inc. Announces Share Consolidation",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/reto-eco-solutions-inc-announces-133000768.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "8:30 AM ET",
+        "timeISO": "2026-12-17T08:30:00-05:00"
+      },
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 16 -21.3%, gap -5.8% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-16",
+            "changePct": -21.29,
+            "gapPct": -5.81,
+            "qualifies": false
+          }
+        ]
+      },
+      "sma200": {
+        "available": false,
+        "value": null,
+        "above": null,
+        "relation": null,
+        "distancePct": null,
+        "barsUsed": 8,
+        "period": 200,
+        "asOf": "2026-12-16",
+        "label": "200 SMA n/a",
+        "shortLabel": "200 n/a",
+        "basis": "Only 8 completed daily bars on the current price scale (since Dec 7, 2026, after a large reverse-split or unadjusted data gap); 200 are required.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "52-week-high",
+        "value": 0.228,
+        "date": "2026-12-07",
+        "dateLabel": "Dec 7",
+        "distancePct": 57.24,
+        "yearHigh": 0.228,
+        "yearHighDate": "2026-12-07",
+        "label": "Res $0.228 (high since Dec 7, +57.2%)",
+        "shortLabel": "Res $0.228 +57.2%",
+        "basis": "No confirmed daily swing high in the past year stands above last price $0.145. Fallback is the high since Dec 7: $0.228 on Dec 7 (+57.2% away).",
+        "source": "yahoo-chart-daily"
+      },
+      "reverseSplit": {
+        "recent": true,
+        "label": "R/S 1:8 on Nov 2",
+        "shortLabel": "R/S 1:8",
+        "ratio": "1:8",
+        "numerator": 1,
+        "denominator": 8,
+        "date": "2026-11-02",
+        "dateLabel": "Nov 2",
+        "windowMonths": 12,
+        "basis": "Most recent reverse split in the past 12 months: 1:8 on Nov 2. 2 earlier reverse splits in the same window.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "MIRA",
+      "name": "Mira Pharmaceuticals Inc",
+      "price": 0.1279,
+      "changePct": 17.34,
+      "volume": 29938810,
+      "avgVolume50d": 437682,
+      "rvol": 68.4,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "premarket",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": true,
+        "news": true,
+        "price": false,
+        "float": false
+      },
+      "passed": 3,
+      "failed": [
+        "price",
+        "float"
+      ],
+      "news": {
+        "headline": "MIRA Pharmaceuticals Reports Favorable Human Blood Stability and Metabolism Results for SKNY-1, Its Oral Obesity Drug Candidate",
+        "url": "https://finance.yahoo.com/healthcare/articles/mira-pharmaceuticals-reports-favorable-human-130000641.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "8:00 AM ET",
+        "timeISO": "2026-12-17T08:00:00-05:00"
+      },
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 16 -16.8%, gap -3.8% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-16",
+            "changePct": -16.79,
+            "gapPct": -3.82,
+            "qualifies": false
+          }
+        ]
+      },
+      "sma200": {
+        "available": true,
+        "value": 0.8181,
+        "above": false,
+        "relation": "below",
+        "distancePct": -84.37,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-16",
+        "label": "Below 200 SMA $0.818 (-84.4%)",
+        "shortLabel": "200 $0.818 -84.4%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Mar 4, 2026 through Dec 16, 2026 ($0.818). Last price $0.128 is below the level by -84.4%.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 0.665,
+        "date": "2026-11-16",
+        "dateLabel": "Nov 16",
+        "distancePct": 419.94,
+        "yearHigh": 1.69,
+        "yearHighDate": "2025-12-19",
+        "label": "Res $0.665 (Nov 16, +419.9%)",
+        "shortLabel": "Res $0.665 +419.9%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $0.128, from the past year: $0.665 on Nov 16 (+419.9% away).",
+        "source": "yahoo-chart-daily"
+      },
+      "reverseSplit": {
+        "recent": false,
+        "label": "No recent R/S",
+        "shortLabel": "No R/S",
+        "ratio": null,
+        "numerator": null,
+        "denominator": null,
+        "date": null,
+        "dateLabel": null,
+        "windowMonths": 12,
+        "basis": "No reverse split in the 12 months through Dec 17, 2026.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "MLGO",
+      "name": "MicroAlgo Inc",
+      "price": 1.68,
+      "changePct": 13.28,
+      "volume": 298140,
+      "avgVolume50d": 39728,
+      "rvol": 7.5,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "premarket",
+      "exchange": null,
+      "country": "China",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": true,
+        "news": false,
+        "price": false,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "news",
+        "price"
+      ],
+      "news": {
+        "headline": "MicroAlgo Announces Substantial Increase of 143.5% in Net Profit for 2025",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/microalgo-announces-substantial-increase-143-130000577.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "9:00 AM ET",
+        "timeISO": "2026-04-01T09:00:00-04:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 16 -5.8%, gap +0.9% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-16",
+            "changePct": -5.84,
+            "gapPct": 0.95,
+            "qualifies": false
+          }
+        ]
+      },
+      "sma200": {
+        "available": true,
+        "value": 3.6219,
+        "above": false,
+        "relation": "below",
+        "distancePct": -53.62,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-16",
+        "label": "Below 200 SMA $3.62 (-53.6%)",
+        "shortLabel": "200 $3.62 -53.6%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Mar 4, 2026 through Dec 16, 2026 ($3.62). Last price $1.68 is below the level by -53.6%.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 2.5,
+        "date": "2026-12-03",
+        "dateLabel": "Dec 3",
+        "distancePct": 48.81,
+        "yearHigh": 7.052,
+        "yearHighDate": "2025-12-22",
+        "label": "Res $2.50 (Dec 3, +48.8%)",
+        "shortLabel": "Res $2.50 +48.8%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $1.68, from the past year: $2.50 on Dec 3 (+48.8% away).",
+        "source": "yahoo-chart-daily"
+      },
+      "reverseSplit": {
+        "recent": false,
+        "label": "No recent R/S",
+        "shortLabel": "No R/S",
+        "ratio": null,
+        "numerator": null,
+        "denominator": null,
+        "date": null,
+        "dateLabel": null,
+        "windowMonths": 12,
+        "basis": "No reverse split in the 12 months through Dec 17, 2026.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "RDHL",
+      "name": "Redhill Biopharma Ltd ADR",
+      "price": 0.4169,
+      "changePct": 12.68,
+      "volume": 1104130,
+      "avgVolume50d": 425252,
+      "rvol": 2.6,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": 7.9,
+      "session": "premarket",
+      "exchange": null,
+      "country": "Israel",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": true,
+        "price": false,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "price"
+      ],
+      "news": {
+        "headline": "RedHill Biopharma Announces Positive Nipah Virus Study Results for Opaganib",
+        "url": "https://finance.yahoo.com/healthcare/articles/redhill-biopharma-announces-positive-nipah-133000515.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "8:30 AM ET",
+        "timeISO": "2026-12-17T08:30:00-05:00"
+      },
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 16 -7.5%, gap +3.8% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-16",
+            "changePct": -7.5,
+            "gapPct": 3.75,
+            "qualifies": false
+          }
+        ]
+      },
+      "sma200": {
+        "available": true,
+        "value": 0.6956,
+        "above": false,
+        "relation": "below",
+        "distancePct": -40.06,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-16",
+        "label": "Below 200 SMA $0.696 (-40.1%)",
+        "shortLabel": "200 $0.696 -40.1%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Mar 4, 2026 through Dec 16, 2026 ($0.696). Last price $0.417 is below the level by -40.1%.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 0.471,
+        "date": "2026-11-02",
+        "dateLabel": "Nov 2",
+        "distancePct": 12.98,
+        "yearHigh": 1.6,
+        "yearHighDate": "2026-08-31",
+        "label": "Res $0.471 (Nov 2, +13.0%)",
+        "shortLabel": "Res $0.471 +13.0%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $0.417, from the past year: $0.471 on Nov 2 (+13.0% away).",
+        "source": "yahoo-chart-daily"
+      },
+      "reverseSplit": {
+        "recent": false,
+        "label": "No recent R/S",
+        "shortLabel": "No R/S",
+        "ratio": null,
+        "numerator": null,
+        "denominator": null,
+        "date": null,
+        "dateLabel": null,
+        "windowMonths": 12,
+        "basis": "No reverse split in the 12 months through Dec 17, 2026.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "ESYN",
+      "name": "EnerSyn Global Inc",
+      "price": 1.12,
+      "changePct": 12.0,
+      "volume": 264647,
+      "avgVolume50d": 28168,
+      "rvol": 9.4,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": 1.64,
+      "session": "premarket",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": true,
+        "rvol": true,
+        "news": false,
+        "price": false,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "news",
+        "price"
+      ],
+      "news": {
+        "headline": "EnerSyn Global Inc. Announces Second Nigeria Energy Investment: Lagos CNG Mother Station Project",
+        "url": "https://finance.yahoo.com/energy/articles/enersyn-global-inc-announces-second-131000075.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "9:10 AM ET",
+        "timeISO": "2026-09-28T09:10:00-04:00"
+      },
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 16 -47.6%, gap -12.6% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-16",
+            "changePct": -47.64,
+            "gapPct": -12.57,
+            "qualifies": false
+          }
+        ]
+      },
+      "sma200": {
+        "available": true,
+        "value": 1.4687,
+        "above": false,
+        "relation": "below",
+        "distancePct": -23.74,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-16",
+        "label": "Below 200 SMA $1.47 (-23.7%)",
+        "shortLabel": "200 $1.47 -23.7%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Mar 4, 2026 through Dec 16, 2026 ($1.47). Last price $1.12 is below the level by -23.7%.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 1.14,
+        "date": "2026-05-22",
+        "dateLabel": "May 22",
+        "distancePct": 1.79,
+        "yearHigh": 4.73,
+        "yearHighDate": "2026-12-14",
+        "label": "Res $1.14 (May 22, +1.8%)",
+        "shortLabel": "Res $1.14 +1.8%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $1.12, from the past year: $1.14 on May 22 (+1.8% away).",
+        "source": "yahoo-chart-daily"
+      },
+      "reverseSplit": {
+        "recent": false,
+        "label": "No recent R/S",
+        "shortLabel": "No R/S",
+        "ratio": null,
+        "numerator": null,
+        "denominator": null,
+        "date": null,
+        "dateLabel": null,
+        "windowMonths": 12,
+        "basis": "No reverse split in the 12 months through Dec 17, 2026.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "PMN",
+      "name": "ProMIS Neurosciences Inc",
+      "price": 3.32,
+      "changePct": 11.41,
+      "volume": 57,
+      "avgVolume50d": 206200,
+      "rvol": 0.0,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "premarket",
+      "exchange": null,
+      "country": "Canada",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": true,
+        "rvol": false,
+        "news": false,
+        "price": true,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "news"
+      ],
+      "news": {
+        "headline": "ProMIS Neurosciences Licenses Next-Generation TXP1 Brain-Selective Shuttling Technology from Ossianix to Expand PMN310 Franchise and Pipeline",
+        "url": "https://finance.yahoo.com/healthcare/articles/promis-neurosciences-licenses-next-generation-073000731.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "2:30 AM ET",
+        "timeISO": "2026-11-17T02:30:00-05:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 16 +1.4%, gap +1.0% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-16",
+            "changePct": 1.36,
+            "gapPct": 1.02,
+            "qualifies": false
+          }
+        ]
+      },
+      "sma200": {
+        "available": true,
+        "value": 11.1282,
+        "above": false,
+        "relation": "below",
+        "distancePct": -70.17,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-16",
+        "label": "Below 200 SMA $11.13 (-70.2%)",
+        "shortLabel": "200 $11.13 -70.2%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Mar 4, 2026 through Dec 16, 2026 ($11.13). Last price $3.32 is below the level by -70.2%.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 4.28,
+        "date": "2026-12-02",
+        "dateLabel": "Dec 2",
+        "distancePct": 28.92,
+        "yearHigh": 27.4,
+        "yearHighDate": "2026-03-05",
+        "label": "Res $4.28 (Dec 2, +28.9%)",
+        "shortLabel": "Res $4.28 +28.9%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $3.32, from the past year: $4.28 on Dec 2 (+28.9% away).",
+        "source": "yahoo-chart-daily"
+      },
+      "reverseSplit": {
+        "recent": false,
+        "label": "No recent R/S",
+        "shortLabel": "No R/S",
+        "ratio": null,
+        "numerator": null,
+        "denominator": null,
+        "date": null,
+        "dateLabel": null,
+        "windowMonths": 12,
+        "basis": "No reverse split in the 12 months through Dec 17, 2026.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "MEI",
+      "name": "Methode Electronics Inc",
+      "price": 6.3,
+      "changePct": 11.11,
+      "volume": 53115,
+      "avgVolume50d": 909008,
+      "rvol": 0.06,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "premarket",
+      "exchange": null,
       "country": "USA",
       "smallAccountPrice": false,
       "pillars": {
@@ -283,10 +1279,101 @@
         "rvol": false,
         "news": true,
         "price": true,
+        "float": false
+      },
+      "passed": 3,
+      "failed": [
+        "rvol",
+        "float"
+      ],
+      "news": {
+        "headline": "Methode Electronics Hosts First Investor Day",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/methode-electronics-hosts-first-investor-111500451.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "6:15 AM ET",
+        "timeISO": "2026-12-17T06:15:00-05:00"
+      },
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 16 -0.2%, gap +3.4% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-16",
+            "changePct": -0.18,
+            "gapPct": 3.35,
+            "qualifies": false
+          }
+        ]
+      },
+      "sma200": {
+        "available": true,
+        "value": 11.9904,
+        "above": false,
+        "relation": "below",
+        "distancePct": -47.46,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-16",
+        "label": "Below 200 SMA $11.99 (-47.5%)",
+        "shortLabel": "200 $11.99 -47.5%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Mar 4, 2026 through Dec 16, 2026 ($11.99). Last price $6.30 is below the level by -47.5%.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 7.04,
+        "date": "2025-12-22",
+        "dateLabel": "Dec 22, 2025",
+        "distancePct": 11.75,
+        "yearHigh": 20.38,
+        "yearHighDate": "2026-06-29",
+        "label": "Res $7.04 (Dec 22, 2025, +11.7%)",
+        "shortLabel": "Res $7.04 +11.7%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $6.30, from the past year: $7.04 on Dec 22, 2025 (+11.7% away).",
+        "source": "yahoo-chart-daily"
+      },
+      "reverseSplit": {
+        "recent": false,
+        "label": "No recent R/S",
+        "shortLabel": "No R/S",
+        "ratio": null,
+        "numerator": null,
+        "denominator": null,
+        "date": null,
+        "dateLabel": null,
+        "windowMonths": 12,
+        "basis": "No reverse split in the 12 months through Dec 17, 2026.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "BNAI",
+      "name": "Brand Engagement Network Inc",
+      "price": 15.8484,
+      "changePct": 9.37,
+      "volume": 280695,
+      "avgVolume50d": 1944646,
+      "rvol": 0.14,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": 5.22,
+      "session": "premarket",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": false,
+        "rvol": false,
+        "news": true,
+        "price": true,
         "float": true
       },
-      "passed": 4,
+      "passed": 3,
       "failed": [
+        "demand",
         "rvol"
       ],
       "news": {
@@ -296,6 +1383,7 @@
         "timeET": "7:38 AM ET",
         "timeISO": "2026-12-17T07:38:00-05:00"
       },
+      "sessionLabel": "premarket",
       "stage": {
         "dayCount": 1,
         "label": "Day 1 move",
@@ -315,13 +1403,13 @@
         "value": 17.8569,
         "above": false,
         "relation": "below",
-        "distancePct": -10.74,
+        "distancePct": -11.25,
         "barsUsed": 200,
         "period": 200,
         "asOf": "2026-12-16",
-        "label": "Below 200 SMA $17.86 (-10.7%)",
-        "shortLabel": "200 $17.86 -10.7%",
-        "basis": "Daily 200-day SMA of completed regular-session closes from Mar 4, 2026 through Dec 16, 2026 ($17.86). Last price $15.94 is below the level by -10.7%.",
+        "label": "Below 200 SMA $17.86 (-11.2%)",
+        "shortLabel": "200 $17.86 -11.2%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Mar 4, 2026 through Dec 16, 2026 ($17.86). Last price $15.85 is below the level by -11.2%.",
         "source": "yahoo-chart-daily"
       },
       "resistance": {
@@ -330,12 +1418,193 @@
         "value": 16.88,
         "date": "2026-08-20",
         "dateLabel": "Aug 20",
-        "distancePct": 5.9,
+        "distancePct": 6.51,
         "yearHigh": 86.28,
         "yearHighDate": "2026-01-28",
-        "label": "Res $16.88 (Aug 20, +5.9%)",
-        "shortLabel": "Res $16.88 +5.9%",
-        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $15.94, from the past year: $16.88 on Aug 20 (+5.9% away).",
+        "label": "Res $16.88 (Aug 20, +6.5%)",
+        "shortLabel": "Res $16.88 +6.5%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $15.85, from the past year: $16.88 on Aug 20 (+6.5% away).",
+        "source": "yahoo-chart-daily"
+      },
+      "reverseSplit": {
+        "recent": false,
+        "label": "No recent R/S",
+        "shortLabel": "No R/S",
+        "ratio": null,
+        "numerator": null,
+        "denominator": null,
+        "date": null,
+        "dateLabel": null,
+        "windowMonths": 12,
+        "basis": "No reverse split in the 12 months through Dec 17, 2026.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "FGC",
+      "name": "FG Communities Holdings Inc",
+      "price": 5.4,
+      "changePct": 7.57,
+      "volume": 112,
+      "avgVolume50d": 61928,
+      "rvol": 0.0,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": 3.62,
+      "session": "premarket",
+      "exchange": null,
+      "country": "USA",
+      "smallAccountPrice": true,
+      "pillars": {
+        "demand": false,
+        "rvol": false,
+        "news": true,
+        "price": true,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "demand",
+        "rvol"
+      ],
+      "news": {
+        "headline": "FG Communities Holdings Provides Update on Its Common and Preferred Stock Repurchase Programs",
+        "url": "https://finance.yahoo.com/real-estate/articles/fg-communities-holdings-provides-common-094800977.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "4:48 AM ET",
+        "timeISO": "2026-12-17T04:48:00-05:00"
+      },
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 16 +3.6%, gap +0.1% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-16",
+            "changePct": 3.61,
+            "gapPct": 0.1,
+            "qualifies": false
+          }
+        ]
+      },
+      "sma200": {
+        "available": true,
+        "value": 6.4565,
+        "above": false,
+        "relation": "below",
+        "distancePct": -16.36,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-16",
+        "label": "Below 200 SMA $6.46 (-16.4%)",
+        "shortLabel": "200 $6.46 -16.4%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Mar 4, 2026 through Dec 16, 2026 ($6.46). Last price $5.40 is below the level by -16.4%.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 6.293,
+        "date": "2026-06-29",
+        "dateLabel": "Jun 29",
+        "distancePct": 16.54,
+        "yearHigh": 12.25,
+        "yearHighDate": "2026-02-03",
+        "label": "Res $6.29 (Jun 29, +16.5%)",
+        "shortLabel": "Res $6.29 +16.5%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $5.40, from the past year: $6.29 on Jun 29 (+16.5% away).",
+        "source": "yahoo-chart-daily"
+      },
+      "reverseSplit": {
+        "recent": true,
+        "label": "R/S 1:5 on Feb 13",
+        "shortLabel": "R/S 1:5",
+        "ratio": "1:5",
+        "numerator": 1,
+        "denominator": 5,
+        "date": "2026-02-13",
+        "dateLabel": "Feb 13",
+        "windowMonths": 12,
+        "basis": "Most recent reverse split in the past 12 months: 1:5 on Feb 13.",
+        "source": "yahoo-chart-splits"
+      }
+    },
+    {
+      "ticker": "ARQQ",
+      "name": "Arqit Quantum Inc",
+      "price": 14.71,
+      "changePct": 5.3,
+      "volume": 86079,
+      "avgVolume50d": 363398,
+      "rvol": 0.24,
+      "rvolSource": "yahoo-50d-cache",
+      "floatMillion": null,
+      "session": "premarket",
+      "exchange": null,
+      "country": "United Kingdom",
+      "smallAccountPrice": false,
+      "pillars": {
+        "demand": false,
+        "rvol": false,
+        "news": true,
+        "price": true,
+        "float": true
+      },
+      "passed": 3,
+      "failed": [
+        "demand",
+        "rvol"
+      ],
+      "news": {
+        "headline": "Arqit Quantum Inc. Announces Financial Results for Fiscal Year 2026",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/arqit-quantum-inc-announces-financial-130000209.html?.tsrc=rss",
+        "source": "Yahoo Finance",
+        "timeET": "8:00 AM ET",
+        "timeISO": "2026-12-17T08:00:00-05:00"
+      },
+      "floatNote": "<20M",
+      "sessionLabel": "premarket",
+      "stage": {
+        "dayCount": 1,
+        "label": "Day 1 move",
+        "shortLabel": "Day 1",
+        "basis": "Prior session Dec 16 -11.3%, gap +0.4% was under the +10% demand threshold and was not a gap up of more than 10%.",
+        "priorMoves": [
+          {
+            "date": "2026-12-16",
+            "changePct": -11.3,
+            "gapPct": 0.38,
+            "qualifies": false
+          }
+        ]
+      },
+      "sma200": {
+        "available": true,
+        "value": 17.5175,
+        "above": false,
+        "relation": "below",
+        "distancePct": -16.03,
+        "barsUsed": 200,
+        "period": 200,
+        "asOf": "2026-12-16",
+        "label": "Below 200 SMA $17.52 (-16.0%)",
+        "shortLabel": "200 $17.52 -16.0%",
+        "basis": "Daily 200-day SMA of completed regular-session closes from Mar 4, 2026 through Dec 16, 2026 ($17.52). Last price $14.71 is below the level by -16.0%.",
+        "source": "yahoo-chart-daily"
+      },
+      "resistance": {
+        "available": true,
+        "kind": "swing-high",
+        "value": 16.24,
+        "date": "2026-05-07",
+        "dateLabel": "May 7",
+        "distancePct": 10.4,
+        "yearHigh": 30.98,
+        "yearHighDate": "2026-07-01",
+        "label": "Res $16.24 (May 7, +10.4%)",
+        "shortLabel": "Res $16.24 +10.4%",
+        "basis": "Nearest confirmed daily swing high (high greater than the 5 sessions on each side) above last price $14.71, from the past year: $16.24 on May 7 (+10.4% away).",
         "source": "yahoo-chart-daily"
       },
       "reverseSplit": {
