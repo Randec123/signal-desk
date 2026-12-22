@@ -55,6 +55,8 @@ STRONG_CLOSE_RANGE_MIN = 75.0   # Top 25% of the day's regular-session range
 STRONG_CLOSE_CHG_MIN = 3.0      # Must be meaningfully green on the day (+3%+)
 STILL_STRONG_VS_PRESURGE_MIN = 15.0  # Still >= +15% above pre-surge close
 STILL_STRONG_MAX_DRAWDOWN = 35.0     # Within 35% of the multi-day run high
+COLLAPSED_MAX_DRAWDOWN = 65.0        # Down 65%+ from the run high = fully collapsed
+RECLAIM_HOLD_VS_PRESURGE_MIN = 10.0  # Reclaimed names stay while still >= +10% above pre-surge close
 
 RULES_META = {
     "strongClose": "Closing (or intraday, trading) in the top 25% of the day's range (range location >= 75%) and up at least +3% on the day.",
@@ -588,6 +590,73 @@ def sync_watchlist(
     return state_doc
 
 
+def _day_label(n: int) -> str:
+    return f"Day {max(1, int(n))}"
+
+
+def classify_carry_over(
+    bars: list[dict[str, Any]],
+    cont: dict[str, Any],
+    *,
+    as_of_date: date,
+) -> dict[str, Any] | None:
+    """Decide whether a tracked runner belongs on the 2-week carry-over list and how to label it.
+
+    Returns None when the name should not be listed. Otherwise returns
+    {carryStatus, carryLabel, collapsed, pulledBack, brokeD1Low, ...}.
+    """
+    c = float(cont["dayClose"])
+    d1_low = float(cont["surgeLow"])
+    pre = float(cont["preSurgeClose"])
+    day_count = int(cont["dayCount"])
+    off_high = float(cont["fromRunHighPct"])
+    vs_pre = float(cont["vsPreSurgePct"])
+
+    usable = [b for b in bars if b["date"] <= as_of_date.isoformat()]
+    surge_idx = next((i for i, b in enumerate(usable) if b["date"] == cont["surgeDate"]), 0)
+    after = usable[surge_idx + 1:]
+    broke_days = [b["date"] for b in after if b["close"] < d1_low]
+    broke = bool(broke_days)
+    # WEAK on any completed day after Day 1, or WEAK right now
+    weak_before = False
+    for b in after[:-1]:
+        cc = compute_continuation(bars, as_of_date=date.fromisoformat(b["date"]), now=now_et(),
+                                  anchored_date=cont["surgeDate"], assume_closed=True)
+        if cc and cc.get("rating") == "WEAK":
+            weak_before = True
+            break
+    pulled_back = broke or weak_before or cont.get("rating") == "WEAK"
+    collapsed = (c <= pre) or (off_high <= -COLLAPSED_MAX_DRAWDOWN)
+    phase = cont.get("barPhase")
+    # After the close (or before the next open) the candidate is for the next session.
+    # A Day-2 pullback sets up a Day-3 reclaim, so the candidate day is never before Day 3.
+    target_day = max(3, day_count if phase == "intraday" else day_count + 1)
+
+    base = {
+        "collapsed": collapsed,
+        "pulledBack": pulled_back,
+        "brokeD1Low": broke,
+        "brokeD1LowDates": broke_days,
+    }
+    if cont.get("stillStrong"):
+        reclaimed = broke and c >= d1_low and day_count >= 2
+        return {**base, "carryStatus": "reclaimed" if reclaimed else "strong",
+                "carryLabel": (f"{_day_label(day_count)} {cont['rating']} · reclaimed D1 low" if reclaimed
+                               else f"{_day_label(day_count)} {cont['rating']}")}
+    if day_count < 2 or not pulled_back or collapsed:
+        return None
+    if c < d1_low:
+        return {**base, "carryStatus": "reclaim-watch",
+                "carryLabel": f"{_day_label(target_day)} reclaim candidate"}
+    if broke:
+        if vs_pre < RECLAIM_HOLD_VS_PRESURGE_MIN:
+            return None
+        return {**base, "carryStatus": "reclaimed",
+                "carryLabel": f"{_day_label(day_count)} {cont['rating']} · reclaimed D1 low"}
+    return {**base, "carryStatus": "pullback-watch",
+            "carryLabel": f"{_day_label(target_day)} pullback watch"}
+
+
 def _build_carry_over_list(
     watchlist: dict[str, Any],
     bars_map: dict[str, dict[str, Any]],
@@ -612,7 +681,10 @@ def _build_carry_over_list(
             anchored_date=rec.get("firstFlaggedDate"),
             float_m=_safe_float(rec.get("floatMillion")),
         )
-        if not cont or not cont.get("stillStrong"):
+        if not cont:
+            continue
+        carry_cls = classify_carry_over(bar_data["bars"], cont, as_of_date=today)
+        if not carry_cls:
             continue
         if cont.get("strongClose"):
             strong_close_count += 1
@@ -630,11 +702,16 @@ def _build_carry_over_list(
             "dayChangePct": cont["dayChangePct"],
             "rvol": cont["rvol"],
             "continuation": cont,
+            "carryStatus": carry_cls["carryStatus"],
+            "carryLabel": carry_cls["carryLabel"],
+            "brokeD1LowDates": carry_cls["brokeD1LowDates"],
         })
 
+    status_rank = {"strong": 0, "reclaimed": 1, "reclaim-watch": 2, "pullback-watch": 3}
     rating_rank = {"GOOD": 0, "WATCH": 1, "WEAK": 2}
     carry.sort(
         key=lambda x: (
+            status_rank.get(x.get("carryStatus"), 4),
             rating_rank.get(x["continuation"]["rating"], 3),
             0 if x["continuation"]["strongClose"] else 1,
             -x["continuation"]["rangeLocPct"],
@@ -648,7 +725,12 @@ def _build_carry_over_list(
         "thisWeekStart": this_mon_str,
         "windowEnd": today.isoformat(),
         "totalTracked": len(entries),
-        "stillStrongCount": len(carry),
+        "stillStrongCount": sum(1 for x in carry if x.get("carryStatus") == "strong" or (x.get("carryStatus") == "reclaimed" and x["continuation"].get("stillStrong"))),
+        "listedCount": len(carry),
+        "reclaimedCount": sum(1 for x in carry if x.get("carryStatus") == "reclaimed"),
+        "reclaimWatchCount": sum(1 for x in carry if x.get("carryStatus") == "reclaim-watch"),
+        "pullbackWatchCount": sum(1 for x in carry if x.get("carryStatus") == "pullback-watch"),
+        "collapsedRule": "Close at or below the pre-surge close, or down 65% or more from the run high.",
         "strongCloseCount": strong_close_count,
         "rules": RULES_META,
     }
@@ -778,6 +860,18 @@ def main() -> int:
             )
             print(f"=== {sym} on {d_str} (anchored {anchor}) ===")
             print(json.dumps(cont, indent=2))
+            if cont:
+                # classification as it would be after that day's close
+                cc = dict(cont)
+                if not is_today:
+                    cc["barPhase"] = "closed"
+                cls = classify_carry_over(bar_data["bars"], cc, as_of_date=d)
+                wl_first = None
+                try:
+                    wl_first = (json.loads(WATCHLIST_PATH.read_text()).get("entries") or {}).get(sym, {}).get("firstFlaggedDate")
+                except Exception:
+                    pass
+                print("carry-over:", json.dumps(cls) if cls else "not listed", f"(first flagged {wl_first})")
         return 0
 
     if args.enrich_all:
@@ -793,7 +887,9 @@ def main() -> int:
         meta = (lfm_out or fp_out or {}).get("carryOverMeta") or {}
         print(
             f"Enriched in {dt:.1f}s | tracked={meta.get('totalTracked')} "
-            f"| carryOver={meta.get('stillStrongCount')} "
+            f"| carryOver={meta.get('listedCount', meta.get('stillStrongCount'))} "
+            f"(stillStrong={meta.get('stillStrongCount')} reclaimed={meta.get('reclaimedCount')} "
+            f"reclaimWatch={meta.get('reclaimWatchCount')} pullbackWatch={meta.get('pullbackWatchCount')}) "
             f"| lfmStrongClose={lfm_out.get('strongCloseCount') if lfm_out else 0} "
             f"| fpStrongClose={fp_out.get('strongCloseCount') if fp_out else 0}"
         )

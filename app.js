@@ -7,6 +7,7 @@
     { id: "mag7", label: "Mag 7" },
     { id: "pillars", label: "5 Pillars", short: "Pillars" },
     { id: "lowfloat", label: "Low Float", short: "Float" },
+    { id: "carryover", label: "Carry-Over", short: "Carry" },
     { id: "results", label: "Results", short: "Results" },
     { id: "flow", label: "Options Flow", short: "Opt Flow" },
     { id: "checklist", label: "Checklist", short: "Checklist" },
@@ -45,7 +46,7 @@
     checklist: null,
     checklistErr: null,
     checklistUi: { filter: "all", query: "" },
-    carryOverFilter: { pillars: "all", lowfloat: "all" },
+    carryOverFilter: { pillars: "all", lowfloat: "all", carryover: "all" },
     results: { bot: "", setupBot: "", ticker: "", showAll: false },
   };
 
@@ -285,7 +286,7 @@
     setInterval(() => {
       if (document.hidden) return;
       loadSnapshots().then(() => {
-        if (state.tab === "mag7" || state.tab === "pillars" || state.tab === "lowfloat" || state.tab === "results" || state.tab === "flow" || state.tab === "checklist") render();
+        if (state.tab === "mag7" || state.tab === "pillars" || state.tab === "lowfloat" || state.tab === "carryover" || state.tab === "results" || state.tab === "flow" || state.tab === "checklist") render();
         else {
           renderNav();
           renderStatus();
@@ -295,7 +296,7 @@
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) return;
       loadSnapshots().then(() => {
-        if (state.tab === "mag7" || state.tab === "pillars" || state.tab === "lowfloat" || state.tab === "results" || state.tab === "flow" || state.tab === "checklist") render();
+        if (state.tab === "mag7" || state.tab === "pillars" || state.tab === "lowfloat" || state.tab === "carryover" || state.tab === "results" || state.tab === "flow" || state.tab === "checklist") render();
         else {
           renderNav();
           renderStatus();
@@ -320,6 +321,7 @@
       results: state.outcomes ? state.outcomes.alerts.length : "—",
       flow: state.optionsFlow ? (state.optionsFlow.totals?.unusualCount ?? "—") : "—",
       checklist: state.checklist ? ((state.checklist.counts || {}).go ?? 0) : "—",
+      carryover: carryOverData() ? (carryOverData().carryOver || []).length : "—",
     };
     const side = document.getElementById("side-nav");
     const mobile = document.getElementById("mobile-tabs");
@@ -1747,10 +1749,58 @@
     }).join(" ");
   }
 
+  function carryStatusOf(x) {
+    return (x && x.carryStatus) || "strong";
+  }
+
+  function carryStatusBadge(x) {
+    const st = carryStatusOf(x);
+    if (st === "strong") return "";
+    const label = x.carryLabel || "";
+    if (st === "reclaim-watch") {
+      return `<span class="chip co-reclaim" title="Pulled back below the Day-1 low but not collapsed; watching for a reclaim of the Day-1 low (${formatStockPx((x.continuation || {}).surgeLow)})">Reclaim watch · ${escapeHtml(label)}</span>`;
+    }
+    if (st === "pullback-watch") {
+      return `<span class="chip co-pullback" title="Rated WEAK after the surge but still above the Day-1 low and not collapsed">Pullback watch · ${escapeHtml(label)}</span>`;
+    }
+    if (st === "reclaimed") {
+      return `<span class="chip co-reclaimed" title="${escapeHtml(label)}">Reclaimed D1 low</span>`;
+    }
+    return "";
+  }
+
+  function carryOverData() {
+    const lf = state.lowFloat;
+    const fp = state.fivePillars;
+    const lfOk = lf && Array.isArray(lf.carryOver);
+    const fpOk = fp && Array.isArray(fp.carryOver);
+    if (lfOk && fpOk) {
+      const a = String(lf.continuationAsOfET || "");
+      const b = String(fp.continuationAsOfET || "");
+      // Both files carry the same list; prefer the more recently enriched copy when they differ.
+      return (lf.carryOver.length === fp.carryOver.length || a === b) ? lf : fp;
+    }
+    return lfOk ? lf : (fpOk ? fp : (lf || fp || null));
+  }
+
+  function renderCarryOverTab() {
+    const data = carryOverData();
+    const err = !data ? (state.lowFloatErr || state.fivePillarsErr || "") : "";
+    workspace().innerHTML = `<div class="stack" style="max-width:1240px">
+      <div>
+        <h1 class="page-head">Carry-Over Watch List</h1>
+        <p class="page-lead">Runners flagged by the Low Float and 5 Pillars scans this week and last week. "Still strong" names are holding up after their surge. Names that pulled back on Day 2 or later stay on as Day 3+ reclaim or pullback candidates unless they fully collapsed, so a Day 3 surge like JUNS on Dec 22 is easier to spot. The same list also appears at the bottom of the Low Float and 5 Pillars tabs. Informational only; no orders are placed.</p>
+      </div>
+      ${data ? renderCarryOverSection(data, "carryover") : `<section class="panel"><div class="panel-body"><div class="empty">Carry-over data is not loaded yet${err ? ": " + escapeHtml(err) : "."}</div></div></section>`}
+    </div>`;
+    bindCarryOverFilters("carryover");
+  }
+
   function renderCarryOverSection(data, tabKey) {
     const all = (data && Array.isArray(data.carryOver)) ? data.carryOver : [];
     const meta = (data && data.carryOverMeta) || {};
     const filter = (state.carryOverFilter && state.carryOverFilter[tabKey]) || "all";
+    const dedicated = tabKey === "carryover";
     const srcKey = tabKey === "lowfloat" ? "lowfloat" : "pillars";
     const srcLabel = tabKey === "lowfloat" ? "Low Float" : "5 Pillars";
 
@@ -1759,6 +1809,10 @@
     const thisWkCount = all.filter((x) => x.weekBucket === "this-week").length;
     const lastWkCount = all.filter((x) => x.weekBucket === "last-week").length;
     const srcCount = all.filter((x) => (x.sources || []).includes(srcKey)).length;
+    const lfCount = all.filter((x) => (x.sources || []).includes("lowfloat")).length;
+    const fpCount = all.filter((x) => (x.sources || []).includes("pillars")).length;
+    const reclaimCount = all.filter((x) => ["reclaim-watch", "pullback-watch", "reclaimed"].includes(carryStatusOf(x))).length;
+    const strongCount = all.filter((x) => x.continuation && x.continuation.stillStrong).length;
 
     const filtered = all.filter((x) => {
       if (filter === "good") return x.continuation && x.continuation.rating === "GOOD";
@@ -1766,6 +1820,9 @@
       if (filter === "this-week") return x.weekBucket === "this-week";
       if (filter === "last-week") return x.weekBucket === "last-week";
       if (filter === "scan") return (x.sources || []).includes(srcKey);
+      if (filter === "src-lowfloat") return (x.sources || []).includes("lowfloat");
+      if (filter === "src-pillars") return (x.sources || []).includes("pillars");
+      if (filter === "reclaim") return ["reclaim-watch", "pullback-watch", "reclaimed"].includes(carryStatusOf(x));
       return true;
     });
 
@@ -1775,8 +1832,11 @@
     const pills = [
       ["all", "All (" + all.length + ")"],
       ["good", "GOOD (" + goodCount + ")"],
+      ["reclaim", "Reclaim Watch (" + reclaimCount + ")"],
       ["strong", scFilterLabel + " (" + scCount + ")"],
-      ["scan", srcLabel + " (" + srcCount + ")"],
+      ...(dedicated
+        ? [["src-lowfloat", "Low Float (" + lfCount + ")"], ["src-pillars", "5 Pillars (" + fpCount + ")"]]
+        : [["scan", srcLabel + " (" + srcCount + ")"]]),
       ["this-week", "This Week (" + thisWkCount + ")"],
       ["last-week", "Last Week (" + lastWkCount + ")"],
     ].map(([id, label]) =>
@@ -1787,7 +1847,7 @@
       ? fmtShortDate(meta.windowStart) + " – " + fmtShortDate(meta.windowEnd)
       : "This week & last week";
     const stampBits = [
-      all.length + " still strong" + (meta.totalTracked ? " of " + meta.totalTracked + " tracked" : ""),
+      strongCount + " still strong" + (meta.totalTracked ? " of " + meta.totalTracked + " tracked" : ""),
       winLabel,
     ];
     if (meta.asOfET) stampBits.push("bars as of " + meta.asOfET);
@@ -1800,14 +1860,17 @@
     } else {
       const desktopRows = filtered.map((x) => {
         const c = x.continuation || {};
-        const rowCls = c.strongClose ? "sc-strong-row" : "";
+        const st = carryStatusOf(x);
+        const rowCls = [c.strongClose ? "sc-strong-row" : "", st === "reclaim-watch" || st === "pullback-watch" ? "co-watch-row" : ""].filter(Boolean).join(" ");
         const wkTag = x.weekBucket === "this-week" ? "This wk" : "Last wk";
         const reasons = (c.reasons || []).slice(0, 3).join(" · ");
+        const stBadge = carryStatusBadge(x);
         return `<tr class="${rowCls}">
           <td class="fp-ticker">
             ${tickerQuoteLink(x.ticker, x.exchange)}
             <div class="fp-name mute">${escapeHtml(x.name || "")}</div>
             <div class="sc-src-row">${contSourceBadges(x.sources)}</div>
+            ${stBadge ? `<div class="sc-src-row">${stBadge}</div>` : ""}
           </td>
           <td class="sc-date">
             <div>${escapeHtml(fmtShortDate(x.firstFlaggedDate))}</div>
@@ -1829,7 +1892,9 @@
 
       const mobileCards = filtered.map((x) => {
         const c = x.continuation || {};
-        const cardCls = c.strongClose ? " sc-strong-card" : "";
+        const stM = carryStatusOf(x);
+        const cardCls = (c.strongClose ? " sc-strong-card" : "") + (stM === "reclaim-watch" || stM === "pullback-watch" ? " co-watch-card" : "");
+        const stBadgeM = carryStatusBadge(x);
         const wkTag = x.weekBucket === "this-week" ? "This wk" : "Last wk";
         const reasons = (c.reasons || []).slice(0, 3).join(" · ");
         return `<article class="lf-card co-card${cardCls}">
@@ -1849,6 +1914,7 @@
             <span class="co-sub-pct ${pnlClass(c.vsPreSurgePct)}">${escapeHtml(formatPct(c.vsPreSurgePct))} run</span>
           </div>
           <div class="fp-chips">
+            ${stBadgeM}
             ${contStrongCloseBadge(c)}
             <span class="chip">${escapeHtml(c.holdingStatus || "—")}</span>
             ${contSourceBadges(x.sources)}
@@ -1868,11 +1934,12 @@
         <div class="lf-cards co-mobile">${mobileCards}</div>`;
     }
 
-    const note = "Carry-over runners from this week and last week that are still holding strong: above Day-1 surge low, still at least +15% above pre-surge close, within 35% of the run high, not rated WEAK, and either above Day-1 midpoint, in the upper half of today's range, or green today. Strong close / Near highs = top 25% of the day's range (≥ 75%) and up ≥ +3%.";
+    const note = "Carry-over runners from this week and last week that are still holding strong: above Day-1 surge low, still at least +15% above pre-surge close, within 35% of the run high, not rated WEAK, and either above Day-1 midpoint, in the upper half of today's range, or green today. Runners that pulled back on Day 2 or later stay on instead of dropping off, unless they fully collapsed (closed at or below the pre-surge close, or down 65%+ from the run high): \"Reclaim watch\" = below the Day-1 low, a possible Day 3+ reclaim; \"Pullback watch\" = rated WEAK but still above the Day-1 low; \"Reclaimed D1 low\" = got back above the Day-1 low after breaking it. Use the Reclaim Watch filter to see them. Strong close / Near highs = top 25% of the day's range (≥ 75%) and up ≥ +3%.";
     return `<section class="panel">
       <div class="panel-head">
         <h2>Carry-Over Watch List — This Week &amp; Last Week</h2>
-        <span class="pill snap">${all.length} still strong</span>
+        <span class="pill snap">${strongCount} still strong</span>
+        ${reclaimCount ? `<span class="pill co-reclaim-pill">${reclaimCount} reclaim / pullback watch</span>` : ""}
         <span class="panel-updated">${escapeHtml(stampBits.join(" · "))}</span>
       </div>
       <div class="panel-note">${escapeHtml(note)}</div>
@@ -2791,6 +2858,7 @@
     else if (state.tab === "mag7") renderMag7();
     else if (state.tab === "pillars") renderFivePillars();
     else if (state.tab === "lowfloat") renderLowFloat();
+    else if (state.tab === "carryover") renderCarryOverTab();
     else if (state.tab === "results") renderResults();
     else if (state.tab === "flow") renderOptionsFlow();
     else if (state.tab === "checklist") renderChecklist();
