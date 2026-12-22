@@ -1708,6 +1708,11 @@ def main() -> int:
     parser.add_argument("--skip-mag7", action="store_true", help="Do not also build data/mag7.json")
     args = parser.parse_args()
     data = build()
+    try:
+        from continuation_tracker import enrich_five_pillars
+        enrich_five_pillars(data)
+    except Exception as err:
+        eprint(f"continuation enrichment skipped: {err}")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     tmp = args.out.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")

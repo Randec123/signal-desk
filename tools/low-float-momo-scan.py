@@ -737,7 +737,7 @@ def main() -> int:
         snapshot_hits.sort(key=lambda r: (-(r.get("changePct") or -9999), r.get("ticker") or ""))
         test_note = test_data_note(fp, now, window, in_window, args.force)
         as_of = fp.format_asof(now)
-        write_json(SNAPSHOT_PATH, {
+        snap_payload = {
             "asOfET": as_of,
             "asOfISO": now.isoformat(),
             "sessionDate": session_str,
@@ -756,7 +756,13 @@ def main() -> int:
             "disclaimer": "Watch list only. Hits are not entries, and no orders are placed from these alerts. Many names fade by late morning.",
             "hitCount": len(snapshot_hits),
             "hits": snapshot_hits,
-        })
+        }
+        try:
+            from continuation_tracker import enrich_low_float
+            enrich_low_float(snap_payload)
+        except Exception as err:
+            eprint(f"continuation enrichment skipped: {err}")
+        write_json(SNAPSHOT_PATH, snap_payload)
         eprint(f"wrote {SNAPSHOT_PATH.relative_to(ROOT)} ({len(snapshot_hits)} hit{'s' if len(snapshot_hits) != 1 else ''})")
         if args.publish:
             if not publish_low_float_json(as_of):

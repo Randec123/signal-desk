@@ -767,3 +767,34 @@ table.cl-table td.cl-cell { min-width: 120px; max-width: 210px; white-space: nor
 @media (max-width: 380px) {
   .cl-edge { grid-template-columns: 80px 58px 1fr; }
 }
+
+/* Strong-close, Day 2-3 continuation & Carry-Over watch list */
+table.data tr.sc-strong-row td { background: rgba(34, 197, 94, 0.08); }
+table.data tr.sc-strong-row td:first-child { box-shadow: inset 3px 0 0 var(--green); }
+.lf-card.sc-strong-card { border-left: 3px solid var(--green); background: rgba(34, 197, 94, 0.06); }
+.sc-cell { min-width: 175px; max-width: 250px; white-space: normal; }
+.sc-wrap { display: flex; flex-direction: column; gap: 3px; }
+.sc-top { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.sc-reasons { font-size: 11px; color: var(--text-dim); line-height: 1.35; white-space: normal; }
+.sc-range { font-size: 11px; white-space: nowrap; }
+.sc-range.sc-faded { color: var(--text-mute); }
+.chip.sc-strong { color: #04140a; background: var(--green); border-color: var(--green); font-weight: 700; }
+.chip.sc-good { color: var(--green); border-color: rgba(34, 197, 94, 0.5); background: var(--green-soft); font-weight: 700; }
+.chip.sc-watch { color: var(--amber); border-color: rgba(245, 166, 35, 0.5); background: var(--amber-soft); font-weight: 600; }
+.chip.sc-weak { color: var(--text-mute); border-color: var(--border); background: transparent; }
+.chip.sc-src-lf { color: var(--cyan); border-color: rgba(38, 198, 218, 0.4); background: var(--candle-up-soft); font-size: 10px; }
+.chip.sc-src-fp { color: var(--text-dim); border-color: var(--border-strong); background: var(--bg-elevated); font-size: 10px; }
+.sc-src-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.sc-date, .sc-hold { white-space: nowrap; }
+.lf-card-cont { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+.co-filters { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px 8px; border-bottom: 1px solid var(--border); }
+.co-pill { background: var(--bg-elevated); color: var(--text-dim); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-family: inherit; cursor: pointer; }
+.co-pill:hover { border-color: var(--border-strong); color: var(--text); }
+.co-pill.active { background: var(--candle-up-soft); color: var(--cyan); border-color: rgba(38, 198, 218, 0.5); font-weight: 600; }
+.co-desktop { display: block; }
+.co-mobile { display: none; }
+.co-sub-pct { font-size: 13px; margin-left: auto; }
+@media (max-width: 768px) {
+  .co-desktop { display: none; }
+  .co-mobile { display: grid; gap: 10px; padding: 10px 12px 12px; }
+}

@@ -726,6 +726,11 @@ def scan(fp: Any, write_snapshot: bool, dry_run: bool = False) -> int:
 
     if write_snapshot:
         snap = build_snapshot(fp, now, sess, by, rows, finviz_ok, yahoo_ok)
+        try:
+            from continuation_tracker import enrich_five_pillars
+            enrich_five_pillars(snap)
+        except Exception as err:
+            eprint(f"continuation enrichment skipped: {err}")
         SNAPSHOT_PATH.parent.mkdir(parents=True, exist_ok=True)
         atomic_write(SNAPSHOT_PATH, snap)
         eprint(

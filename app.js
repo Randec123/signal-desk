@@ -45,6 +45,7 @@
     checklist: null,
     checklistErr: null,
     checklistUi: { filter: "all", query: "" },
+    carryOverFilter: { pillars: "all", lowfloat: "all" },
     results: { bot: "", setupBot: "", ticker: "", showAll: false },
   };
 
@@ -1697,6 +1698,197 @@
     return `<span class="chip ${cls}" title="${escapeHtml(bits.join(" — "))}">${escapeHtml(short)}</span>`;
   }
 
+  // ---------------------------------------------------------------- Strong-close & Day 2-3 continuation helpers
+  function fmtShortDate(isoDate) {
+    if (!isoDate) return "—";
+    const parts = String(isoDate).split("-");
+    if (parts.length !== 3) return isoDate;
+    const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const m = parseInt(parts[1], 10);
+    const d = parseInt(parts[2], 10);
+    return (months[m - 1] || parts[1]) + " " + d;
+  }
+
+  function contStrongCloseBadge(cont) {
+    if (!cont) return "";
+    const loc = Math.round(Number(cont.rangeLocPct || 0));
+    const rngTitle = "Range location " + loc + "% (" + formatStockPx(cont.dayLow) + "–" + formatStockPx(cont.dayHigh) + ")";
+    if (cont.strongClose) {
+      return `<span class="chip sc-strong" title="${escapeHtml(rngTitle)}">${escapeHtml(cont.strongCloseLabel || "Strong close")} · ${loc}%</span>`;
+    }
+    const cls = loc < 35 ? "sc-range sc-faded" : "sc-range mute";
+    return `<span class="${cls}" title="${escapeHtml(rngTitle)}">${loc}% of range</span>`;
+  }
+
+  function contRatingChip(cont) {
+    if (!cont) return "";
+    const r = String(cont.rating || "WATCH").toUpperCase();
+    const cls = r === "GOOD" ? "sc-good" : (r === "WEAK" ? "sc-weak" : "sc-watch");
+    const dayTxt = cont.dayCount >= 4 ? "Day " + cont.dayCount : "Day " + (cont.dayCount || 1);
+    return `<span class="chip ${cls}" title="Day 2/3 continuation rating">${escapeHtml(dayTxt)} · ${escapeHtml(r)}</span>`;
+  }
+
+  function contCell(row) {
+    const cont = row && row.continuation;
+    if (!cont) return `<span class="mute">—</span>`;
+    const reasons = (cont.reasons || []).slice(0, 3).join(" · ");
+    return `<div class="sc-wrap">
+      <div class="sc-top">${contStrongCloseBadge(cont)} ${contRatingChip(cont)}</div>
+      ${reasons ? `<div class="sc-reasons">${escapeHtml(reasons)}</div>` : ""}
+    </div>`;
+  }
+
+  function contSourceBadges(sources) {
+    const list = Array.isArray(sources) ? sources : [];
+    return list.map((s) => {
+      if (s === "lowfloat") return `<span class="chip sc-src-lf">Low Float</span>`;
+      if (s === "pillars") return `<span class="chip sc-src-fp">5 Pillars</span>`;
+      return `<span class="chip">${escapeHtml(s)}</span>`;
+    }).join(" ");
+  }
+
+  function renderCarryOverSection(data, tabKey) {
+    const all = (data && Array.isArray(data.carryOver)) ? data.carryOver : [];
+    const meta = (data && data.carryOverMeta) || {};
+    const filter = (state.carryOverFilter && state.carryOverFilter[tabKey]) || "all";
+    const srcKey = tabKey === "lowfloat" ? "lowfloat" : "pillars";
+    const srcLabel = tabKey === "lowfloat" ? "Low Float" : "5 Pillars";
+
+    const goodCount = all.filter((x) => x.continuation && x.continuation.rating === "GOOD").length;
+    const scCount = all.filter((x) => x.continuation && x.continuation.strongClose).length;
+    const thisWkCount = all.filter((x) => x.weekBucket === "this-week").length;
+    const lastWkCount = all.filter((x) => x.weekBucket === "last-week").length;
+    const srcCount = all.filter((x) => (x.sources || []).includes(srcKey)).length;
+
+    const filtered = all.filter((x) => {
+      if (filter === "good") return x.continuation && x.continuation.rating === "GOOD";
+      if (filter === "strong") return x.continuation && x.continuation.strongClose;
+      if (filter === "this-week") return x.weekBucket === "this-week";
+      if (filter === "last-week") return x.weekBucket === "last-week";
+      if (filter === "scan") return (x.sources || []).includes(srcKey);
+      return true;
+    });
+
+    const isIntraday = all.some((x) => x.continuation && x.continuation.barPhase === "intraday");
+    const scFilterLabel = isIntraday ? "Near Highs" : "Strong Close";
+
+    const pills = [
+      ["all", "All (" + all.length + ")"],
+      ["good", "GOOD (" + goodCount + ")"],
+      ["strong", scFilterLabel + " (" + scCount + ")"],
+      ["scan", srcLabel + " (" + srcCount + ")"],
+      ["this-week", "This Week (" + thisWkCount + ")"],
+      ["last-week", "Last Week (" + lastWkCount + ")"],
+    ].map(([id, label]) =>
+      `<button type="button" class="co-pill${filter === id ? " active" : ""}" data-co-tab="${tabKey}" data-co-filter="${id}">${escapeHtml(label)}</button>`
+    ).join("");
+
+    const winLabel = (meta.windowStart && meta.windowEnd)
+      ? fmtShortDate(meta.windowStart) + " – " + fmtShortDate(meta.windowEnd)
+      : "This week & last week";
+    const stampBits = [
+      all.length + " still strong" + (meta.totalTracked ? " of " + meta.totalTracked + " tracked" : ""),
+      winLabel,
+    ];
+    if (meta.asOfET) stampBits.push("bars as of " + meta.asOfET);
+
+    let body;
+    if (!all.length) {
+      body = `<div class="empty">No runners from this week or last week currently meet the "still strong" carry-over criteria.</div>`;
+    } else if (!filtered.length) {
+      body = `<div class="empty">No carry-over names match this filter. Try "All".</div>`;
+    } else {
+      const desktopRows = filtered.map((x) => {
+        const c = x.continuation || {};
+        const rowCls = c.strongClose ? "sc-strong-row" : "";
+        const wkTag = x.weekBucket === "this-week" ? "This wk" : "Last wk";
+        const reasons = (c.reasons || []).slice(0, 3).join(" · ");
+        return `<tr class="${rowCls}">
+          <td class="fp-ticker">
+            ${tickerQuoteLink(x.ticker, x.exchange)}
+            <div class="fp-name mute">${escapeHtml(x.name || "")}</div>
+            <div class="sc-src-row">${contSourceBadges(x.sources)}</div>
+          </td>
+          <td class="sc-date">
+            <div>${escapeHtml(fmtShortDate(x.firstFlaggedDate))}</div>
+            <div class="mute" style="font-size:11px">${wkTag}</div>
+          </td>
+          <td class="num">${escapeHtml(formatStockPx(x.price))}</td>
+          <td class="num ${pnlClass(x.dayChangePct)}">${escapeHtml(formatPct(x.dayChangePct))}</td>
+          <td class="num ${pnlClass(c.vsPreSurgePct)}" title="Change vs pre-surge close (${formatStockPx(c.preSurgeClose)})">${escapeHtml(formatPct(c.vsPreSurgePct))}</td>
+          <td class="num mute" title="Distance from multi-day run high (${formatStockPx(c.runHigh)})">${escapeHtml(formatPct(c.fromRunHighPct))}</td>
+          <td class="sc-hold"><span class="chip">${escapeHtml(c.holdingStatus || "—")}</span></td>
+          <td class="sc-cell">
+            <div class="sc-wrap">
+              <div class="sc-top">${contStrongCloseBadge(c)} ${contRatingChip(c)}</div>
+              ${reasons ? `<div class="sc-reasons">${escapeHtml(reasons)}</div>` : ""}
+            </div>
+          </td>
+        </tr>`;
+      }).join("");
+
+      const mobileCards = filtered.map((x) => {
+        const c = x.continuation || {};
+        const cardCls = c.strongClose ? " sc-strong-card" : "";
+        const wkTag = x.weekBucket === "this-week" ? "This wk" : "Last wk";
+        const reasons = (c.reasons || []).slice(0, 3).join(" · ");
+        return `<article class="lf-card co-card${cardCls}">
+          <div class="lf-card-top">
+            <div>
+              ${tickerQuoteLink(x.ticker, x.exchange)}
+              <div class="fp-name mute">${escapeHtml(x.name || "")}</div>
+            </div>
+            <div class="lf-card-flags">
+              ${contRatingChip(c)}
+              <div class="mute lf-flagged">${escapeHtml(fmtShortDate(x.firstFlaggedDate))} · ${wkTag}</div>
+            </div>
+          </div>
+          <div class="lf-card-px">
+            <span class="mono">${escapeHtml(formatStockPx(x.price))}</span>
+            <span class="${pnlClass(x.dayChangePct)}">${escapeHtml(formatPct(x.dayChangePct))} today</span>
+            <span class="co-sub-pct ${pnlClass(c.vsPreSurgePct)}">${escapeHtml(formatPct(c.vsPreSurgePct))} run</span>
+          </div>
+          <div class="fp-chips">
+            ${contStrongCloseBadge(c)}
+            <span class="chip">${escapeHtml(c.holdingStatus || "—")}</span>
+            ${contSourceBadges(x.sources)}
+          </div>
+          ${reasons ? `<div class="sc-reasons" style="margin-top:6px">${escapeHtml(reasons)}</div>` : ""}
+        </article>`;
+      }).join("");
+
+      body = `<div class="co-filters">${pills}</div>
+        <div class="fp-table-wrap co-desktop"><table class="data fp-table static-rows">
+          <thead><tr>
+            <th>Ticker</th><th>Flagged</th><th class="num">Price</th><th class="num">Today</th>
+            <th class="num">Vs Pre-Surge</th><th class="num">Off Peak</th><th>Structure</th><th>Close / Day 2–3</th>
+          </tr></thead>
+          <tbody>${desktopRows}</tbody>
+        </table></div>
+        <div class="lf-cards co-mobile">${mobileCards}</div>`;
+    }
+
+    const note = "Carry-over runners from this week and last week that are still holding strong: above Day-1 surge low, still at least +15% above pre-surge close, within 35% of the run high, not rated WEAK, and either above Day-1 midpoint, in the upper half of today's range, or green today. Strong close / Near highs = top 25% of the day's range (≥ 75%) and up ≥ +3%.";
+    return `<section class="panel">
+      <div class="panel-head">
+        <h2>Carry-Over Watch List — This Week &amp; Last Week</h2>
+        <span class="pill snap">${all.length} still strong</span>
+        <span class="panel-updated">${escapeHtml(stampBits.join(" · "))}</span>
+      </div>
+      <div class="panel-note">${escapeHtml(note)}</div>
+      <div class="panel-body">${body}</div>
+    </section>`;
+  }
+
+  function bindCarryOverFilters(tabKey) {
+    workspace().querySelectorAll(`button[data-co-tab="${tabKey}"]`).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.carryOverFilter[tabKey] = btn.getAttribute("data-co-filter") || "all";
+        render();
+      });
+    });
+  }
+
   function fpNewsCell(row) {
     const extra = (row.pillars && row.pillars.news === false && row.news && row.news.headline)
       ? "Older than the prior close — not counted"
@@ -1716,12 +1908,14 @@
       return hit ? hit.short : id;
     }).join(", ");
     const last = near ? escapeHtml(miss || "—") : pillarChips(row);
-    return `<tr class="${near ? "fp-near" : "fp-hit"}">
+    const scRow = row.continuation && row.continuation.strongClose ? " sc-strong-row" : "";
+    return `<tr class="${(near ? "fp-near" : "fp-hit") + scRow}">
       <td class="fp-ticker">
         ${tickerQuoteLink(row.ticker, rowQuoteExchange(row))}
         <div class="fp-name mute">${escapeHtml(row.name || "")}</div>${pref}
       </td>
       <td class="fp-stage">${stageChip(row)}</td>
+      <td class="sc-cell">${contCell(row)}</td>
       <td class="fp-rs">${reverseSplitChip(row)}</td>
       <td class="num">${escapeHtml(formatStockPx(row.price))}</td>
       <td class="fp-sma">${sma200Chip(row)}</td>
@@ -1739,7 +1933,7 @@
     if (!rows.length) return "";
     return `<div class="fp-table-wrap"><table class="data fp-table static-rows">
       <thead><tr>
-        <th>Ticker</th><th>Stage</th><th>R/S</th><th class="num">Price</th><th>200 SMA</th><th>Resistance</th><th class="num">Change</th><th class="num">RVOL</th>
+        <th>Ticker</th><th>Stage</th><th>Close / Day 2–3</th><th>R/S</th><th class="num">Price</th><th>200 SMA</th><th>Resistance</th><th class="num">Change</th><th class="num">RVOL</th>
         <th class="num">Float</th><th class="num">Volume</th><th>News</th><th>${near ? "Missed" : "Pillars"}</th>
       </tr></thead>
       <tbody>${rows.map((row) => fpRow(row, near)).join("")}</tbody>
@@ -1796,8 +1990,10 @@
         <div class="panel-note">In the video, several trades were still taken at 4 out of 5, usually when the missing pillar was news. The missed pillar is marked on each row.</div>
         <div class="panel-body">${nearBody}</div>
       </section>
+      ${renderCarryOverSection(data, "pillars")}
       ${disclaimer}
     </div>`;
+    bindCarryOverFilters("pillars");
   }
 
 
@@ -1818,7 +2014,8 @@
   }
 
   function lfRow(row) {
-    const faded = row.stillPassing === false ? " lf-faded" : " fp-hit";
+    const scCls = row.continuation && row.continuation.strongClose ? " sc-strong-row" : "";
+    const faded = (row.stillPassing === false ? " lf-faded" : " fp-hit") + scCls;
     const note = row.floatNote === "shs out"
       ? ` <span class="chip" title="Finviz had no float; this is Yahoo shares outstanding, an upper bound on float.">shs out</span>`
       : "";
@@ -1831,6 +2028,7 @@
       <td class="lf-flagged mute">${escapeHtml(flagged)}</td>
       <td class="lf-type">${alertTypeChip(row)}</td>
       <td class="fp-stage">${stageChip(row)}</td>
+      <td class="sc-cell">${contCell(row)}</td>
       <td class="fp-rs">${reverseSplitChip(row)}</td>
       <td class="num">${escapeHtml(formatStockPx(row.price))}</td>
       <td class="fp-sma">${sma200Chip(row)}</td>
@@ -1847,7 +2045,8 @@
     const note = row.floatNote === "shs out"
       ? ` <span class="chip" title="Finviz had no float; this is Yahoo shares outstanding, an upper bound on float.">shs out</span>`
       : "";
-    return `<article class="lf-card${row.stillPassing === false ? " lf-faded" : ""}">
+    const scCard = row.continuation && row.continuation.strongClose ? " sc-strong-card" : "";
+    return `<article class="lf-card${(row.stillPassing === false ? " lf-faded" : "") + scCard}">
       <div class="lf-card-top">
         <div>
           ${tickerQuoteLink(row.ticker, rowQuoteExchange(row))}
@@ -1869,6 +2068,7 @@
         ${sma200Chip(row)}
         ${resistanceChip(row)}
       </div>
+      ${row.continuation ? `<div class="lf-card-cont">${contCell(row)}</div>` : ""}
       <div class="lf-card-news">${lfNewsCell(row)}</div>
     </article>`;
   }
@@ -1897,6 +2097,7 @@
           ${th("First flagged", "firstFlaggedISO", sort)}
           ${th("Type", "alertType", sort)}
           ${th("Stage", "stage.shortLabel", sort)}
+          ${th("Close / Day 2–3", "continuation.rangeLocPct", sort)}
           ${th("R/S", "reverseSplit.shortLabel", sort)}
           ${th("Price", "price", sort, "num")}
           ${th("200 SMA", "sma200.shortLabel", sort)}
@@ -1939,9 +2140,11 @@
         <div class="panel-note">${escapeHtml(gates)}</div>
         <div class="panel-body">${body}</div>
       </section>
+      ${renderCarryOverSection(data, "lowfloat")}
       ${disclaimer}
     </div>`;
     if (hits.length) bindSort("lowfloat");
+    bindCarryOverFilters("lowfloat");
   }
 
   // ---------------------------------------------------------------- Results tab

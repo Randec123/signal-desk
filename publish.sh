@@ -79,6 +79,17 @@ else
   echo "low-float snapshot missing or invalid; not staging a new file" >&2
 fi
 
+# Strong-close / Day 2-3 continuation & 2-week carry-over tracker for Low Float and 5 Pillars.
+# Refreshes both snapshots in place using free Yahoo Finance daily bars (including final
+# closing-bar strong-close values whenever publish.sh runs after 4:00 PM ET). Best-effort.
+if [ -f tools/continuation_tracker.py ]; then
+  if timeout 120 python3 tools/continuation_tracker.py --enrich-all; then
+    :
+  else
+    echo "continuation enrichment failed; keeping existing scan snapshots" >&2
+  fi
+fi
+
 # Options Flow (tools/build_options_flow.py -> data/options-flow.json, plus the
 # rolling baseline in data/options-flow-history.json). Free Yahoo Finance chains
 # via yfinance for the Mag 7 + Webull "Options" watchlist (data/options-flow-universe.json).
