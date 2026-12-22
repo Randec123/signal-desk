@@ -9,6 +9,7 @@
     { id: "lowfloat", label: "Low Float", short: "Float" },
     { id: "results", label: "Results", short: "Results" },
     { id: "flow", label: "Options Flow", short: "Opt Flow" },
+    { id: "checklist", label: "Checklist", short: "Checklist" },
   ];
   const SNAPSHOT_MS = 5 * 60 * 1000;
 
@@ -41,6 +42,9 @@
     outcomes: null,
     outcomesErr: null,
     outcomesLoadedAt: 0,
+    checklist: null,
+    checklistErr: null,
+    checklistUi: { filter: "all", query: "" },
     results: { bot: "", setupBot: "", ticker: "", showAll: false },
   };
 
@@ -242,6 +246,7 @@
 
   async function loadSnapshots() {
     await loadOptionsFlow();
+    await loadChecklist();
     if (!state.outcomes || state.tab === "results") await loadOutcomes(true);
     try {
       const data = await fetchJson("data/mag7.json");
@@ -279,7 +284,7 @@
     setInterval(() => {
       if (document.hidden) return;
       loadSnapshots().then(() => {
-        if (state.tab === "mag7" || state.tab === "pillars" || state.tab === "lowfloat" || state.tab === "results" || state.tab === "flow") render();
+        if (state.tab === "mag7" || state.tab === "pillars" || state.tab === "lowfloat" || state.tab === "results" || state.tab === "flow" || state.tab === "checklist") render();
         else {
           renderNav();
           renderStatus();
@@ -289,7 +294,7 @@
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) return;
       loadSnapshots().then(() => {
-        if (state.tab === "mag7" || state.tab === "pillars" || state.tab === "lowfloat" || state.tab === "results" || state.tab === "flow") render();
+        if (state.tab === "mag7" || state.tab === "pillars" || state.tab === "lowfloat" || state.tab === "results" || state.tab === "flow" || state.tab === "checklist") render();
         else {
           renderNav();
           renderStatus();
@@ -313,6 +318,7 @@
       lowfloat: lfN == null ? "—" : lfN,
       results: state.outcomes ? state.outcomes.alerts.length : "—",
       flow: state.optionsFlow ? (state.optionsFlow.totals?.unusualCount ?? "—") : "—",
+      checklist: state.checklist ? ((state.checklist.counts || {}).go ?? 0) : "—",
     };
     const side = document.getElementById("side-nav");
     const mobile = document.getElementById("mobile-tabs");
@@ -2184,6 +2190,179 @@
     resBindSort();
   }
 
+
+  /* ---------------- Checklist tab (#checklist) ----------------
+     Day-trade pre-trade checklist from data/checklist.json (tools/build-checklist.py). */
+  const CL_EDGES = [
+    { key: "vwap", label: "VWAP", short: "VWAP" },
+    { key: "level", label: "Key level", short: "Level" },
+    { key: "sweep", label: "Liquidity sweep", short: "Sweep" },
+    { key: "rs", label: "RS vs SPY", short: "RS" },
+    { key: "volume", label: "Volume / flow", short: "Vol" },
+    { key: "time", label: "Time of day", short: "Time" },
+  ];
+
+  async function loadChecklist() {
+    try {
+      const data = await fetchJson("data/checklist.json");
+      if (!data || typeof data !== "object" || !Array.isArray(data.rows)) {
+        throw new Error("Invalid checklist.json");
+      }
+      state.checklist = data;
+      state.checklistErr = null;
+    } catch (err) {
+      state.checklistErr = err.message || String(err);
+    }
+  }
+
+  function clVerdictChip(v) {
+    const label = v === "go" ? "GO" : v === "wait" ? "WAIT" : "NO-GO";
+    return '<span class="chip cl-verdict cl-' + escapeHtml(v || "no-go") + '">' + label + "</span>";
+  }
+
+  function clLeanLabel(r) {
+    if (r.lean === "long") return '<span class="cl-lean cl-long">Long</span>';
+    if (r.lean === "short") return '<span class="cl-lean cl-short">Short (puts)</span>';
+    return '<span class="cl-lean mute">No trade</span>';
+  }
+
+  function clEdgeStatus(e, lean) {
+    if (!e || e.status === "na") return { cls: "cl-na", txt: "N/A" };
+    if (e.status === "pass") {
+      if (e.side && lean && lean !== "none" && e.side !== lean) return { cls: "cl-opp", txt: "Pass " + e.side };
+      return { cls: "cl-pass", txt: e.side ? "Pass " + e.side : "Pass" };
+    }
+    return { cls: "cl-fail", txt: "Fail" };
+  }
+
+  function clEdgeLine(def, e, lean) {
+    const st = clEdgeStatus(e, lean);
+    return '<div class="cl-edge">'
+      + '<span class="cl-edge-name">' + escapeHtml(def.label) + "</span>"
+      + '<span class="cl-st ' + st.cls + '">' + escapeHtml(st.txt) + "</span>"
+      + '<span class="cl-edge-val">' + escapeHtml((e && e.value) || "—")
+      + (e && e.detail && def.key !== "time" ? '<span class="cl-edge-detail mute"> · ' + escapeHtml(e.detail) + "</span>" : "")
+      + "</span></div>";
+  }
+
+  function clStop(r) {
+    if (!r.invalidation || r.invalidation.price == null) return "—";
+    const d = toNum(r.invalidation.distancePct);
+    return escapeHtml(formatStockPx(r.invalidation.price)) + ' <span class="mute">(' + escapeHtml(r.invalidation.basis || "")
+      + (Number.isFinite(d) ? ", " + (d > 0 ? "+" : "") + d.toFixed(2) + "%" : "") + ")</span>";
+  }
+
+  function clEdgeCell(e, lean) {
+    const st = clEdgeStatus(e, lean);
+    return '<td class="cl-cell"><span class="cl-st ' + st.cls + '">' + escapeHtml(st.txt) + '</span><div class="cl-cell-val">' + escapeHtml((e && e.value) || "—") + "</div></td>";
+  }
+
+  function clTable(rows) {
+    const body = rows.map((r) => "<tr>"
+      + "<td>" + tickerQuoteLink(r.ticker, r.exchange) + "</td>"
+      + '<td class="num">' + escapeHtml(formatStockPx(r.price)) + '<div class="' + pnlClass(r.changePct) + ' cl-chg">' + escapeHtml(formatPct(r.changePct)) + "</div></td>"
+      + "<td>" + clVerdictChip(r.verdict) + "</td>"
+      + "<td>" + clLeanLabel(r) + "</td>"
+      + '<td class="num"><strong>' + r.score + "</strong>/" + (r.scoreMax || 5) + "</td>"
+      + CL_EDGES.filter((def) => def.key !== "time").map((def) => clEdgeCell((r.edges || {})[def.key], r.lean)).join("")
+      + '<td class="num cl-stop">' + clStop(r) + "</td>"
+      + "</tr>").join("");
+    return '<div class="fp-table-wrap cl-desktop"><table class="data static-rows cl-table"><thead><tr>'
+      + '<th>Ticker</th><th class="num">Last</th><th>Verdict</th><th>Lean</th><th class="num">Score</th>'
+      + CL_EDGES.filter((d) => d.key !== "time").map((d) => "<th>" + escapeHtml(d.label) + "</th>").join("")
+      + '<th class="num">Invalidation (stop)</th></tr></thead><tbody>' + body + "</tbody></table></div>";
+  }
+
+  function clCard(r, open) {
+    const e = r.edges || {};
+    return '<details class="lf-card cl-card cl-card-' + escapeHtml(r.verdict) + '"' + (open ? " open" : "") + ">"
+      + '<summary><div class="cl-sum-top"><span class="cl-sum-tk">' + tickerQuoteLink(r.ticker, r.exchange) + "</span>"
+      + clVerdictChip(r.verdict) + "</div>"
+      + '<div class="cl-sum-mid"><span class="mono">' + escapeHtml(formatStockPx(r.price)) + '</span> <span class="' + pnlClass(r.changePct) + '">' + escapeHtml(formatPct(r.changePct)) + "</span>"
+      + "<span>" + clLeanLabel(r) + '</span><span class="cl-score">Score <strong>' + r.score + "</strong>/" + (r.scoreMax || 5) + "</span></div>"
+      + '<div class="cl-sum-chips">' + CL_EDGES.map((def) => {
+        const st = clEdgeStatus(e[def.key], r.lean);
+        return '<span class="cl-st cl-mini ' + st.cls + '">' + escapeHtml(def.short) + "</span>";
+      }).join("") + "</div></summary>"
+      + '<div class="cl-edges">' + CL_EDGES.map((def) => clEdgeLine(def, e[def.key], r.lean)).join("") + "</div>"
+      + '<div class="cl-foot">'
+      + "<div><span class=\"mute\">Invalidation (suggested stop):</span> " + clStop(r) + "</div>"
+      + (r.expression ? "<div><span class=\"mute\">If trading it:</span> " + escapeHtml(r.expression) + "</div>" : "")
+      + ((r.reasons || []).length ? '<div class="mute">' + escapeHtml(r.reasons.join(" ")) + "</div>" : "")
+      + (r.agreeing && r.agreeing.length ? '<div class="mute">Agreeing: ' + escapeHtml(r.agreeing.join(", ")) + "</div>" : "")
+      + "</div></details>";
+  }
+
+  function clLookup(sym) {
+    const d = state.checklist;
+    sym = String(sym || "").trim().toUpperCase();
+    if (!sym) return "";
+    const hit = d && (d.rows || []).find((r) => r.ticker === sym);
+    if (hit) return '<div class="cl-lookup">' + clCard(hit, true) + "</div>";
+    return '<div class="callout warn cl-lookup">' + escapeHtml(sym) + " isn't on the Options watchlist, so it isn't scored in this snapshot. "
+      + "WickHound Signals is a static site and can't pull live prices from your browser. You can open "
+      + tickerQuoteLink(sym, null, sym + " on Webull") + " to check it by eye.</div>";
+  }
+
+  function renderChecklist() {
+    const d = state.checklist;
+    const err = state.checklistErr;
+    const ws = workspace();
+    const head = '<div><h1 class="page-head">Checklist <span class="pill snap">SNAPSHOT</span></h1>'
+      + '<p class="page-lead">Pre-trade checklist for day trades: every ticker on your Webull "Options" watchlist scored on six smart-money edges. Each edge shows pass, fail, or N/A with the measured value. GO needs at least 3 technical setups agreeing (VWAP, key level, sweep, RS vs SPY) with VWAP confirming; 2 agreeing is WAIT; fewer than 2 is NO-GO. Short leans are framed as puts or put debit spreads (defined risk only). Informational and paper only; no orders are placed.</p></div>';
+    if (!d) {
+      ws.innerHTML = '<div class="stack" style="max-width:1500px">' + head + '<div class="empty">' + (err ? "Could not load the checklist: " + escapeHtml(err) : "Loading checklist…") + "</div></div>";
+      if (!err) loadChecklist().then(() => { if (state.tab === "checklist") render(); });
+      return;
+    }
+    const f = state.checklistUi;
+    const c = d.counts || {};
+    const tod = d.timeOfDay || {};
+    const spy = d.spy;
+    const card = (k, v, cls, dd) => '<div class="score-card"><div class="k">' + k + '</div><div class="v ' + cls + '">' + v + '</div><div class="d">' + dd + "</div></div>";
+    const cards = '<div class="score-grid">'
+      + card("As of", escapeHtml(d.asOfET || "—"), "", escapeHtml(d.sessionLabel || "") + (err ? " · refresh failed: " + escapeHtml(err) : ""))
+      + card("Time of day", escapeHtml(tod.value || "—"), tod.status === "pass" ? "cl-good" : tod.status === "fail" ? "cl-warn" : "", escapeHtml(tod.detail || ""))
+      + card("SPY", spy && spy.price != null ? escapeHtml(formatStockPx(spy.price)) : "—", spy ? pnlClass(spy.chg) : "", spy && spy.chg != null ? escapeHtml(formatPct(spy.chg)) + " vs prior close" : "")
+      + card("Verdicts", '<span class="cl-good">' + (c.go || 0) + ' GO</span> · <span class="cl-warn">' + (c.wait || 0) + ' WAIT</span> · ' + (c["no-go"] || 0) + " NO-GO", "", (d.rows || []).length + " tickers scored")
+      + "</div>";
+    const btn = (k, lbl) => '<button type="button" class="btn sm' + (f.filter === k ? " primary" : "") + '" data-cl-filter="' + k + '">' + lbl + "</button>";
+    const tools = '<div class="of-tools cl-tools">' + btn("all", "All") + btn("go", "GO") + btn("wait", "WAIT") + btn("no-go", "NO-GO") + btn("long", "Long") + btn("short", "Short")
+      + '<form class="cl-search" data-cl-form><input type="text" inputmode="text" autocapitalize="characters" autocomplete="off" placeholder="Find ticker" value="' + escapeHtml(f.query) + '" data-cl-input aria-label="Find a ticker" /><button type="submit" class="btn sm">Check</button>'
+      + (f.query ? '<button type="button" class="btn sm" data-cl-clear="1">Clear</button>' : "") + "</form></div>";
+    let rows = (d.rows || []).slice();
+    if (f.filter === "go" || f.filter === "wait" || f.filter === "no-go") rows = rows.filter((r) => r.verdict === f.filter);
+    if (f.filter === "long" || f.filter === "short") rows = rows.filter((r) => r.lean === f.filter);
+    const lookup = f.query ? clLookup(f.query) : "";
+    const list = rows.length
+      ? clTable(rows) + '<div class="lf-cards lf-mobile cl-cards">' + rows.map((r) => clCard(r, false)).join("") + "</div>"
+      : '<div class="empty">No tickers match this filter.</div>';
+    const rules = d.rules || {};
+    const method = '<details class="res-method"><summary>How the score and verdict work</summary><ul>'
+      + ["vwap", "level", "sweep", "rs", "volume", "time", "score", "verdict", "invalidation"].filter((k) => rules[k]).map((k) => "<li>" + escapeHtml(rules[k]) + "</li>").join("")
+      + "<li>Short leans: use puts or put debit spreads only (defined risk). Never sell naked options.</li>"
+      + "<li>Set the stop before entering. If you can't name the level that proves the trade wrong, skip it.</li>"
+      + "</ul><p class=\"res-src mute\">" + escapeHtml(d.source || "") + (d.optionsFlowAsOfET ? " Options flow as of " + escapeHtml(d.optionsFlowAsOfET) + "." : "") + "</p></details>";
+    const errs = (d.errors || []).length ? '<p class="panel-note">No data this run for: ' + escapeHtml(d.errors.map((e) => e.ticker).join(", ")) + "</p>" : "";
+    ws.innerHTML = '<div class="stack" style="max-width:1500px">' + head + cards
+      + '<section class="panel"><div class="panel-head"><h2>Pre-trade checklist · ' + rows.length + " ticker" + (rows.length === 1 ? "" : "s") + '</h2><span class="pill snap">Snapshot</span>'
+      + '<span class="panel-updated">SNAPSHOT as of ' + escapeHtml(d.asOfET || "—") + "</span></div>"
+      + tools + lookup
+      + '<div class="panel-note">Time of day: ' + escapeHtml(tod.value || "—") + ' (' + escapeHtml(tod.detail || "") + '). Sorted GO, then WAIT, then NO-GO. Score = edges agreeing with the lean, out of 5 (time of day is context). On a phone, tap a ticker to see each edge. Tickers open on Webull.</div>'
+      + '<div class="panel-body">' + list + "</div>" + method + "</section>" + errs
+      + '<p class="page-lead fp-disclaimer">' + escapeHtml(d.disclaimer || "") + "</p></div>";
+    ws.querySelectorAll("[data-cl-filter]").forEach((b) => b.addEventListener("click", () => { f.filter = b.getAttribute("data-cl-filter"); renderChecklist(); }));
+    const form = ws.querySelector("[data-cl-form]");
+    if (form) form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const inp = ws.querySelector("[data-cl-input]");
+      f.query = inp ? inp.value.trim().toUpperCase() : "";
+      renderChecklist();
+    });
+    const clr = ws.querySelector("[data-cl-clear]");
+    if (clr) clr.addEventListener("click", () => { f.query = ""; renderChecklist(); });
+  }
+
   /* ---------------- Options Flow tab (#flow) ----------------
      Unusual Whales-style snapshot from data/options-flow.json, built by
      tools/build_options_flow.py from free Yahoo Finance options chains for the
@@ -2411,6 +2590,7 @@
     else if (state.tab === "lowfloat") renderLowFloat();
     else if (state.tab === "results") renderResults();
     else if (state.tab === "flow") renderOptionsFlow();
+    else if (state.tab === "checklist") renderChecklist();
     else renderOverview();
     if (state.selectedId) renderDrawer(state.selectedId);
     else {

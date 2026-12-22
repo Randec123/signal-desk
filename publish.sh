@@ -2,6 +2,7 @@
 # Rebuild data/desk.json from the paper logs (unless --snapshots-only),
 # refresh Mag 7 and 5 Pillars snapshots, update the signal outcome tracker (data/outcomes.json),
 # include the Low Float snapshot if present,
+# refresh the pre-trade Checklist snapshot (data/checklist.json),
 # commit data/ only if it changed,
 # then pull --rebase and push to main using $GH_TOKEN (never stored in .git/config).
 set -euo pipefail
@@ -98,6 +99,26 @@ PYOF
     FILES="${FILES} data/options-flow.json"
     [ -f data/options-flow-history.json ] && FILES="${FILES} data/options-flow-history.json"
     [ -f data/options-flow-universe.json ] && FILES="${FILES} data/options-flow-universe.json"
+  fi
+fi
+
+# Pre-trade Checklist (tools/build-checklist.py -> data/checklist.json). Scores the Webull
+# "Options" watchlist on VWAP, key levels, liquidity sweeps, RS vs SPY, volume/options flow
+# and time of day. Free Yahoo chart data plus data/options-flow.json. Best-effort: a failure
+# keeps the last good file and never blocks the publish.
+if [ -f tools/build-checklist.py ]; then
+  if timeout 180 python3 tools/build-checklist.py && python3 - <<'PYCL'
+import json
+d = json.load(open("data/checklist.json"))
+assert d.get("asOfET") and isinstance(d.get("rows"), list) and d["rows"]
+PYCL
+  then
+    FILES="${FILES} data/checklist.json"
+  else
+    echo "checklist refresh failed or invalid; keeping the last good file" >&2
+    if [ -f data/checklist.json ] && python3 -c "import json;assert json.load(open('data/checklist.json')).get('rows')"; then
+      FILES="${FILES} data/checklist.json"
+    fi
   fi
 fi
 
