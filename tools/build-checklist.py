@@ -408,7 +408,7 @@ def analyze(sym: str, data: dict, info: dict, spy: dict | None, flow: dict | Non
             verdict = "go"
     else:
         verdict = "no-go"
-        reasons.append(f"{len(tech_agree)} technical setup{'s' if len(tech_agree) != 1 else ''} agree; need at least 2.")
+        reasons.append(f"{len(tech_agree)} technical setup{'s' if len(tech_agree) != 1 else ''} {'agree' if len(tech_agree) != 1 else 'agrees'}; need at least 2.")
     if verdict == "go" and tod["status"] == "fail" and tod.get("window") == "midday":
         verdict = "wait"
         reasons.append("Midday chop window.")
