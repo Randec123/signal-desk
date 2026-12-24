@@ -1,14 +1,14 @@
 {
- "asOfET": "1:32 PM ET, Dec 24, 2026",
- "asOfISO": "2026-12-24T13:32:40-05:00",
+ "asOfET": "2:31 PM ET, Dec 24, 2026",
+ "asOfISO": "2026-12-24T14:31:28-05:00",
  "sessionDate": "2026-12-24",
  "phase": "regular",
  "sessionLabel": "regular session",
  "timeOfDay": {
   "status": "fail",
-  "window": "midday",
-  "value": "Midday chop (11:30-2:00)",
-  "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+  "window": "early_afternoon",
+  "value": "Early afternoon (2:00-3:00)",
+  "detail": "Before the closing hour; not a peak window."
  },
  "spy": {
   "price": 740.23,
@@ -16,7 +16,7 @@
   "chg": 0.7883554190058817
  },
  "universe": "Webull watchlist \"Options\" (/workspace/recap/watchlists.json)",
- "optionsFlowAsOfET": "Dec 24, 2026 1:31 PM ET",
+ "optionsFlowAsOfET": "Dec 24, 2026 2:29 PM ET",
  "source": "Yahoo Finance chart API (5-minute bars incl. pre/post, daily bars); options lean from data/options-flow.json (Yahoo chains via yfinance). Quotes may be delayed.",
  "rules": {
   "vwap": "Pass when price is at least 0.05% above (long) or below (short) the regular-session VWAP and the last 3 completed 5-min bars closed on that side.",
@@ -30,288 +30,30 @@
   "invalidation": "Suggested stop: the nearest of VWAP, the broken key level, the sweep extreme, a key level, or the day's low/high on the wrong side of price, at least 0.15% away."
  },
  "counts": {
-  "go": 0,
-  "wait": 41,
-  "no-go": 10
+  "go": 15,
+  "wait": 25,
+  "no-go": 11
  },
  "rows": [
-  {
-   "ticker": "IREN",
-   "exchange": "NMS",
-   "webullUrl": "https://www.webull.com/quote/nasdaq-iren",
-   "price": 13.74,
-   "changePct": 8.62,
-   "prevClose": 12.65,
-   "dayOpen": 12.54,
-   "dayHigh": 13.96,
-   "dayLow": 12.42,
-   "lastBarET": "1:30 PM",
-   "edges": {
-    "vwap": {
-     "status": "fail",
-     "side": null,
-     "value": "1.68% above VWAP 13.51, not holding",
-     "detail": "6 VWAP crosses today",
-     "vwap": 13.51,
-     "pct": 1.68
-    },
-    "level": {
-     "status": "pass",
-     "side": "long",
-     "value": "Above PDH 12.70, PMH 12.82, OR high 12.96, holding",
-     "detail": "PDH 12.70 \u00b7 PDL 11.84 \u00b7 PMH 12.82 \u00b7 PML 12.53 \u00b7 OR high 12.96 \u00b7 OR low 12.42",
-     "level": 12.96,
-     "levels": {
-      "PDH": 12.7,
-      "PDL": 11.84,
-      "PMH": 12.82,
-      "PML": 12.53,
-      "OR high": 12.96,
-      "OR low": 12.42
-     }
-    },
-    "sweep": {
-     "status": "fail",
-     "side": null,
-     "value": "No sweep and reclaim/reject in the last 60 min",
-     "detail": ""
-    },
-    "rs": {
-     "status": "pass",
-     "side": "long",
-     "value": "+7.83 pp vs SPY (+8.62% vs SPY +0.79%)",
-     "detail": "",
-     "pp": 7.83
-    },
-    "volume": {
-     "status": "pass",
-     "side": "long",
-     "value": "RVOL 1.30x, P/C vol 0.41 (calls lead)",
-     "detail": "",
-     "rvol": 1.3,
-     "pcVolumeRatio": 0.41
-    },
-    "time": {
-     "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
-    }
-   },
-   "longCount": 3,
-   "shortCount": 0,
-   "available": 5,
-   "score": 3,
-   "scoreMax": 5,
-   "technicalAgree": 2,
-   "agreeing": [
-    "Key level",
-    "RS vs SPY",
-    "Volume/flow"
-   ],
-   "lean": "long",
-   "verdict": "wait",
-   "reasons": [
-    "Only 2 technical setups agree long; GO prefers 3."
-   ],
-   "invalidation": {
-    "price": 13.51,
-    "basis": "VWAP",
-    "distancePct": -1.65
-   },
-   "expression": "Calls or call debit spread (defined risk)"
-  },
-  {
-   "ticker": "MSTR",
-   "exchange": "NMS",
-   "webullUrl": "https://www.webull.com/quote/nasdaq-mstr",
-   "price": 65.9,
-   "changePct": 7.31,
-   "prevClose": 61.41,
-   "dayOpen": 63.83,
-   "dayHigh": 66.32,
-   "dayLow": 62.51,
-   "lastBarET": "1:30 PM",
-   "edges": {
-    "vwap": {
-     "status": "fail",
-     "side": null,
-     "value": "0.59% above VWAP 65.51, not holding",
-     "detail": "4 VWAP crosses today",
-     "vwap": 65.51,
-     "pct": 0.59
-    },
-    "level": {
-     "status": "pass",
-     "side": "long",
-     "value": "Above PDH 61.71, PMH 64.32, OR high 64.13, holding",
-     "detail": "PDH 61.71 \u00b7 PDL 58.44 \u00b7 PMH 64.32 \u00b7 PML 63.05 \u00b7 OR high 64.13 \u00b7 OR low 62.51",
-     "level": 64.32,
-     "levels": {
-      "PDH": 61.71,
-      "PDL": 58.44,
-      "PMH": 64.32,
-      "PML": 63.05,
-      "OR high": 64.13,
-      "OR low": 62.51
-     }
-    },
-    "sweep": {
-     "status": "fail",
-     "side": null,
-     "value": "No sweep and reclaim/reject in the last 60 min",
-     "detail": ""
-    },
-    "rs": {
-     "status": "pass",
-     "side": "long",
-     "value": "+6.52 pp vs SPY (+7.31% vs SPY +0.79%)",
-     "detail": "",
-     "pp": 6.52
-    },
-    "volume": {
-     "status": "pass",
-     "side": "long",
-     "value": "RVOL 3.35x, P/C vol 0.23 (calls lead)",
-     "detail": "",
-     "rvol": 3.35,
-     "pcVolumeRatio": 0.23
-    },
-    "time": {
-     "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
-    }
-   },
-   "longCount": 3,
-   "shortCount": 0,
-   "available": 5,
-   "score": 3,
-   "scoreMax": 5,
-   "technicalAgree": 2,
-   "agreeing": [
-    "Key level",
-    "RS vs SPY",
-    "Volume/flow"
-   ],
-   "lean": "long",
-   "verdict": "wait",
-   "reasons": [
-    "Only 2 technical setups agree long; GO prefers 3."
-   ],
-   "invalidation": {
-    "price": 65.51,
-    "basis": "VWAP",
-    "distancePct": -0.59
-   },
-   "expression": "Calls or call debit spread (defined risk)"
-  },
-  {
-   "ticker": "COIN",
-   "exchange": "NMS",
-   "webullUrl": "https://www.webull.com/quote/nasdaq-coin",
-   "price": 101.72,
-   "changePct": 3.55,
-   "prevClose": 98.23,
-   "dayOpen": 101.21,
-   "dayHigh": 102.96,
-   "dayLow": 99.06,
-   "lastBarET": "1:30 PM",
-   "edges": {
-    "vwap": {
-     "status": "fail",
-     "side": null,
-     "value": "0.19% above VWAP 101.53, not holding",
-     "detail": "6 VWAP crosses today",
-     "vwap": 101.53,
-     "pct": 0.19
-    },
-    "level": {
-     "status": "pass",
-     "side": "long",
-     "value": "Above PDH 98.44, holding",
-     "detail": "PDH 98.44 \u00b7 PDL 95.19 \u00b7 PMH 102.07 \u00b7 PML 100.35 \u00b7 OR high 101.32 \u00b7 OR low 99.06",
-     "level": 98.44,
-     "levels": {
-      "PDH": 98.44,
-      "PDL": 95.19,
-      "PMH": 102.07,
-      "PML": 100.35,
-      "OR high": 101.32,
-      "OR low": 99.06
-     }
-    },
-    "sweep": {
-     "status": "fail",
-     "side": null,
-     "value": "No sweep and reclaim/reject in the last 60 min",
-     "detail": ""
-    },
-    "rs": {
-     "status": "pass",
-     "side": "long",
-     "value": "+2.76 pp vs SPY (+3.55% vs SPY +0.79%)",
-     "detail": "",
-     "pp": 2.76
-    },
-    "volume": {
-     "status": "pass",
-     "side": "long",
-     "value": "RVOL 2.05x, P/C vol 0.21 (calls lead)",
-     "detail": "",
-     "rvol": 2.05,
-     "pcVolumeRatio": 0.21
-    },
-    "time": {
-     "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
-    }
-   },
-   "longCount": 3,
-   "shortCount": 0,
-   "available": 5,
-   "score": 3,
-   "scoreMax": 5,
-   "technicalAgree": 2,
-   "agreeing": [
-    "Key level",
-    "RS vs SPY",
-    "Volume/flow"
-   ],
-   "lean": "long",
-   "verdict": "wait",
-   "reasons": [
-    "Only 2 technical setups agree long; GO prefers 3."
-   ],
-   "invalidation": {
-    "price": 101.53,
-    "basis": "VWAP",
-    "distancePct": -0.19
-   },
-   "expression": "Calls or call debit spread (defined risk)"
-  },
   {
    "ticker": "HUBS",
    "exchange": "NYQ",
    "webullUrl": "https://www.webull.com/quote/nyse-hubs",
-   "price": 160.9,
-   "changePct": 2.54,
+   "price": 160.99,
+   "changePct": 2.6,
    "prevClose": 156.91,
    "dayOpen": 158.11,
    "dayHigh": 161.98,
    "dayLow": 158.11,
-   "lastBarET": "12:55 PM",
+   "lastBarET": "1:55 PM",
    "edges": {
     "vwap": {
      "status": "pass",
      "side": "long",
-     "value": "0.29% above VWAP 160.44, held last 3 bars",
+     "value": "0.45% above VWAP 160.27, held last 3 bars",
      "detail": "5 VWAP crosses today",
-     "vwap": 160.44,
-     "pct": 0.29
+     "vwap": 160.27,
+     "pct": 0.45
     },
     "level": {
      "status": "pass",
@@ -335,23 +77,23 @@
     "rs": {
      "status": "pass",
      "side": "long",
-     "value": "+1.75 pp vs SPY (+2.54% vs SPY +0.79%)",
+     "value": "+1.81 pp vs SPY (+2.60% vs SPY +0.79%)",
      "detail": "",
-     "pp": 1.75
+     "pp": 1.81
     },
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.72x (needs 1.2x), P/C vol 0.77",
+     "value": "RVOL 0.43x (needs 1.2x), P/C vol 0.77",
      "detail": "",
-     "rvol": 0.72,
+     "rvol": 0.43,
      "pcVolumeRatio": 0.77
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 3,
@@ -366,15 +108,14 @@
     "RS vs SPY"
    ],
    "lean": "long",
-   "verdict": "wait",
+   "verdict": "go",
    "reasons": [
-    "3 technical setups agree long.",
-    "Midday chop window."
+    "3 technical setups agree long."
    ],
    "invalidation": {
-    "price": 160.44,
+    "price": 160.27,
     "basis": "VWAP",
-    "distancePct": -0.29
+    "distancePct": -0.45
    },
    "expression": "Calls or call debit spread (defined risk)"
   },
@@ -388,7 +129,7 @@
    "dayOpen": 162.31,
    "dayHigh": 164.01,
    "dayLow": 159.33,
-   "lastBarET": "1:30 PM",
+   "lastBarET": "2:30 PM",
    "edges": {
     "vwap": {
      "status": "pass",
@@ -429,16 +170,16 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.71x (needs 1.2x), P/C vol 0.42",
+     "value": "RVOL 0.64x (needs 1.2x), P/C vol 0.42",
      "detail": "",
-     "rvol": 0.71,
+     "rvol": 0.64,
      "pcVolumeRatio": 0.42
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 0,
@@ -453,10 +194,9 @@
     "RS vs SPY"
    ],
    "lean": "short",
-   "verdict": "wait",
+   "verdict": "go",
    "reasons": [
-    "3 technical setups agree short.",
-    "Midday chop window."
+    "3 technical setups agree short."
    ],
    "invalidation": {
     "price": 161.67,
@@ -475,7 +215,7 @@
    "dayOpen": 125.58,
    "dayHigh": 127.6,
    "dayLow": 123.4,
-   "lastBarET": "1:30 PM",
+   "lastBarET": "2:25 PM",
    "edges": {
     "vwap": {
      "status": "pass",
@@ -516,16 +256,16 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.95x (needs 1.2x), P/C vol 0.52",
+     "value": "RVOL 0.87x (needs 1.2x), P/C vol 0.52",
      "detail": "",
-     "rvol": 0.95,
+     "rvol": 0.87,
      "pcVolumeRatio": 0.52
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 0,
@@ -540,15 +280,100 @@
     "RS vs SPY"
    ],
    "lean": "short",
-   "verdict": "wait",
+   "verdict": "go",
    "reasons": [
-    "3 technical setups agree short.",
-    "Midday chop window."
+    "3 technical setups agree short."
    ],
    "invalidation": {
     "price": 125.1,
     "basis": "OR low",
     "distancePct": 0.54
+   },
+   "expression": "Puts or put debit spread (defined risk; no naked short options)"
+  },
+  {
+   "ticker": "BE",
+   "exchange": "NYQ",
+   "webullUrl": "https://www.webull.com/quote/nyse-be",
+   "price": 212.42,
+   "changePct": -2.34,
+   "prevClose": 217.51,
+   "dayOpen": 217.54,
+   "dayHigh": 220.74,
+   "dayLow": 209.77,
+   "lastBarET": "2:25 PM",
+   "edges": {
+    "vwap": {
+     "status": "pass",
+     "side": "short",
+     "value": "1.99% below VWAP 216.73, held last 3 bars",
+     "detail": "7 VWAP crosses today",
+     "vwap": 216.73,
+     "pct": -1.99
+    },
+    "level": {
+     "status": "pass",
+     "side": "short",
+     "value": "Below PML 216.46, OR low 215.77, holding",
+     "detail": "PDH 217.51 \u00b7 PDL 201.08 \u00b7 PMH 219.21 \u00b7 PML 216.46 \u00b7 OR high 220.74 \u00b7 OR low 215.77",
+     "level": 215.77,
+     "levels": {
+      "PDH": 217.51,
+      "PDL": 201.08,
+      "PMH": 219.21,
+      "PML": 216.46,
+      "OR high": 220.74,
+      "OR low": 215.77
+     }
+    },
+    "sweep": {
+     "status": "fail",
+     "side": null,
+     "value": "No sweep and reclaim/reject in the last 60 min",
+     "detail": ""
+    },
+    "rs": {
+     "status": "pass",
+     "side": "short",
+     "value": "-3.13 pp vs SPY (-2.34% vs SPY +0.79%)",
+     "detail": "",
+     "pp": -3.13
+    },
+    "volume": {
+     "status": "fail",
+     "side": null,
+     "value": "RVOL 0.73x (needs 1.2x), P/C vol 0.39",
+     "detail": "",
+     "rvol": 0.73,
+     "pcVolumeRatio": 0.39
+    },
+    "time": {
+     "status": "fail",
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
+    }
+   },
+   "longCount": 0,
+   "shortCount": 3,
+   "available": 5,
+   "score": 3,
+   "scoreMax": 5,
+   "technicalAgree": 3,
+   "agreeing": [
+    "VWAP",
+    "Key level",
+    "RS vs SPY"
+   ],
+   "lean": "short",
+   "verdict": "go",
+   "reasons": [
+    "3 technical setups agree short."
+   ],
+   "invalidation": {
+    "price": 215.77,
+    "basis": "broken level",
+    "distancePct": 1.58
    },
    "expression": "Puts or put debit spread (defined risk; no naked short options)"
   },
@@ -562,7 +387,7 @@
    "dayOpen": 208.06,
    "dayHigh": 211.88,
    "dayLow": 204.0,
-   "lastBarET": "1:30 PM",
+   "lastBarET": "2:15 PM",
    "edges": {
     "vwap": {
      "status": "pass",
@@ -603,16 +428,16 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.62x (needs 1.2x), P/C vol 0.50",
+     "value": "RVOL 0.56x (needs 1.2x), P/C vol 0.50",
      "detail": "",
-     "rvol": 0.62,
+     "rvol": 0.56,
      "pcVolumeRatio": 0.5
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 0,
@@ -627,10 +452,9 @@
     "RS vs SPY"
    ],
    "lean": "short",
-   "verdict": "wait",
+   "verdict": "go",
    "reasons": [
-    "3 technical setups agree short.",
-    "Midday chop window."
+    "3 technical setups agree short."
    ],
    "invalidation": {
     "price": 207.6,
@@ -640,283 +464,24 @@
    "expression": "Puts or put debit spread (defined risk; no naked short options)"
   },
   {
-   "ticker": "DELL",
-   "exchange": "NYQ",
-   "webullUrl": "https://www.webull.com/quote/nyse-dell",
-   "price": 368.95,
-   "changePct": 2.27,
-   "prevClose": 360.77,
-   "dayOpen": 358.59,
-   "dayHigh": 373.18,
-   "dayLow": 358.0,
-   "lastBarET": "1:30 PM",
-   "edges": {
-    "vwap": {
-     "status": "pass",
-     "side": "short",
-     "value": "0.24% below VWAP 369.83, held last 3 bars",
-     "detail": "4 VWAP crosses today",
-     "vwap": 369.83,
-     "pct": -0.24
-    },
-    "level": {
-     "status": "pass",
-     "side": "long",
-     "value": "Above PDH 361.00, PMH 362.00, OR high 365.76, holding",
-     "detail": "PDH 361.00 \u00b7 PDL 340.34 \u00b7 PMH 362.00 \u00b7 PML 358.25 \u00b7 OR high 365.76 \u00b7 OR low 358.00",
-     "level": 365.76,
-     "levels": {
-      "PDH": 361.0,
-      "PDL": 340.34,
-      "PMH": 362.0,
-      "PML": 358.25,
-      "OR high": 365.76,
-      "OR low": 358.0
-     }
-    },
-    "sweep": {
-     "status": "fail",
-     "side": null,
-     "value": "No sweep and reclaim/reject in the last 60 min",
-     "detail": ""
-    },
-    "rs": {
-     "status": "pass",
-     "side": "long",
-     "value": "+1.48 pp vs SPY (+2.27% vs SPY +0.79%)",
-     "detail": "",
-     "pp": 1.48
-    },
-    "volume": {
-     "status": "pass",
-     "side": "long",
-     "value": "RVOL 1.48x, P/C vol 0.57 (calls lead)",
-     "detail": "",
-     "rvol": 1.48,
-     "pcVolumeRatio": 0.57
-    },
-    "time": {
-     "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
-    }
-   },
-   "longCount": 3,
-   "shortCount": 1,
-   "available": 5,
-   "score": 3,
-   "scoreMax": 5,
-   "technicalAgree": 2,
-   "agreeing": [
-    "Key level",
-    "RS vs SPY",
-    "Volume/flow"
-   ],
-   "lean": "long",
-   "verdict": "wait",
-   "reasons": [
-    "Only 2 technical setups agree long; GO prefers 3."
-   ],
-   "invalidation": {
-    "price": 365.76,
-    "basis": "OR high",
-    "distancePct": -0.86
-   },
-   "expression": "Calls or call debit spread (defined risk)"
-  },
-  {
-   "ticker": "CRCL",
-   "exchange": "NYQ",
-   "webullUrl": "https://www.webull.com/quote/nyse-crcl",
-   "price": 47.85,
-   "changePct": 2.2,
-   "prevClose": 46.82,
-   "dayOpen": 48.45,
-   "dayHigh": 48.69,
-   "dayLow": 47.18,
-   "lastBarET": "1:25 PM",
-   "edges": {
-    "vwap": {
-     "status": "pass",
-     "side": "short",
-     "value": "0.34% below VWAP 48.01, held last 3 bars",
-     "detail": "12 VWAP crosses today",
-     "vwap": 48.01,
-     "pct": -0.34
-    },
-    "level": {
-     "status": "pass",
-     "side": "long",
-     "value": "Above PDH 46.95, holding",
-     "detail": "PDH 46.95 \u00b7 PDL 45.19 \u00b7 PMH 48.77 \u00b7 PML 47.85 \u00b7 OR high 48.50 \u00b7 OR low 47.18",
-     "level": 46.95,
-     "levels": {
-      "PDH": 46.95,
-      "PDL": 45.19,
-      "PMH": 48.77,
-      "PML": 47.85,
-      "OR high": 48.5,
-      "OR low": 47.18
-     }
-    },
-    "sweep": {
-     "status": "fail",
-     "side": null,
-     "value": "No sweep and reclaim/reject in the last 60 min",
-     "detail": ""
-    },
-    "rs": {
-     "status": "pass",
-     "side": "long",
-     "value": "+1.41 pp vs SPY (+2.20% vs SPY +0.79%)",
-     "detail": "",
-     "pp": 1.41
-    },
-    "volume": {
-     "status": "pass",
-     "side": "long",
-     "value": "RVOL 1.96x, P/C vol 0.16 (calls lead)",
-     "detail": "",
-     "rvol": 1.96,
-     "pcVolumeRatio": 0.16
-    },
-    "time": {
-     "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
-    }
-   },
-   "longCount": 3,
-   "shortCount": 1,
-   "available": 5,
-   "score": 3,
-   "scoreMax": 5,
-   "technicalAgree": 2,
-   "agreeing": [
-    "Key level",
-    "RS vs SPY",
-    "Volume/flow"
-   ],
-   "lean": "long",
-   "verdict": "wait",
-   "reasons": [
-    "Only 2 technical setups agree long; GO prefers 3."
-   ],
-   "invalidation": {
-    "price": 47.18,
-    "basis": "OR low",
-    "distancePct": -1.4
-   },
-   "expression": "Calls or call debit spread (defined risk)"
-  },
-  {
-   "ticker": "GLW",
-   "exchange": "NYQ",
-   "webullUrl": "https://www.webull.com/quote/nyse-glw",
-   "price": 107.17,
-   "changePct": -1.77,
-   "prevClose": 109.1,
-   "dayOpen": 108.24,
-   "dayHigh": 108.54,
-   "dayLow": 106.55,
-   "lastBarET": "1:25 PM",
-   "edges": {
-    "vwap": {
-     "status": "pass",
-     "side": "short",
-     "value": "0.58% below VWAP 107.80, held last 3 bars",
-     "detail": "10 VWAP crosses today",
-     "vwap": 107.8,
-     "pct": -0.58
-    },
-    "level": {
-     "status": "pass",
-     "side": "short",
-     "value": "Below PML 108.37, OR low 107.50, holding",
-     "detail": "PDH 109.60 \u00b7 PDL 104.76 \u00b7 PMH 109.50 \u00b7 PML 108.37 \u00b7 OR high 108.54 \u00b7 OR low 107.50",
-     "level": 107.5,
-     "levels": {
-      "PDH": 109.6,
-      "PDL": 104.76,
-      "PMH": 109.5,
-      "PML": 108.37,
-      "OR high": 108.54,
-      "OR low": 107.5
-     }
-    },
-    "sweep": {
-     "status": "fail",
-     "side": null,
-     "value": "No sweep and reclaim/reject in the last 60 min",
-     "detail": ""
-    },
-    "rs": {
-     "status": "pass",
-     "side": "short",
-     "value": "-2.56 pp vs SPY (-1.77% vs SPY +0.79%)",
-     "detail": "",
-     "pp": -2.56
-    },
-    "volume": {
-     "status": "fail",
-     "side": null,
-     "value": "RVOL 0.62x (needs 1.2x), P/C vol 0.83",
-     "detail": "",
-     "rvol": 0.62,
-     "pcVolumeRatio": 0.83
-    },
-    "time": {
-     "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
-    }
-   },
-   "longCount": 0,
-   "shortCount": 3,
-   "available": 5,
-   "score": 3,
-   "scoreMax": 5,
-   "technicalAgree": 3,
-   "agreeing": [
-    "VWAP",
-    "Key level",
-    "RS vs SPY"
-   ],
-   "lean": "short",
-   "verdict": "wait",
-   "reasons": [
-    "3 technical setups agree short.",
-    "Midday chop window."
-   ],
-   "invalidation": {
-    "price": 107.5,
-    "basis": "broken level",
-    "distancePct": 0.31
-   },
-   "expression": "Puts or put debit spread (defined risk; no naked short options)"
-  },
-  {
    "ticker": "CRM",
    "exchange": "NYQ",
    "webullUrl": "https://www.webull.com/quote/nyse-crm",
-   "price": 156.42,
-   "changePct": 1.7,
+   "price": 156.67,
+   "changePct": 1.87,
    "prevClose": 153.8,
    "dayOpen": 154.57,
    "dayHigh": 157.03,
    "dayLow": 154.45,
-   "lastBarET": "1:20 PM",
+   "lastBarET": "2:15 PM",
    "edges": {
     "vwap": {
      "status": "pass",
      "side": "long",
-     "value": "0.31% above VWAP 155.94, held last 3 bars",
+     "value": "0.47% above VWAP 155.94, held last 3 bars",
      "detail": "3 VWAP crosses today",
      "vwap": 155.94,
-     "pct": 0.31
+     "pct": 0.47
     },
     "level": {
      "status": "pass",
@@ -942,23 +507,23 @@
     "rs": {
      "status": "pass",
      "side": "long",
-     "value": "+0.92 pp vs SPY (+1.70% vs SPY +0.79%)",
+     "value": "+1.08 pp vs SPY (+1.87% vs SPY +0.79%)",
      "detail": "",
-     "pp": 0.92
+     "pp": 1.08
     },
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.69x (needs 1.2x), P/C vol 0.85",
+     "value": "RVOL 0.58x (needs 1.2x), P/C vol 0.85",
      "detail": "",
-     "rvol": 0.69,
+     "rvol": 0.58,
      "pcVolumeRatio": 0.85
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 3,
@@ -973,51 +538,50 @@
     "RS vs SPY"
    ],
    "lean": "long",
-   "verdict": "wait",
+   "verdict": "go",
    "reasons": [
-    "3 technical setups agree long.",
-    "Midday chop window."
+    "3 technical setups agree long."
    ],
    "invalidation": {
     "price": 155.94,
     "basis": "VWAP",
-    "distancePct": -0.31
+    "distancePct": -0.46
    },
    "expression": "Calls or call debit spread (defined risk)"
   },
   {
-   "ticker": "RKLB",
-   "exchange": "NMS",
-   "webullUrl": "https://www.webull.com/quote/nasdaq-rklb",
-   "price": 56.44,
-   "changePct": -1.66,
-   "prevClose": 57.4,
-   "dayOpen": 57.02,
-   "dayHigh": 57.47,
-   "dayLow": 56.09,
-   "lastBarET": "1:30 PM",
+   "ticker": "GLW",
+   "exchange": "NYQ",
+   "webullUrl": "https://www.webull.com/quote/nyse-glw",
+   "price": 107.11,
+   "changePct": -1.82,
+   "prevClose": 109.1,
+   "dayOpen": 108.24,
+   "dayHigh": 108.54,
+   "dayLow": 106.11,
+   "lastBarET": "2:20 PM",
    "edges": {
     "vwap": {
      "status": "pass",
      "side": "short",
-     "value": "0.49% below VWAP 56.72, held last 3 bars",
-     "detail": "8 VWAP crosses today",
-     "vwap": 56.72,
-     "pct": -0.49
+     "value": "0.64% below VWAP 107.80, held last 3 bars",
+     "detail": "10 VWAP crosses today",
+     "vwap": 107.8,
+     "pct": -0.64
     },
     "level": {
      "status": "pass",
      "side": "short",
-     "value": "Below PML 57.00, holding",
-     "detail": "PDH 58.46 \u00b7 PDL 55.77 \u00b7 PMH 57.89 \u00b7 PML 57.00 \u00b7 OR high 57.47 \u00b7 OR low 56.09",
-     "level": 57.0,
+     "value": "Below PML 108.37, OR low 107.50, holding",
+     "detail": "PDH 109.60 \u00b7 PDL 104.76 \u00b7 PMH 109.50 \u00b7 PML 108.37 \u00b7 OR high 108.54 \u00b7 OR low 107.50",
+     "level": 107.5,
      "levels": {
-      "PDH": 58.46,
-      "PDL": 55.77,
-      "PMH": 57.89,
-      "PML": 57.0,
-      "OR high": 57.47,
-      "OR low": 56.09
+      "PDH": 109.6,
+      "PDL": 104.76,
+      "PMH": 109.5,
+      "PML": 108.37,
+      "OR high": 108.54,
+      "OR low": 107.5
      }
     },
     "sweep": {
@@ -1029,23 +593,23 @@
     "rs": {
      "status": "pass",
      "side": "short",
-     "value": "-2.45 pp vs SPY (-1.66% vs SPY +0.79%)",
+     "value": "-2.61 pp vs SPY (-1.82% vs SPY +0.79%)",
      "detail": "",
-     "pp": -2.45
+     "pp": -2.61
     },
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.53x (needs 1.2x), P/C vol 0.54",
+     "value": "RVOL 0.53x (needs 1.2x), P/C vol 0.83",
      "detail": "",
      "rvol": 0.53,
-     "pcVolumeRatio": 0.54
+     "pcVolumeRatio": 0.83
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 0,
@@ -1060,102 +624,14 @@
     "RS vs SPY"
    ],
    "lean": "short",
-   "verdict": "wait",
+   "verdict": "go",
    "reasons": [
-    "3 technical setups agree short.",
-    "Midday chop window."
+    "3 technical setups agree short."
    ],
    "invalidation": {
-    "price": 56.72,
-    "basis": "VWAP",
-    "distancePct": 0.49
-   },
-   "expression": "Puts or put debit spread (defined risk; no naked short options)"
-  },
-  {
-   "ticker": "BE",
-   "exchange": "NYQ",
-   "webullUrl": "https://www.webull.com/quote/nyse-be",
-   "price": 213.98,
-   "changePct": -1.62,
-   "prevClose": 217.51,
-   "dayOpen": 217.54,
-   "dayHigh": 220.74,
-   "dayLow": 209.77,
-   "lastBarET": "1:30 PM",
-   "edges": {
-    "vwap": {
-     "status": "pass",
-     "side": "short",
-     "value": "1.27% below VWAP 216.73, held last 3 bars",
-     "detail": "7 VWAP crosses today",
-     "vwap": 216.73,
-     "pct": -1.27
-    },
-    "level": {
-     "status": "pass",
-     "side": "short",
-     "value": "Below PML 216.46, OR low 215.77, holding",
-     "detail": "PDH 217.51 \u00b7 PDL 201.08 \u00b7 PMH 219.21 \u00b7 PML 216.46 \u00b7 OR high 220.74 \u00b7 OR low 215.77",
-     "level": 215.77,
-     "levels": {
-      "PDH": 217.51,
-      "PDL": 201.08,
-      "PMH": 219.21,
-      "PML": 216.46,
-      "OR high": 220.74,
-      "OR low": 215.77
-     }
-    },
-    "sweep": {
-     "status": "fail",
-     "side": null,
-     "value": "No sweep and reclaim/reject in the last 60 min",
-     "detail": ""
-    },
-    "rs": {
-     "status": "pass",
-     "side": "short",
-     "value": "-2.41 pp vs SPY (-1.62% vs SPY +0.79%)",
-     "detail": "",
-     "pp": -2.41
-    },
-    "volume": {
-     "status": "fail",
-     "side": null,
-     "value": "RVOL 0.81x (needs 1.2x), P/C vol 0.39",
-     "detail": "",
-     "rvol": 0.81,
-     "pcVolumeRatio": 0.39
-    },
-    "time": {
-     "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
-    }
-   },
-   "longCount": 0,
-   "shortCount": 3,
-   "available": 5,
-   "score": 3,
-   "scoreMax": 5,
-   "technicalAgree": 3,
-   "agreeing": [
-    "VWAP",
-    "Key level",
-    "RS vs SPY"
-   ],
-   "lean": "short",
-   "verdict": "wait",
-   "reasons": [
-    "3 technical setups agree short.",
-    "Midday chop window."
-   ],
-   "invalidation": {
-    "price": 215.77,
+    "price": 107.5,
     "basis": "broken level",
-    "distancePct": 0.84
+    "distancePct": 0.36
    },
    "expression": "Puts or put debit spread (defined risk; no naked short options)"
   },
@@ -1169,7 +645,7 @@
    "dayOpen": 57.57,
    "dayHigh": 58.18,
    "dayLow": 56.53,
-   "lastBarET": "1:30 PM",
+   "lastBarET": "2:30 PM",
    "edges": {
     "vwap": {
      "status": "pass",
@@ -1195,12 +671,10 @@
      }
     },
     "sweep": {
-     "status": "pass",
-     "side": "long",
-     "value": "Swept OR low 57.07 down to 56.53 at 12:50, reclaimed",
-     "detail": "Bullish sweep: stops below the level were run, then price closed back above.",
-     "extreme": 56.53,
-     "level": 57.07
+     "status": "fail",
+     "side": null,
+     "value": "No sweep and reclaim/reject in the last 60 min",
+     "detail": ""
     },
     "rs": {
      "status": "pass",
@@ -1212,19 +686,19 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.82x (needs 1.2x), P/C vol 0.32",
+     "value": "RVOL 0.74x (needs 1.2x), P/C vol 0.32",
      "detail": "",
-     "rvol": 0.82,
+     "rvol": 0.74,
      "pcVolumeRatio": 0.32
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
-   "longCount": 1,
+   "longCount": 0,
    "shortCount": 3,
    "available": 5,
    "score": 3,
@@ -1236,104 +710,14 @@
     "RS vs SPY"
    ],
    "lean": "short",
-   "verdict": "wait",
+   "verdict": "go",
    "reasons": [
-    "3 technical setups agree short.",
-    "Midday chop window."
+    "3 technical setups agree short."
    ],
    "invalidation": {
     "price": 57.52,
     "basis": "VWAP",
     "distancePct": 0.79
-   },
-   "expression": "Puts or put debit spread (defined risk; no naked short options)"
-  },
-  {
-   "ticker": "ARM",
-   "exchange": "NMS",
-   "webullUrl": "https://www.webull.com/quote/nasdaq-arm",
-   "price": 184.79,
-   "changePct": -1.5,
-   "prevClose": 187.6,
-   "dayOpen": 186.18,
-   "dayHigh": 187.08,
-   "dayLow": 183.32,
-   "lastBarET": "1:25 PM",
-   "edges": {
-    "vwap": {
-     "status": "pass",
-     "side": "short",
-     "value": "0.17% below VWAP 185.10, held last 3 bars",
-     "detail": "11 VWAP crosses today",
-     "vwap": 185.1,
-     "pct": -0.17
-    },
-    "level": {
-     "status": "pass",
-     "side": "short",
-     "value": "Below PML 186.21, holding",
-     "detail": "PDH 188.36 \u00b7 PDL 183.02 \u00b7 PMH 188.54 \u00b7 PML 186.21 \u00b7 OR high 187.08 \u00b7 OR low 184.10",
-     "level": 186.21,
-     "levels": {
-      "PDH": 188.36,
-      "PDL": 183.02,
-      "PMH": 188.54,
-      "PML": 186.21,
-      "OR high": 187.08,
-      "OR low": 184.1
-     }
-    },
-    "sweep": {
-     "status": "pass",
-     "side": "long",
-     "value": "Swept OR low 184.10 down to 183.32 at 12:55, reclaimed",
-     "detail": "Bullish sweep: stops below the level were run, then price closed back above.",
-     "extreme": 183.32,
-     "level": 184.1
-    },
-    "rs": {
-     "status": "pass",
-     "side": "short",
-     "value": "-2.29 pp vs SPY (-1.50% vs SPY +0.79%)",
-     "detail": "",
-     "pp": -2.29
-    },
-    "volume": {
-     "status": "fail",
-     "side": null,
-     "value": "RVOL 0.74x (needs 1.2x), P/C vol 1.57",
-     "detail": "",
-     "rvol": 0.74,
-     "pcVolumeRatio": 1.57
-    },
-    "time": {
-     "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
-    }
-   },
-   "longCount": 1,
-   "shortCount": 3,
-   "available": 5,
-   "score": 3,
-   "scoreMax": 5,
-   "technicalAgree": 3,
-   "agreeing": [
-    "VWAP",
-    "Key level",
-    "RS vs SPY"
-   ],
-   "lean": "short",
-   "verdict": "wait",
-   "reasons": [
-    "3 technical setups agree short.",
-    "Midday chop window."
-   ],
-   "invalidation": {
-    "price": 185.1,
-    "basis": "VWAP",
-    "distancePct": 0.17
    },
    "expression": "Puts or put debit spread (defined risk; no naked short options)"
   },
@@ -1347,7 +731,7 @@
    "dayOpen": 764.84,
    "dayHigh": 783.12,
    "dayLow": 755.28,
-   "lastBarET": "1:30 PM",
+   "lastBarET": "2:30 PM",
    "edges": {
     "vwap": {
      "status": "pass",
@@ -1388,16 +772,16 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.79x (needs 1.2x), P/C vol 0.50",
+     "value": "RVOL 0.71x (needs 1.2x), P/C vol 0.50",
      "detail": "",
-     "rvol": 0.79,
+     "rvol": 0.71,
      "pcVolumeRatio": 0.5
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 0,
@@ -1412,10 +796,9 @@
     "RS vs SPY"
    ],
    "lean": "short",
-   "verdict": "wait",
+   "verdict": "go",
    "reasons": [
-    "3 technical setups agree short.",
-    "Midday chop window."
+    "3 technical setups agree short."
    ],
    "invalidation": {
     "price": 763.56,
@@ -1434,22 +817,22 @@
    "dayOpen": 464.74,
    "dayHigh": 466.84,
    "dayLow": 462.0,
-   "lastBarET": "1:30 PM",
+   "lastBarET": "2:25 PM",
    "edges": {
     "vwap": {
-     "status": "fail",
-     "side": null,
-     "value": "0.41% above VWAP 464.74, not holding",
-     "detail": "2 VWAP crosses today",
+     "status": "pass",
+     "side": "long",
+     "value": "0.41% above VWAP 464.74, held last 3 bars",
+     "detail": "5 VWAP crosses today",
      "vwap": 464.74,
      "pct": 0.41
     },
     "level": {
      "status": "pass",
      "side": "long",
-     "value": "Above PDH 460.32, holding",
+     "value": "Above PDH 460.32, PMH 465.51, holding",
      "detail": "PDH 460.32 \u00b7 PDL 454.60 \u00b7 PMH 465.51 \u00b7 PML 461.36 \u00b7 OR high 465.98 \u00b7 OR low 463.45",
-     "level": 460.32,
+     "level": 465.51,
      "levels": {
       "PDH": 460.32,
       "PDL": 454.6,
@@ -1460,12 +843,10 @@
      }
     },
     "sweep": {
-     "status": "pass",
-     "side": "long",
-     "value": "Swept OR low 463.45 down to 463.30 at 1:25, reclaimed",
-     "detail": "Bullish sweep: stops below the level were run, then price closed back above.",
-     "extreme": 463.3,
-     "level": 463.45
+     "status": "fail",
+     "side": null,
+     "value": "No sweep and reclaim/reject in the last 60 min",
+     "detail": ""
     },
     "rs": {
      "status": "pass",
@@ -1477,16 +858,16 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.54x (needs 1.2x), P/C vol 0.38",
+     "value": "RVOL 0.39x (needs 1.2x), P/C vol 0.38",
      "detail": "",
-     "rvol": 0.54,
+     "rvol": 0.39,
      "pcVolumeRatio": 0.38
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 3,
@@ -1496,19 +877,18 @@
    "scoreMax": 5,
    "technicalAgree": 3,
    "agreeing": [
+    "VWAP",
     "Key level",
-    "Sweep",
     "RS vs SPY"
    ],
    "lean": "long",
-   "verdict": "wait",
+   "verdict": "go",
    "reasons": [
-    "3 technical setups agree long.",
-    "Midday chop window."
+    "3 technical setups agree long."
    ],
    "invalidation": {
     "price": 465.51,
-    "basis": "PMH",
+    "basis": "broken level",
     "distancePct": -0.24
    },
    "expression": "Calls or call debit spread (defined risk)"
@@ -1523,7 +903,7 @@
    "dayOpen": 484.44,
    "dayHigh": 492.17,
    "dayLow": 478.03,
-   "lastBarET": "1:30 PM",
+   "lastBarET": "2:25 PM",
    "edges": {
     "vwap": {
      "status": "pass",
@@ -1564,16 +944,16 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.60x (needs 1.2x), P/C vol 0.45",
+     "value": "RVOL 0.55x (needs 1.2x), P/C vol 0.45",
      "detail": "",
-     "rvol": 0.6,
+     "rvol": 0.55,
      "pcVolumeRatio": 0.45
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 0,
@@ -1588,10 +968,9 @@
     "RS vs SPY"
    ],
    "lean": "short",
-   "verdict": "wait",
+   "verdict": "go",
    "reasons": [
-    "3 technical setups agree short.",
-    "Midday chop window."
+    "3 technical setups agree short."
    ],
    "invalidation": {
     "price": 484.54,
@@ -1610,7 +989,7 @@
    "dayOpen": 65.23,
    "dayHigh": 65.75,
    "dayLow": 64.82,
-   "lastBarET": "1:25 PM",
+   "lastBarET": "2:25 PM",
    "edges": {
     "vwap": {
      "status": "pass",
@@ -1623,9 +1002,9 @@
     "level": {
      "status": "pass",
      "side": "long",
-     "value": "Above PDH 64.91, PMH 65.54, holding",
+     "value": "Above PDH 64.91, holding",
      "detail": "PDH 64.91 \u00b7 PDL 63.40 \u00b7 PMH 65.54 \u00b7 PML 64.97 \u00b7 OR high 65.60 \u00b7 OR low 64.82",
-     "level": 65.54,
+     "level": 64.91,
      "levels": {
       "PDH": 64.91,
       "PDL": 63.4,
@@ -1636,12 +1015,10 @@
      }
     },
     "sweep": {
-     "status": "pass",
-     "side": "short",
-     "value": "Swept OR high 65.60 up to 65.64 at 12:30, rejected",
-     "detail": "Bearish sweep: stops above the level were run, then price closed back below.",
-     "extreme": 65.64,
-     "level": 65.6
+     "status": "fail",
+     "side": null,
+     "value": "No sweep and reclaim/reject in the last 60 min",
+     "detail": ""
     },
     "rs": {
      "status": "pass",
@@ -1653,20 +1030,20 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.90x (needs 1.2x), P/C vol 0.26",
+     "value": "RVOL 0.80x (needs 1.2x), P/C vol 0.26",
      "detail": "",
-     "rvol": 0.9,
+     "rvol": 0.8,
      "pcVolumeRatio": 0.26
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 3,
-   "shortCount": 1,
+   "shortCount": 0,
    "available": 5,
    "score": 3,
    "scoreMax": 5,
@@ -1677,10 +1054,9 @@
     "RS vs SPY"
    ],
    "lean": "long",
-   "verdict": "wait",
+   "verdict": "go",
    "reasons": [
-    "3 technical setups agree long.",
-    "Midday chop window."
+    "3 technical setups agree long."
    ],
    "invalidation": {
     "price": 65.45,
@@ -1699,7 +1075,7 @@
    "dayOpen": 399.65,
    "dayHigh": 401.18,
    "dayLow": 396.03,
-   "lastBarET": "1:30 PM",
+   "lastBarET": "2:25 PM",
    "edges": {
     "vwap": {
      "status": "pass",
@@ -1740,16 +1116,16 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.68x (needs 1.2x), P/C vol 0.34",
+     "value": "RVOL 0.60x (needs 1.2x), P/C vol 0.34",
      "detail": "",
-     "rvol": 0.68,
+     "rvol": 0.6,
      "pcVolumeRatio": 0.34
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 0,
@@ -1764,103 +1140,14 @@
     "RS vs SPY"
    ],
    "lean": "short",
-   "verdict": "wait",
+   "verdict": "go",
    "reasons": [
-    "3 technical setups agree short.",
-    "Midday chop window."
+    "3 technical setups agree short."
    ],
    "invalidation": {
     "price": 399.06,
     "basis": "VWAP",
     "distancePct": 0.17
-   },
-   "expression": "Puts or put debit spread (defined risk; no naked short options)"
-  },
-  {
-   "ticker": "PLTR",
-   "exchange": "NMS",
-   "webullUrl": "https://www.webull.com/quote/nasdaq-pltr",
-   "price": 208.16,
-   "changePct": 0.16,
-   "prevClose": 207.83,
-   "dayOpen": 207.57,
-   "dayHigh": 209.55,
-   "dayLow": 206.94,
-   "lastBarET": "1:30 PM",
-   "edges": {
-    "vwap": {
-     "status": "pass",
-     "side": "short",
-     "value": "0.07% below VWAP 208.31, held last 3 bars",
-     "detail": "5 VWAP crosses today",
-     "vwap": 208.31,
-     "pct": -0.07
-    },
-    "level": {
-     "status": "fail",
-     "side": null,
-     "value": "broke PDH, PMH, OR high but fell back",
-     "detail": "PDH 208.53 \u00b7 PDL 203.33 \u00b7 PMH 208.56 \u00b7 PML 206.61 \u00b7 OR high 209.35 \u00b7 OR low 206.94",
-     "levels": {
-      "PDH": 208.53,
-      "PDL": 203.33,
-      "PMH": 208.56,
-      "PML": 206.61,
-      "OR high": 209.35,
-      "OR low": 206.94
-     }
-    },
-    "sweep": {
-     "status": "pass",
-     "side": "short",
-     "value": "Swept PDH 208.53 up to 208.66 at 12:50, rejected",
-     "detail": "Bearish sweep: stops above the level were run, then price closed back below.",
-     "extreme": 208.66,
-     "level": 208.53
-    },
-    "rs": {
-     "status": "pass",
-     "side": "short",
-     "value": "-0.63 pp vs SPY (+0.16% vs SPY +0.79%)",
-     "detail": "",
-     "pp": -0.63
-    },
-    "volume": {
-     "status": "fail",
-     "side": null,
-     "value": "RVOL 0.50x (needs 1.2x), P/C vol 0.35",
-     "detail": "",
-     "rvol": 0.5,
-     "pcVolumeRatio": 0.35
-    },
-    "time": {
-     "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
-    }
-   },
-   "longCount": 0,
-   "shortCount": 3,
-   "available": 5,
-   "score": 3,
-   "scoreMax": 5,
-   "technicalAgree": 3,
-   "agreeing": [
-    "VWAP",
-    "Sweep",
-    "RS vs SPY"
-   ],
-   "lean": "short",
-   "verdict": "wait",
-   "reasons": [
-    "3 technical setups agree short.",
-    "Midday chop window."
-   ],
-   "invalidation": {
-    "price": 208.53,
-    "basis": "PDH",
-    "distancePct": 0.18
    },
    "expression": "Puts or put debit spread (defined risk; no naked short options)"
   },
@@ -1874,7 +1161,7 @@
    "dayOpen": 156.51,
    "dayHigh": 157.2,
    "dayLow": 154.63,
-   "lastBarET": "1:30 PM",
+   "lastBarET": "2:30 PM",
    "edges": {
     "vwap": {
      "status": "pass",
@@ -1900,12 +1187,10 @@
      }
     },
     "sweep": {
-     "status": "pass",
-     "side": "long",
-     "value": "Swept OR low 155.10 down to 154.63 at 1:00, reclaimed",
-     "detail": "Bullish sweep: stops below the level were run, then price closed back above.",
-     "extreme": 154.63,
-     "level": 155.1
+     "status": "fail",
+     "side": null,
+     "value": "No sweep and reclaim/reject in the last 60 min",
+     "detail": ""
     },
     "rs": {
      "status": "pass",
@@ -1917,19 +1202,19 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.69x (needs 1.2x), P/C vol 0.42",
+     "value": "RVOL 0.61x (needs 1.2x), P/C vol 0.42",
      "detail": "",
-     "rvol": 0.69,
+     "rvol": 0.61,
      "pcVolumeRatio": 0.42
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
-   "longCount": 1,
+   "longCount": 0,
    "shortCount": 3,
    "available": 5,
    "score": 3,
@@ -1941,10 +1226,9 @@
     "RS vs SPY"
    ],
    "lean": "short",
-   "verdict": "wait",
+   "verdict": "go",
    "reasons": [
-    "3 technical setups agree short.",
-    "Midday chop window."
+    "3 technical setups agree short."
    ],
    "invalidation": {
     "price": 155.84,
@@ -1962,8 +1246,8 @@
    "prevClose": 394.02,
    "dayOpen": 399.0,
    "dayHigh": 399.41,
-   "dayLow": 392.85,
-   "lastBarET": "1:30 PM",
+   "dayLow": 392.7,
+   "lastBarET": "2:25 PM",
    "edges": {
     "vwap": {
      "status": "pass",
@@ -2002,18 +1286,454 @@
      "pp": -0.92
     },
     "volume": {
-     "status": "pass",
-     "side": "long",
-     "value": "RVOL 1.26x, P/C vol 0.38 (calls lead)",
+     "status": "fail",
+     "side": null,
+     "value": "RVOL 1.15x (needs 1.2x), P/C vol 0.38",
      "detail": "",
-     "rvol": 1.26,
+     "rvol": 1.15,
      "pcVolumeRatio": 0.38
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
+    }
+   },
+   "longCount": 0,
+   "shortCount": 3,
+   "available": 5,
+   "score": 3,
+   "scoreMax": 5,
+   "technicalAgree": 3,
+   "agreeing": [
+    "VWAP",
+    "Key level",
+    "RS vs SPY"
+   ],
+   "lean": "short",
+   "verdict": "go",
+   "reasons": [
+    "3 technical setups agree short."
+   ],
+   "invalidation": {
+    "price": 394.26,
+    "basis": "broken level",
+    "distancePct": 0.19
+   },
+   "expression": "Puts or put debit spread (defined risk; no naked short options)"
+  },
+  {
+   "ticker": "COIN",
+   "exchange": "NMS",
+   "webullUrl": "https://www.webull.com/quote/nasdaq-coin",
+   "price": 101.72,
+   "changePct": 3.55,
+   "prevClose": 98.23,
+   "dayOpen": 101.21,
+   "dayHigh": 102.96,
+   "dayLow": 99.06,
+   "lastBarET": "2:25 PM",
+   "edges": {
+    "vwap": {
+     "status": "fail",
+     "side": null,
+     "value": "0.19% above VWAP 101.53, not holding",
+     "detail": "6 VWAP crosses today",
+     "vwap": 101.53,
+     "pct": 0.19
+    },
+    "level": {
+     "status": "pass",
+     "side": "long",
+     "value": "Above PDH 98.44, holding",
+     "detail": "PDH 98.44 \u00b7 PDL 95.19 \u00b7 PMH 102.07 \u00b7 PML 100.35 \u00b7 OR high 101.32 \u00b7 OR low 99.06",
+     "level": 98.44,
+     "levels": {
+      "PDH": 98.44,
+      "PDL": 95.19,
+      "PMH": 102.07,
+      "PML": 100.35,
+      "OR high": 101.32,
+      "OR low": 99.06
+     }
+    },
+    "sweep": {
+     "status": "pass",
+     "side": "long",
+     "value": "Swept PML 100.35 down to 100.24 at 2:15, reclaimed",
+     "detail": "Bullish sweep: stops below the level were run, then price closed back above.",
+     "extreme": 100.24,
+     "level": 100.35
+    },
+    "rs": {
+     "status": "pass",
+     "side": "long",
+     "value": "+2.76 pp vs SPY (+3.55% vs SPY +0.79%)",
+     "detail": "",
+     "pp": 2.76
+    },
+    "volume": {
+     "status": "pass",
+     "side": "long",
+     "value": "RVOL 1.85x, P/C vol 0.21 (calls lead)",
+     "detail": "",
+     "rvol": 1.85,
+     "pcVolumeRatio": 0.21
+    },
+    "time": {
+     "status": "fail",
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
+    }
+   },
+   "longCount": 4,
+   "shortCount": 0,
+   "available": 5,
+   "score": 4,
+   "scoreMax": 5,
+   "technicalAgree": 3,
+   "agreeing": [
+    "Key level",
+    "Sweep",
+    "RS vs SPY",
+    "Volume/flow"
+   ],
+   "lean": "long",
+   "verdict": "wait",
+   "reasons": [
+    "3 technical setups agree long.",
+    "VWAP does not confirm the lean (0.19% above VWAP 101.53, not holding)."
+   ],
+   "invalidation": {
+    "price": 101.53,
+    "basis": "VWAP",
+    "distancePct": -0.19
+   },
+   "expression": "Calls or call debit spread (defined risk)"
+  },
+  {
+   "ticker": "MSTR",
+   "exchange": "NMS",
+   "webullUrl": "https://www.webull.com/quote/nasdaq-mstr",
+   "price": 65.9,
+   "changePct": 7.31,
+   "prevClose": 61.41,
+   "dayOpen": 63.83,
+   "dayHigh": 66.32,
+   "dayLow": 62.51,
+   "lastBarET": "2:30 PM",
+   "edges": {
+    "vwap": {
+     "status": "fail",
+     "side": null,
+     "value": "0.59% above VWAP 65.51, not holding",
+     "detail": "4 VWAP crosses today",
+     "vwap": 65.51,
+     "pct": 0.59
+    },
+    "level": {
+     "status": "pass",
+     "side": "long",
+     "value": "Above PDH 61.71, PMH 64.32, OR high 64.13, holding",
+     "detail": "PDH 61.71 \u00b7 PDL 58.44 \u00b7 PMH 64.32 \u00b7 PML 63.05 \u00b7 OR high 64.13 \u00b7 OR low 62.51",
+     "level": 64.32,
+     "levels": {
+      "PDH": 61.71,
+      "PDL": 58.44,
+      "PMH": 64.32,
+      "PML": 63.05,
+      "OR high": 64.13,
+      "OR low": 62.51
+     }
+    },
+    "sweep": {
+     "status": "fail",
+     "side": null,
+     "value": "No sweep and reclaim/reject in the last 60 min",
+     "detail": ""
+    },
+    "rs": {
+     "status": "pass",
+     "side": "long",
+     "value": "+6.52 pp vs SPY (+7.31% vs SPY +0.79%)",
+     "detail": "",
+     "pp": 6.52
+    },
+    "volume": {
+     "status": "pass",
+     "side": "long",
+     "value": "RVOL 3.00x, P/C vol 0.23 (calls lead)",
+     "detail": "",
+     "rvol": 3.0,
+     "pcVolumeRatio": 0.23
+    },
+    "time": {
+     "status": "fail",
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
+    }
+   },
+   "longCount": 3,
+   "shortCount": 0,
+   "available": 5,
+   "score": 3,
+   "scoreMax": 5,
+   "technicalAgree": 2,
+   "agreeing": [
+    "Key level",
+    "RS vs SPY",
+    "Volume/flow"
+   ],
+   "lean": "long",
+   "verdict": "wait",
+   "reasons": [
+    "Only 2 technical setups agree long; GO prefers 3."
+   ],
+   "invalidation": {
+    "price": 65.51,
+    "basis": "VWAP",
+    "distancePct": -0.59
+   },
+   "expression": "Calls or call debit spread (defined risk)"
+  },
+  {
+   "ticker": "DELL",
+   "exchange": "NYQ",
+   "webullUrl": "https://www.webull.com/quote/nyse-dell",
+   "price": 369.71,
+   "changePct": 2.48,
+   "prevClose": 360.77,
+   "dayOpen": 358.59,
+   "dayHigh": 373.18,
+   "dayLow": 358.0,
+   "lastBarET": "2:25 PM",
+   "edges": {
+    "vwap": {
+     "status": "fail",
+     "side": null,
+     "value": "0.03% below VWAP 369.83, sitting on VWAP",
+     "detail": "4 VWAP crosses today",
+     "vwap": 369.83,
+     "pct": -0.03
+    },
+    "level": {
+     "status": "pass",
+     "side": "long",
+     "value": "Above PDH 361.00, PMH 362.00, OR high 365.76, holding",
+     "detail": "PDH 361.00 \u00b7 PDL 340.34 \u00b7 PMH 362.00 \u00b7 PML 358.25 \u00b7 OR high 365.76 \u00b7 OR low 358.00",
+     "level": 365.76,
+     "levels": {
+      "PDH": 361.0,
+      "PDL": 340.34,
+      "PMH": 362.0,
+      "PML": 358.25,
+      "OR high": 365.76,
+      "OR low": 358.0
+     }
+    },
+    "sweep": {
+     "status": "fail",
+     "side": null,
+     "value": "No sweep and reclaim/reject in the last 60 min",
+     "detail": ""
+    },
+    "rs": {
+     "status": "pass",
+     "side": "long",
+     "value": "+1.69 pp vs SPY (+2.48% vs SPY +0.79%)",
+     "detail": "",
+     "pp": 1.69
+    },
+    "volume": {
+     "status": "pass",
+     "side": "long",
+     "value": "RVOL 1.32x, P/C vol 0.57 (calls lead)",
+     "detail": "",
+     "rvol": 1.32,
+     "pcVolumeRatio": 0.57
+    },
+    "time": {
+     "status": "fail",
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
+    }
+   },
+   "longCount": 3,
+   "shortCount": 0,
+   "available": 5,
+   "score": 3,
+   "scoreMax": 5,
+   "technicalAgree": 2,
+   "agreeing": [
+    "Key level",
+    "RS vs SPY",
+    "Volume/flow"
+   ],
+   "lean": "long",
+   "verdict": "wait",
+   "reasons": [
+    "Only 2 technical setups agree long; GO prefers 3."
+   ],
+   "invalidation": {
+    "price": 365.76,
+    "basis": "OR high",
+    "distancePct": -1.07
+   },
+   "expression": "Calls or call debit spread (defined risk)"
+  },
+  {
+   "ticker": "CRCL",
+   "exchange": "NYQ",
+   "webullUrl": "https://www.webull.com/quote/nyse-crcl",
+   "price": 47.91,
+   "changePct": 2.33,
+   "prevClose": 46.82,
+   "dayOpen": 48.45,
+   "dayHigh": 48.69,
+   "dayLow": 47.18,
+   "lastBarET": "2:20 PM",
+   "edges": {
+    "vwap": {
+     "status": "pass",
+     "side": "short",
+     "value": "0.21% below VWAP 48.01, held last 3 bars",
+     "detail": "12 VWAP crosses today",
+     "vwap": 48.01,
+     "pct": -0.21
+    },
+    "level": {
+     "status": "pass",
+     "side": "long",
+     "value": "Above PDH 46.95, holding",
+     "detail": "PDH 46.95 \u00b7 PDL 45.19 \u00b7 PMH 48.77 \u00b7 PML 47.85 \u00b7 OR high 48.50 \u00b7 OR low 47.18",
+     "level": 46.95,
+     "levels": {
+      "PDH": 46.95,
+      "PDL": 45.19,
+      "PMH": 48.77,
+      "PML": 47.85,
+      "OR high": 48.5,
+      "OR low": 47.18
+     }
+    },
+    "sweep": {
+     "status": "fail",
+     "side": null,
+     "value": "No sweep and reclaim/reject in the last 60 min",
+     "detail": ""
+    },
+    "rs": {
+     "status": "pass",
+     "side": "long",
+     "value": "+1.54 pp vs SPY (+2.33% vs SPY +0.79%)",
+     "detail": "",
+     "pp": 1.54
+    },
+    "volume": {
+     "status": "pass",
+     "side": "long",
+     "value": "RVOL 1.80x, P/C vol 0.16 (calls lead)",
+     "detail": "",
+     "rvol": 1.8,
+     "pcVolumeRatio": 0.16
+    },
+    "time": {
+     "status": "fail",
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
+    }
+   },
+   "longCount": 3,
+   "shortCount": 1,
+   "available": 5,
+   "score": 3,
+   "scoreMax": 5,
+   "technicalAgree": 2,
+   "agreeing": [
+    "Key level",
+    "RS vs SPY",
+    "Volume/flow"
+   ],
+   "lean": "long",
+   "verdict": "wait",
+   "reasons": [
+    "Only 2 technical setups agree long; GO prefers 3."
+   ],
+   "invalidation": {
+    "price": 47.18,
+    "basis": "OR low",
+    "distancePct": -1.52
+   },
+   "expression": "Calls or call debit spread (defined risk)"
+  },
+  {
+   "ticker": "RKLB",
+   "exchange": "NMS",
+   "webullUrl": "https://www.webull.com/quote/nasdaq-rklb",
+   "price": 56.44,
+   "changePct": -1.66,
+   "prevClose": 57.4,
+   "dayOpen": 57.02,
+   "dayHigh": 57.47,
+   "dayLow": 55.72,
+   "lastBarET": "2:25 PM",
+   "edges": {
+    "vwap": {
+     "status": "pass",
+     "side": "short",
+     "value": "0.49% below VWAP 56.72, held last 3 bars",
+     "detail": "8 VWAP crosses today",
+     "vwap": 56.72,
+     "pct": -0.49
+    },
+    "level": {
+     "status": "pass",
+     "side": "short",
+     "value": "Below PML 57.00, holding",
+     "detail": "PDH 58.46 \u00b7 PDL 55.77 \u00b7 PMH 57.89 \u00b7 PML 57.00 \u00b7 OR high 57.47 \u00b7 OR low 56.09",
+     "level": 57.0,
+     "levels": {
+      "PDH": 58.46,
+      "PDL": 55.77,
+      "PMH": 57.89,
+      "PML": 57.0,
+      "OR high": 57.47,
+      "OR low": 56.09
+     }
+    },
+    "sweep": {
+     "status": "pass",
+     "side": "long",
+     "value": "Swept PDL 55.77 down to 55.72 at 2:10, reclaimed",
+     "detail": "Bullish sweep: stops below the level were run, then price closed back above.",
+     "extreme": 55.72,
+     "level": 55.77
+    },
+    "rs": {
+     "status": "pass",
+     "side": "short",
+     "value": "-2.45 pp vs SPY (-1.66% vs SPY +0.79%)",
+     "detail": "",
+     "pp": -2.45
+    },
+    "volume": {
+     "status": "fail",
+     "side": null,
+     "value": "RVOL 0.48x (needs 1.2x), P/C vol 0.54",
+     "detail": "",
+     "rvol": 0.48,
+     "pcVolumeRatio": 0.54
+    },
+    "time": {
+     "status": "fail",
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 1,
@@ -2031,34 +1751,208 @@
    "verdict": "wait",
    "reasons": [
     "3 technical setups agree short.",
-    "Midday chop window."
+    "Opposite-side liquidity sweep active (Swept PDL 55.77 down to 55.72 at 2:10, reclaimed)."
    ],
    "invalidation": {
-    "price": 394.26,
-    "basis": "broken level",
-    "distancePct": 0.19
+    "price": 56.72,
+    "basis": "VWAP",
+    "distancePct": 0.49
    },
    "expression": "Puts or put debit spread (defined risk; no naked short options)"
+  },
+  {
+   "ticker": "ARM",
+   "exchange": "NMS",
+   "webullUrl": "https://www.webull.com/quote/nasdaq-arm",
+   "price": 184.79,
+   "changePct": -1.5,
+   "prevClose": 187.6,
+   "dayOpen": 186.18,
+   "dayHigh": 187.08,
+   "dayLow": 183.32,
+   "lastBarET": "2:20 PM",
+   "edges": {
+    "vwap": {
+     "status": "pass",
+     "side": "short",
+     "value": "0.17% below VWAP 185.10, held last 3 bars",
+     "detail": "11 VWAP crosses today",
+     "vwap": 185.1,
+     "pct": -0.17
+    },
+    "level": {
+     "status": "pass",
+     "side": "short",
+     "value": "Below PML 186.21, holding",
+     "detail": "PDH 188.36 \u00b7 PDL 183.02 \u00b7 PMH 188.54 \u00b7 PML 186.21 \u00b7 OR high 187.08 \u00b7 OR low 184.10",
+     "level": 186.21,
+     "levels": {
+      "PDH": 188.36,
+      "PDL": 183.02,
+      "PMH": 188.54,
+      "PML": 186.21,
+      "OR high": 187.08,
+      "OR low": 184.1
+     }
+    },
+    "sweep": {
+     "status": "pass",
+     "side": "long",
+     "value": "Swept OR low 184.10 down to 183.86 at 1:35, reclaimed",
+     "detail": "Bullish sweep: stops below the level were run, then price closed back above.",
+     "extreme": 183.86,
+     "level": 184.1
+    },
+    "rs": {
+     "status": "pass",
+     "side": "short",
+     "value": "-2.29 pp vs SPY (-1.50% vs SPY +0.79%)",
+     "detail": "",
+     "pp": -2.29
+    },
+    "volume": {
+     "status": "fail",
+     "side": null,
+     "value": "RVOL 0.68x (needs 1.2x), P/C vol 1.57",
+     "detail": "",
+     "rvol": 0.68,
+     "pcVolumeRatio": 1.57
+    },
+    "time": {
+     "status": "fail",
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
+    }
+   },
+   "longCount": 1,
+   "shortCount": 3,
+   "available": 5,
+   "score": 3,
+   "scoreMax": 5,
+   "technicalAgree": 3,
+   "agreeing": [
+    "VWAP",
+    "Key level",
+    "RS vs SPY"
+   ],
+   "lean": "short",
+   "verdict": "wait",
+   "reasons": [
+    "3 technical setups agree short.",
+    "Opposite-side liquidity sweep active (Swept OR low 184.10 down to 183.86 at 1:35, reclaimed)."
+   ],
+   "invalidation": {
+    "price": 185.1,
+    "basis": "VWAP",
+    "distancePct": 0.17
+   },
+   "expression": "Puts or put debit spread (defined risk; no naked short options)"
+  },
+  {
+   "ticker": "IREN",
+   "exchange": "NMS",
+   "webullUrl": "https://www.webull.com/quote/nasdaq-iren",
+   "price": 13.74,
+   "changePct": 8.62,
+   "prevClose": 12.65,
+   "dayOpen": 12.54,
+   "dayHigh": 13.96,
+   "dayLow": 12.42,
+   "lastBarET": "2:25 PM",
+   "edges": {
+    "vwap": {
+     "status": "fail",
+     "side": null,
+     "value": "1.68% above VWAP 13.51, not holding",
+     "detail": "13 VWAP crosses today",
+     "vwap": 13.51,
+     "pct": 1.68
+    },
+    "level": {
+     "status": "pass",
+     "side": "long",
+     "value": "Above PDH 12.70, PMH 12.82, OR high 12.96, holding",
+     "detail": "PDH 12.70 \u00b7 PDL 11.84 \u00b7 PMH 12.82 \u00b7 PML 12.53 \u00b7 OR high 12.96 \u00b7 OR low 12.42",
+     "level": 12.96,
+     "levels": {
+      "PDH": 12.7,
+      "PDL": 11.84,
+      "PMH": 12.82,
+      "PML": 12.53,
+      "OR high": 12.96,
+      "OR low": 12.42
+     }
+    },
+    "sweep": {
+     "status": "fail",
+     "side": null,
+     "value": "No sweep and reclaim/reject in the last 60 min",
+     "detail": ""
+    },
+    "rs": {
+     "status": "pass",
+     "side": "long",
+     "value": "+7.83 pp vs SPY (+8.62% vs SPY +0.79%)",
+     "detail": "",
+     "pp": 7.83
+    },
+    "volume": {
+     "status": "fail",
+     "side": null,
+     "value": "RVOL 1.17x (needs 1.2x), P/C vol 0.41",
+     "detail": "",
+     "rvol": 1.17,
+     "pcVolumeRatio": 0.41
+    },
+    "time": {
+     "status": "fail",
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
+    }
+   },
+   "longCount": 2,
+   "shortCount": 0,
+   "available": 5,
+   "score": 2,
+   "scoreMax": 5,
+   "technicalAgree": 2,
+   "agreeing": [
+    "Key level",
+    "RS vs SPY"
+   ],
+   "lean": "long",
+   "verdict": "wait",
+   "reasons": [
+    "Only 2 technical setups agree long; GO prefers 3."
+   ],
+   "invalidation": {
+    "price": 13.51,
+    "basis": "VWAP",
+    "distancePct": -1.65
+   },
+   "expression": "Calls or call debit spread (defined risk)"
   },
   {
    "ticker": "NOW",
    "exchange": "NYQ",
    "webullUrl": "https://www.webull.com/quote/nyse-now",
-   "price": 80.16,
-   "changePct": 2.66,
+   "price": 80.26,
+   "changePct": 2.79,
    "prevClose": 78.08,
    "dayOpen": 78.5,
    "dayHigh": 80.26,
    "dayLow": 78.5,
-   "lastBarET": "1:25 PM",
+   "lastBarET": "2:30 PM",
    "edges": {
     "vwap": {
      "status": "fail",
      "side": null,
-     "value": "0.39% above VWAP 79.85, not holding",
-     "detail": "5 VWAP crosses today",
+     "value": "0.51% above VWAP 79.85, not holding",
+     "detail": "9 VWAP crosses today",
      "vwap": 79.85,
-     "pct": 0.39
+     "pct": 0.51
     },
     "level": {
      "status": "pass",
@@ -2084,23 +1978,23 @@
     "rs": {
      "status": "pass",
      "side": "long",
-     "value": "+1.88 pp vs SPY (+2.66% vs SPY +0.79%)",
+     "value": "+2.00 pp vs SPY (+2.79% vs SPY +0.79%)",
      "detail": "",
-     "pp": 1.88
+     "pp": 2.0
     },
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 1.17x (needs 1.2x), P/C vol 0.41",
+     "value": "RVOL 0.98x (needs 1.2x), P/C vol 0.41",
      "detail": "",
-     "rvol": 1.17,
+     "rvol": 0.98,
      "pcVolumeRatio": 0.41
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 2,
@@ -2119,9 +2013,9 @@
     "Only 2 technical setups agree long; GO prefers 3."
    ],
    "invalidation": {
-    "price": 79.85,
-    "basis": "VWAP",
-    "distancePct": -0.39
+    "price": 80.13,
+    "basis": "OR high",
+    "distancePct": -0.16
    },
    "expression": "Calls or call debit spread (defined risk)"
   },
@@ -2135,22 +2029,22 @@
    "dayOpen": 55.69,
    "dayHigh": 58.08,
    "dayLow": 54.9,
-   "lastBarET": "1:30 PM",
+   "lastBarET": "2:25 PM",
    "edges": {
     "vwap": {
      "status": "pass",
      "side": "short",
-     "value": "0.12% below VWAP 57.12, held last 3 bars",
+     "value": "0.11% below VWAP 57.11, held last 3 bars",
      "detail": "4 VWAP crosses today",
-     "vwap": 57.12,
-     "pct": -0.12
+     "vwap": 57.11,
+     "pct": -0.11
     },
     "level": {
      "status": "pass",
      "side": "long",
-     "value": "Above PDH 56.26, PMH 56.30, holding",
+     "value": "Above PDH 56.26, PMH 56.30, OR high 56.60, holding",
      "detail": "PDH 56.26 \u00b7 PDL 50.88 \u00b7 PMH 56.30 \u00b7 PML 55.32 \u00b7 OR high 56.60 \u00b7 OR low 54.90",
-     "level": 56.3,
+     "level": 56.6,
      "levels": {
       "PDH": 56.26,
       "PDL": 50.88,
@@ -2176,16 +2070,16 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 1.01x (needs 1.2x), P/C vol 0.52",
+     "value": "RVOL 0.92x (needs 1.2x), P/C vol 0.52",
      "detail": "",
-     "rvol": 1.01,
+     "rvol": 0.92,
      "pcVolumeRatio": 0.52
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 2,
@@ -2205,8 +2099,93 @@
    ],
    "invalidation": {
     "price": 56.6,
-    "basis": "OR high",
+    "basis": "broken level",
     "distancePct": -0.79
+   },
+   "expression": "Calls or call debit spread (defined risk)"
+  },
+  {
+   "ticker": "ORCL",
+   "exchange": "NYQ",
+   "webullUrl": "https://www.webull.com/quote/nyse-orcl",
+   "price": 120.04,
+   "changePct": 1.88,
+   "prevClose": 117.82,
+   "dayOpen": 119.51,
+   "dayHigh": 120.81,
+   "dayLow": 118.41,
+   "lastBarET": "2:25 PM",
+   "edges": {
+    "vwap": {
+     "status": "fail",
+     "side": null,
+     "value": "0.09% above VWAP 119.93, not holding",
+     "detail": "8 VWAP crosses today",
+     "vwap": 119.93,
+     "pct": 0.09
+    },
+    "level": {
+     "status": "pass",
+     "side": "long",
+     "value": "Above PDH 118.50, holding",
+     "detail": "PDH 118.50 \u00b7 PDL 115.61 \u00b7 PMH 121.45 \u00b7 PML 119.50 \u00b7 OR high 120.57 \u00b7 OR low 118.90",
+     "level": 118.5,
+     "levels": {
+      "PDH": 118.5,
+      "PDL": 115.61,
+      "PMH": 121.45,
+      "PML": 119.5,
+      "OR high": 120.57,
+      "OR low": 118.9
+     }
+    },
+    "sweep": {
+     "status": "fail",
+     "side": null,
+     "value": "No sweep and reclaim/reject in the last 60 min",
+     "detail": ""
+    },
+    "rs": {
+     "status": "pass",
+     "side": "long",
+     "value": "+1.10 pp vs SPY (+1.88% vs SPY +0.79%)",
+     "detail": "",
+     "pp": 1.1
+    },
+    "volume": {
+     "status": "fail",
+     "side": null,
+     "value": "RVOL 0.46x (needs 1.2x), P/C vol 0.50",
+     "detail": "",
+     "rvol": 0.46,
+     "pcVolumeRatio": 0.5
+    },
+    "time": {
+     "status": "fail",
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
+    }
+   },
+   "longCount": 2,
+   "shortCount": 0,
+   "available": 5,
+   "score": 2,
+   "scoreMax": 5,
+   "technicalAgree": 2,
+   "agreeing": [
+    "Key level",
+    "RS vs SPY"
+   ],
+   "lean": "long",
+   "verdict": "wait",
+   "reasons": [
+    "Only 2 technical setups agree long; GO prefers 3."
+   ],
+   "invalidation": {
+    "price": 119.5,
+    "basis": "PML",
+    "distancePct": -0.45
    },
    "expression": "Calls or call debit spread (defined risk)"
   },
@@ -2214,21 +2193,21 @@
    "ticker": "IBM",
    "exchange": "NYQ",
    "webullUrl": "https://www.webull.com/quote/nyse-ibm",
-   "price": 284.48,
-   "changePct": 1.57,
+   "price": 284.53,
+   "changePct": 1.59,
    "prevClose": 280.08,
    "dayOpen": 281.59,
    "dayHigh": 285.78,
    "dayLow": 280.98,
-   "lastBarET": "1:15 PM",
+   "lastBarET": "2:05 PM",
    "edges": {
     "vwap": {
      "status": "fail",
      "side": null,
-     "value": "0.00% below VWAP 284.48, sitting on VWAP",
-     "detail": "4 VWAP crosses today",
+     "value": "0.02% above VWAP 284.48, sitting on VWAP",
+     "detail": "5 VWAP crosses today",
      "vwap": 284.48,
-     "pct": -0.0
+     "pct": 0.02
     },
     "level": {
      "status": "pass",
@@ -2254,23 +2233,23 @@
     "rs": {
      "status": "pass",
      "side": "long",
-     "value": "+0.78 pp vs SPY (+1.57% vs SPY +0.79%)",
+     "value": "+0.80 pp vs SPY (+1.59% vs SPY +0.79%)",
      "detail": "",
-     "pp": 0.78
+     "pp": 0.8
     },
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.59x (needs 1.2x), P/C vol 0.27",
+     "value": "RVOL 0.52x (needs 1.2x), P/C vol 0.27",
      "detail": "",
-     "rvol": 0.59,
+     "rvol": 0.52,
      "pcVolumeRatio": 0.27
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 2,
@@ -2291,7 +2270,7 @@
    "invalidation": {
     "price": 283.74,
     "basis": "OR high",
-    "distancePct": -0.26
+    "distancePct": -0.28
    },
    "expression": "Calls or call debit spread (defined risk)"
   },
@@ -2305,13 +2284,13 @@
    "dayOpen": 200.54,
    "dayHigh": 204.5,
    "dayLow": 199.89,
-   "lastBarET": "1:00 PM",
+   "lastBarET": "1:50 PM",
    "edges": {
     "vwap": {
-     "status": "pass",
-     "side": "short",
-     "value": "0.16% below VWAP 202.46, held last 3 bars",
-     "detail": "8 VWAP crosses today",
+     "status": "fail",
+     "side": null,
+     "value": "0.16% below VWAP 202.46, not holding",
+     "detail": "9 VWAP crosses today",
      "vwap": 202.46,
      "pct": -0.16
     },
@@ -2346,20 +2325,20 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.76x (needs 1.2x), P/C vol 0.26",
+     "value": "RVOL 0.69x (needs 1.2x), P/C vol 0.26",
      "detail": "",
-     "rvol": 0.76,
+     "rvol": 0.69,
      "pcVolumeRatio": 0.26
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 2,
-   "shortCount": 1,
+   "shortCount": 0,
    "available": 5,
    "score": 2,
    "scoreMax": 5,
@@ -2390,7 +2369,7 @@
    "dayOpen": 287.38,
    "dayHigh": 289.38,
    "dayLow": 286.98,
-   "lastBarET": "1:30 PM",
+   "lastBarET": "2:30 PM",
    "edges": {
     "vwap": {
      "status": "fail",
@@ -2403,9 +2382,9 @@
     "level": {
      "status": "pass",
      "side": "long",
-     "value": "Above PDH 286.50, holding",
+     "value": "Above PDH 286.50, PMH 287.88, holding",
      "detail": "PDH 286.50 \u00b7 PDL 283.08 \u00b7 PMH 287.88 \u00b7 PML 285.63 \u00b7 OR high 289.10 \u00b7 OR low 286.98",
-     "level": 286.5,
+     "level": 287.88,
      "levels": {
       "PDH": 286.5,
       "PDL": 283.08,
@@ -2431,16 +2410,16 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.69x (needs 1.2x), P/C vol 0.22",
+     "value": "RVOL 0.62x (needs 1.2x), P/C vol 0.22",
      "detail": "",
-     "rvol": 0.69,
+     "rvol": 0.62,
      "pcVolumeRatio": 0.22
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 2,
@@ -2469,13 +2448,13 @@
    "ticker": "UNH",
    "exchange": "NYQ",
    "webullUrl": "https://www.webull.com/quote/nyse-unh",
-   "price": 350.37,
+   "price": 350.35,
    "changePct": 1.17,
    "prevClose": 346.31,
    "dayOpen": 347.38,
    "dayHigh": 353.64,
    "dayLow": 346.0,
-   "lastBarET": "1:25 PM",
+   "lastBarET": "2:10 PM",
    "edges": {
     "vwap": {
      "status": "pass",
@@ -2516,16 +2495,16 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.62x (needs 1.2x), P/C vol 0.86",
+     "value": "RVOL 0.56x (needs 1.2x), P/C vol 0.86",
      "detail": "",
-     "rvol": 0.62,
+     "rvol": 0.56,
      "pcVolumeRatio": 0.86
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 2,
@@ -2551,92 +2530,6 @@
    "expression": "Calls or call debit spread (defined risk)"
   },
   {
-   "ticker": "SMCI",
-   "exchange": "NMS",
-   "webullUrl": "https://www.webull.com/quote/nasdaq-smci",
-   "price": 27.68,
-   "changePct": 1.02,
-   "prevClose": 27.4,
-   "dayOpen": 27.27,
-   "dayHigh": 28.3,
-   "dayLow": 27.26,
-   "lastBarET": "1:30 PM",
-   "edges": {
-    "vwap": {
-     "status": "pass",
-     "side": "short",
-     "value": "0.66% below VWAP 27.86, held last 3 bars",
-     "detail": "4 VWAP crosses today",
-     "vwap": 27.86,
-     "pct": -0.66
-    },
-    "level": {
-     "status": "fail",
-     "side": null,
-     "value": "broke OR high but fell back",
-     "detail": "PDH 27.51 \u00b7 PDL 25.77 \u00b7 PMH 27.52 \u00b7 PML 27.25 \u00b7 OR high 27.74 \u00b7 OR low 27.26",
-     "levels": {
-      "PDH": 27.51,
-      "PDL": 25.77,
-      "PMH": 27.52,
-      "PML": 27.25,
-      "OR high": 27.74,
-      "OR low": 27.26
-     }
-    },
-    "sweep": {
-     "status": "pass",
-     "side": "short",
-     "value": "Swept OR high 27.74 up to 27.78 at 1:05, rejected",
-     "detail": "Bearish sweep: stops above the level were run, then price closed back below.",
-     "extreme": 27.78,
-     "level": 27.74
-    },
-    "rs": {
-     "status": "fail",
-     "side": null,
-     "value": "+0.23 pp vs SPY (+1.02% vs SPY +0.79%), in line with SPY",
-     "detail": "",
-     "pp": 0.23
-    },
-    "volume": {
-     "status": "fail",
-     "side": null,
-     "value": "RVOL 1.14x (needs 1.2x), P/C vol 0.20",
-     "detail": "",
-     "rvol": 1.14,
-     "pcVolumeRatio": 0.2
-    },
-    "time": {
-     "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
-    }
-   },
-   "longCount": 0,
-   "shortCount": 2,
-   "available": 5,
-   "score": 2,
-   "scoreMax": 5,
-   "technicalAgree": 2,
-   "agreeing": [
-    "VWAP",
-    "Sweep"
-   ],
-   "lean": "short",
-   "verdict": "wait",
-   "reasons": [
-    "Only 2 technical setups agree short; GO prefers 3."
-   ],
-   "invalidation": {
-    "price": 27.74,
-    "basis": "OR high",
-    "distancePct": 0.22
-   },
-   "expression": "Puts or put debit spread (defined risk; no naked short options)"
-  },
-  {
    "ticker": "AAPL",
    "exchange": "NMS",
    "webullUrl": "https://www.webull.com/quote/nasdaq-aapl",
@@ -2644,17 +2537,17 @@
    "changePct": 0.95,
    "prevClose": 342.43,
    "dayOpen": 343.62,
-   "dayHigh": 345.83,
+   "dayHigh": 345.99,
    "dayLow": 342.6,
-   "lastBarET": "1:30 PM",
+   "lastBarET": "2:25 PM",
    "edges": {
     "vwap": {
      "status": "pass",
      "side": "long",
-     "value": "0.26% above VWAP 344.78, held last 3 bars",
-     "detail": "9 VWAP crosses today",
-     "vwap": 344.78,
-     "pct": 0.26
+     "value": "0.24% above VWAP 344.84, held last 3 bars",
+     "detail": "7 VWAP crosses today",
+     "vwap": 344.84,
+     "pct": 0.24
     },
     "level": {
      "status": "pass",
@@ -2687,16 +2580,16 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.73x (needs 1.2x), P/C vol 0.49",
+     "value": "RVOL 0.70x (needs 1.2x), P/C vol 0.49",
      "detail": "",
-     "rvol": 0.73,
+     "rvol": 0.7,
      "pcVolumeRatio": 0.49
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 2,
@@ -2715,9 +2608,9 @@
     "Only 2 technical setups agree long; GO prefers 3."
    ],
    "invalidation": {
-    "price": 344.78,
+    "price": 344.84,
     "basis": "VWAP",
-    "distancePct": -0.26
+    "distancePct": -0.24
    },
    "expression": "Calls or call debit spread (defined risk)"
   },
@@ -2731,7 +2624,7 @@
    "dayOpen": 27.85,
    "dayHigh": 28.58,
    "dayLow": 27.83,
-   "lastBarET": "1:00 PM",
+   "lastBarET": "1:30 PM",
    "edges": {
     "vwap": {
      "status": "pass",
@@ -2773,16 +2666,16 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.73x (needs 1.2x), P/C vol 0.37",
+     "value": "RVOL 0.68x (needs 1.2x), P/C vol 0.37",
      "detail": "",
-     "rvol": 0.73,
+     "rvol": 0.68,
      "pcVolumeRatio": 0.37
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 0,
@@ -2808,93 +2701,6 @@
    "expression": "Puts or put debit spread (defined risk; no naked short options)"
   },
   {
-   "ticker": "META",
-   "exchange": "NMS",
-   "webullUrl": "https://www.webull.com/quote/nasdaq-meta",
-   "price": 736.89,
-   "changePct": 0.91,
-   "prevClose": 730.22,
-   "dayOpen": 731.13,
-   "dayHigh": 744.64,
-   "dayLow": 729.51,
-   "lastBarET": "1:25 PM",
-   "edges": {
-    "vwap": {
-     "status": "pass",
-     "side": "short",
-     "value": "0.14% below VWAP 737.93, held last 3 bars",
-     "detail": "4 VWAP crosses today",
-     "vwap": 737.93,
-     "pct": -0.14
-    },
-    "level": {
-     "status": "pass",
-     "side": "long",
-     "value": "Above PMH 732.49, holding",
-     "detail": "PDH 737.00 \u00b7 PDL 722.76 \u00b7 PMH 732.49 \u00b7 PML 729.00 \u00b7 OR high 744.64 \u00b7 OR low 729.51",
-     "level": 732.49,
-     "levels": {
-      "PDH": 737.0,
-      "PDL": 722.76,
-      "PMH": 732.49,
-      "PML": 729.0,
-      "OR high": 744.64,
-      "OR low": 729.51
-     }
-    },
-    "sweep": {
-     "status": "pass",
-     "side": "short",
-     "value": "Swept PDH 737.00 up to 737.34 at 1:05, rejected",
-     "detail": "Bearish sweep: stops above the level were run, then price closed back below.",
-     "extreme": 737.34,
-     "level": 737.0
-    },
-    "rs": {
-     "status": "fail",
-     "side": null,
-     "value": "+0.13 pp vs SPY (+0.91% vs SPY +0.79%), in line with SPY",
-     "detail": "",
-     "pp": 0.13
-    },
-    "volume": {
-     "status": "fail",
-     "side": null,
-     "value": "RVOL 0.71x (needs 1.2x), P/C vol 0.58",
-     "detail": "",
-     "rvol": 0.71,
-     "pcVolumeRatio": 0.58
-    },
-    "time": {
-     "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
-    }
-   },
-   "longCount": 1,
-   "shortCount": 2,
-   "available": 5,
-   "score": 2,
-   "scoreMax": 5,
-   "technicalAgree": 2,
-   "agreeing": [
-    "VWAP",
-    "Sweep"
-   ],
-   "lean": "short",
-   "verdict": "wait",
-   "reasons": [
-    "Only 2 technical setups agree short; GO prefers 3."
-   ],
-   "invalidation": {
-    "price": 744.64,
-    "basis": "OR high",
-    "distancePct": 1.05
-   },
-   "expression": "Puts or put debit spread (defined risk; no naked short options)"
-  },
-  {
    "ticker": "DDOG",
    "exchange": "NMS",
    "webullUrl": "https://www.webull.com/quote/nasdaq-ddog",
@@ -2904,7 +2710,7 @@
    "dayOpen": 194.68,
    "dayHigh": 198.0,
    "dayLow": 194.68,
-   "lastBarET": "1:15 PM",
+   "lastBarET": "1:20 PM",
    "edges": {
     "vwap": {
      "status": "pass",
@@ -2945,16 +2751,16 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.73x (needs 1.2x), P/C vol 1.07",
+     "value": "RVOL 0.71x (needs 1.2x), P/C vol 1.07",
      "detail": "",
-     "rvol": 0.73,
+     "rvol": 0.71,
      "pcVolumeRatio": 1.07
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 2,
@@ -2980,24 +2786,108 @@
    "expression": "Calls or call debit spread (defined risk)"
   },
   {
-   "ticker": "LMT",
-   "exchange": "NYQ",
-   "webullUrl": "https://www.webull.com/quote/nyse-lmt",
-   "price": 624.91,
-   "changePct": 0.7,
-   "prevClose": 620.56,
-   "dayOpen": 622.68,
-   "dayHigh": 625.27,
-   "dayLow": 618.79,
-   "lastBarET": "12:55 PM",
+   "ticker": "SPY",
+   "exchange": "PCX",
+   "webullUrl": "https://www.webull.com/quote/nysearca-spy",
+   "price": 740.23,
+   "changePct": 0.79,
+   "prevClose": 734.44,
+   "dayOpen": 736.62,
+   "dayHigh": 740.47,
+   "dayLow": 736.28,
+   "lastBarET": "2:25 PM",
    "edges": {
     "vwap": {
      "status": "pass",
      "side": "long",
-     "value": "0.28% above VWAP 623.19, held last 3 bars",
+     "value": "0.13% above VWAP 739.24, held last 3 bars",
+     "detail": "5 VWAP crosses today",
+     "vwap": 739.24,
+     "pct": 0.13
+    },
+    "level": {
+     "status": "pass",
+     "side": "long",
+     "value": "Above PDH 734.82, PMH 737.07, OR high 739.06, holding",
+     "detail": "PDH 734.82 \u00b7 PDL 726.94 \u00b7 PMH 737.07 \u00b7 PML 735.77 \u00b7 OR high 739.06 \u00b7 OR low 736.28",
+     "level": 739.06,
+     "levels": {
+      "PDH": 734.82,
+      "PDL": 726.94,
+      "PMH": 737.07,
+      "PML": 735.77,
+      "OR high": 739.06,
+      "OR low": 736.28
+     }
+    },
+    "sweep": {
+     "status": "fail",
+     "side": null,
+     "value": "No sweep and reclaim/reject in the last 60 min",
+     "detail": ""
+    },
+    "rs": {
+     "status": "na",
+     "side": null,
+     "value": "SPY is the benchmark",
+     "detail": ""
+    },
+    "volume": {
+     "status": "fail",
+     "side": null,
+     "value": "RVOL 0.42x (needs 1.2x), P/C vol 0.53",
+     "detail": "",
+     "rvol": 0.42,
+     "pcVolumeRatio": 0.53
+    },
+    "time": {
+     "status": "fail",
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
+    }
+   },
+   "longCount": 2,
+   "shortCount": 0,
+   "available": 4,
+   "score": 2,
+   "scoreMax": 5,
+   "technicalAgree": 2,
+   "agreeing": [
+    "VWAP",
+    "Key level"
+   ],
+   "lean": "long",
+   "verdict": "wait",
+   "reasons": [
+    "Only 2 technical setups agree long; GO prefers 3."
+   ],
+   "invalidation": {
+    "price": 739.06,
+    "basis": "broken level",
+    "distancePct": -0.16
+   },
+   "expression": "Calls or call debit spread (defined risk)"
+  },
+  {
+   "ticker": "LMT",
+   "exchange": "NYQ",
+   "webullUrl": "https://www.webull.com/quote/nyse-lmt",
+   "price": 624.79,
+   "changePct": 0.68,
+   "prevClose": 620.56,
+   "dayOpen": 622.68,
+   "dayHigh": 625.27,
+   "dayLow": 618.79,
+   "lastBarET": "1:15 PM",
+   "edges": {
+    "vwap": {
+     "status": "pass",
+     "side": "long",
+     "value": "0.36% above VWAP 622.56, held last 3 bars",
      "detail": "3 VWAP crosses today",
-     "vwap": 623.19,
-     "pct": 0.28
+     "vwap": 622.56,
+     "pct": 0.36
     },
     "level": {
      "status": "pass",
@@ -3023,23 +2913,23 @@
     "rs": {
      "status": "fail",
      "side": null,
-     "value": "-0.09 pp vs SPY (+0.70% vs SPY +0.79%), in line with SPY",
+     "value": "-0.11 pp vs SPY (+0.68% vs SPY +0.79%), in line with SPY",
      "detail": "",
-     "pp": -0.09
+     "pp": -0.11
     },
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.77x (needs 1.2x), P/C vol 1.05",
+     "value": "RVOL 0.47x (needs 1.2x), P/C vol 1.05",
      "detail": "",
-     "rvol": 0.77,
+     "rvol": 0.47,
      "pcVolumeRatio": 1.05
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 2,
@@ -3058,9 +2948,9 @@
     "Only 2 technical setups agree long; GO prefers 3."
    ],
    "invalidation": {
-    "price": 623.19,
-    "basis": "VWAP",
-    "distancePct": -0.28
+    "price": 622.98,
+    "basis": "broken level",
+    "distancePct": -0.29
    },
    "expression": "Calls or call debit spread (defined risk)"
   },
@@ -3074,7 +2964,7 @@
    "dayOpen": 267.55,
    "dayHigh": 268.88,
    "dayLow": 266.73,
-   "lastBarET": "1:25 PM",
+   "lastBarET": "2:10 PM",
    "edges": {
     "vwap": {
      "status": "pass",
@@ -3115,16 +3005,16 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.51x (needs 1.2x), P/C vol 0.59",
+     "value": "RVOL 0.45x (needs 1.2x), P/C vol 0.59",
      "detail": "",
-     "rvol": 0.51,
+     "rvol": 0.45,
      "pcVolumeRatio": 0.59
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 1,
@@ -3159,22 +3049,21 @@
    "dayOpen": 163.6,
    "dayHigh": 166.2,
    "dayLow": 163.02,
-   "lastBarET": "1:05 PM",
+   "lastBarET": "1:20 PM",
    "edges": {
     "vwap": {
      "status": "fail",
      "side": null,
-     "value": "0.15% below VWAP 165.10, not holding",
+     "value": "0.14% below VWAP 165.10, not holding",
      "detail": "4 VWAP crosses today",
      "vwap": 165.1,
-     "pct": -0.15
+     "pct": -0.14
     },
     "level": {
-     "status": "pass",
-     "side": "long",
-     "value": "Above PDH 164.79, PMH 164.63, holding",
+     "status": "fail",
+     "side": null,
+     "value": "broke OR high but fell back; broke PML but bounced back",
      "detail": "PDH 164.79 \u00b7 PDL 160.24 \u00b7 PMH 164.63 \u00b7 PML 163.92 \u00b7 OR high 164.98 \u00b7 OR low 163.02",
-     "level": 164.79,
      "levels": {
       "PDH": 164.79,
       "PDL": 160.24,
@@ -3202,19 +3091,19 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.90x (needs 1.2x), P/C vol 0.10",
+     "value": "RVOL 0.95x (needs 1.2x), P/C vol 0.10",
      "detail": "",
-     "rvol": 0.9,
+     "rvol": 0.95,
      "pcVolumeRatio": 0.1
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
-   "longCount": 1,
+   "longCount": 0,
    "shortCount": 2,
    "available": 5,
    "score": 2,
@@ -3293,9 +3182,9 @@
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 0,
@@ -3330,7 +3219,7 @@
    "dayOpen": 86.48,
    "dayHigh": 91.51,
    "dayLow": 86.44,
-   "lastBarET": "1:30 PM",
+   "lastBarET": "2:30 PM",
    "edges": {
     "vwap": {
      "status": "pass",
@@ -3341,10 +3230,11 @@
      "pct": -1.91
     },
     "level": {
-     "status": "fail",
-     "side": null,
-     "value": "broke PDH but fell back",
+     "status": "pass",
+     "side": "long",
+     "value": "Above PMH 87.17, holding",
      "detail": "PDH 87.91 \u00b7 PDL 84.16 \u00b7 PMH 87.17 \u00b7 PML 86.33 \u00b7 OR high 91.51 \u00b7 OR low 86.44",
+     "level": 87.17,
      "levels": {
       "PDH": 87.91,
       "PDL": 84.16,
@@ -3370,19 +3260,19 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.64x (needs 1.2x), P/C vol 0.57",
+     "value": "RVOL 0.58x (needs 1.2x), P/C vol 0.57",
      "detail": "",
-     "rvol": 0.64,
+     "rvol": 0.58,
      "pcVolumeRatio": 0.57
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
-   "longCount": 0,
+   "longCount": 1,
    "shortCount": 2,
    "available": 5,
    "score": 2,
@@ -3405,6 +3295,90 @@
    "expression": "Puts or put debit spread (defined risk; no naked short options)"
   },
   {
+   "ticker": "PLTR",
+   "exchange": "NMS",
+   "webullUrl": "https://www.webull.com/quote/nasdaq-pltr",
+   "price": 208.16,
+   "changePct": 0.16,
+   "prevClose": 207.83,
+   "dayOpen": 207.57,
+   "dayHigh": 209.55,
+   "dayLow": 206.94,
+   "lastBarET": "2:20 PM",
+   "edges": {
+    "vwap": {
+     "status": "pass",
+     "side": "short",
+     "value": "0.07% below VWAP 208.31, held last 3 bars",
+     "detail": "5 VWAP crosses today",
+     "vwap": 208.31,
+     "pct": -0.07
+    },
+    "level": {
+     "status": "fail",
+     "side": null,
+     "value": "broke PDH, PMH, OR high but fell back",
+     "detail": "PDH 208.53 \u00b7 PDL 203.33 \u00b7 PMH 208.56 \u00b7 PML 206.61 \u00b7 OR high 209.35 \u00b7 OR low 206.94",
+     "levels": {
+      "PDH": 208.53,
+      "PDL": 203.33,
+      "PMH": 208.56,
+      "PML": 206.61,
+      "OR high": 209.35,
+      "OR low": 206.94
+     }
+    },
+    "sweep": {
+     "status": "fail",
+     "side": null,
+     "value": "No sweep and reclaim/reject in the last 60 min",
+     "detail": ""
+    },
+    "rs": {
+     "status": "pass",
+     "side": "short",
+     "value": "-0.63 pp vs SPY (+0.16% vs SPY +0.79%)",
+     "detail": "",
+     "pp": -0.63
+    },
+    "volume": {
+     "status": "fail",
+     "side": null,
+     "value": "RVOL 0.46x (needs 1.2x), P/C vol 0.35",
+     "detail": "",
+     "rvol": 0.46,
+     "pcVolumeRatio": 0.35
+    },
+    "time": {
+     "status": "fail",
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
+    }
+   },
+   "longCount": 0,
+   "shortCount": 2,
+   "available": 5,
+   "score": 2,
+   "scoreMax": 5,
+   "technicalAgree": 2,
+   "agreeing": [
+    "VWAP",
+    "RS vs SPY"
+   ],
+   "lean": "short",
+   "verdict": "wait",
+   "reasons": [
+    "Only 2 technical setups agree short; GO prefers 3."
+   ],
+   "invalidation": {
+    "price": 208.53,
+    "basis": "PDH",
+    "distancePct": 0.18
+   },
+   "expression": "Puts or put debit spread (defined risk; no naked short options)"
+  },
+  {
    "ticker": "NBIS",
    "exchange": "NMS",
    "webullUrl": "https://www.webull.com/quote/nasdaq-nbis",
@@ -3414,7 +3388,7 @@
    "dayOpen": 95.04,
    "dayHigh": 97.6,
    "dayLow": 94.5,
-   "lastBarET": "1:30 PM",
+   "lastBarET": "2:25 PM",
    "edges": {
     "vwap": {
      "status": "pass",
@@ -3439,12 +3413,10 @@
      }
     },
     "sweep": {
-     "status": "pass",
-     "side": "long",
-     "value": "Swept PML 95.00 down to 94.95 at 1:00, reclaimed",
-     "detail": "Bullish sweep: stops below the level were run, then price closed back above.",
-     "extreme": 94.95,
-     "level": 95.0
+     "status": "fail",
+     "side": null,
+     "value": "No sweep and reclaim/reject in the last 60 min",
+     "detail": ""
     },
     "rs": {
      "status": "pass",
@@ -3456,19 +3428,19 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.67x (needs 1.2x), P/C vol 0.70",
+     "value": "RVOL 0.61x (needs 1.2x), P/C vol 0.70",
      "detail": "",
-     "rvol": 0.67,
+     "rvol": 0.61,
      "pcVolumeRatio": 0.7
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
-   "longCount": 1,
+   "longCount": 0,
    "shortCount": 2,
    "available": 5,
    "score": 2,
@@ -3491,90 +3463,6 @@
    "expression": "Puts or put debit spread (defined risk; no naked short options)"
   },
   {
-   "ticker": "NET",
-   "exchange": "NYQ",
-   "webullUrl": "https://www.webull.com/quote/nyse-net",
-   "price": 395.93,
-   "changePct": 0.14,
-   "prevClose": 395.37,
-   "dayOpen": 394.93,
-   "dayHigh": 400.31,
-   "dayLow": 393.5,
-   "lastBarET": "1:20 PM",
-   "edges": {
-    "vwap": {
-     "status": "pass",
-     "side": "short",
-     "value": "0.30% below VWAP 397.11, held last 3 bars",
-     "detail": "8 VWAP crosses today",
-     "vwap": 397.11,
-     "pct": -0.3
-    },
-    "level": {
-     "status": "fail",
-     "side": null,
-     "value": "broke PDH, PMH, OR high but fell back",
-     "detail": "PDH 395.99 \u00b7 PDL 383.78 \u00b7 PMH 398.00 \u00b7 PML 393.00 \u00b7 OR high 398.50 \u00b7 OR low 393.50",
-     "levels": {
-      "PDH": 395.99,
-      "PDL": 383.78,
-      "PMH": 398.0,
-      "PML": 393.0,
-      "OR high": 398.5,
-      "OR low": 393.5
-     }
-    },
-    "sweep": {
-     "status": "fail",
-     "side": null,
-     "value": "No sweep and reclaim/reject in the last 60 min",
-     "detail": ""
-    },
-    "rs": {
-     "status": "pass",
-     "side": "short",
-     "value": "-0.65 pp vs SPY (+0.14% vs SPY +0.79%)",
-     "detail": "",
-     "pp": -0.65
-    },
-    "volume": {
-     "status": "fail",
-     "side": null,
-     "value": "RVOL 0.81x (needs 1.2x), P/C vol 0.78",
-     "detail": "",
-     "rvol": 0.81,
-     "pcVolumeRatio": 0.78
-    },
-    "time": {
-     "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
-    }
-   },
-   "longCount": 0,
-   "shortCount": 2,
-   "available": 5,
-   "score": 2,
-   "scoreMax": 5,
-   "technicalAgree": 2,
-   "agreeing": [
-    "VWAP",
-    "RS vs SPY"
-   ],
-   "lean": "short",
-   "verdict": "wait",
-   "reasons": [
-    "Only 2 technical setups agree short; GO prefers 3."
-   ],
-   "invalidation": {
-    "price": 397.11,
-    "basis": "VWAP",
-    "distancePct": 0.3
-   },
-   "expression": "Puts or put debit spread (defined risk; no naked short options)"
-  },
-  {
    "ticker": "HOOD",
    "exchange": "NMS",
    "webullUrl": "https://www.webull.com/quote/nasdaq-hood",
@@ -3584,7 +3472,7 @@
    "dayOpen": 79.16,
    "dayHigh": 79.26,
    "dayLow": 75.37,
-   "lastBarET": "1:30 PM",
+   "lastBarET": "2:25 PM",
    "edges": {
     "vwap": {
      "status": "fail",
@@ -3625,16 +3513,16 @@
     "volume": {
      "status": "pass",
      "side": "long",
-     "value": "RVOL 1.54x, P/C vol 0.16 (calls lead)",
+     "value": "RVOL 1.39x, P/C vol 0.16 (calls lead)",
      "detail": "",
-     "rvol": 1.54,
+     "rvol": 1.39,
      "pcVolumeRatio": 0.16
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 2,
@@ -3660,37 +3548,37 @@
    "expression": "Calls / call debit spread only if it sets up"
   },
   {
-   "ticker": "ORCL",
-   "exchange": "NYQ",
-   "webullUrl": "https://www.webull.com/quote/nyse-orcl",
-   "price": 119.9,
-   "changePct": 1.77,
-   "prevClose": 117.82,
-   "dayOpen": 119.51,
-   "dayHigh": 120.81,
-   "dayLow": 118.41,
-   "lastBarET": "1:30 PM",
+   "ticker": "SMCI",
+   "exchange": "NMS",
+   "webullUrl": "https://www.webull.com/quote/nasdaq-smci",
+   "price": 27.68,
+   "changePct": 1.02,
+   "prevClose": 27.4,
+   "dayOpen": 27.27,
+   "dayHigh": 28.3,
+   "dayLow": 27.26,
+   "lastBarET": "2:25 PM",
    "edges": {
     "vwap": {
-     "status": "fail",
-     "side": null,
-     "value": "0.03% below VWAP 119.93, sitting on VWAP",
-     "detail": "8 VWAP crosses today",
-     "vwap": 119.93,
-     "pct": -0.03
+     "status": "pass",
+     "side": "short",
+     "value": "0.66% below VWAP 27.86, held last 3 bars",
+     "detail": "4 VWAP crosses today",
+     "vwap": 27.86,
+     "pct": -0.66
     },
     "level": {
      "status": "fail",
      "side": null,
-     "value": "broke OR high but fell back; broke PML, OR low but bounced back",
-     "detail": "PDH 118.50 \u00b7 PDL 115.61 \u00b7 PMH 121.45 \u00b7 PML 119.50 \u00b7 OR high 120.57 \u00b7 OR low 118.90",
+     "value": "broke OR high but fell back",
+     "detail": "PDH 27.51 \u00b7 PDL 25.77 \u00b7 PMH 27.52 \u00b7 PML 27.25 \u00b7 OR high 27.74 \u00b7 OR low 27.26",
      "levels": {
-      "PDH": 118.5,
-      "PDL": 115.61,
-      "PMH": 121.45,
-      "PML": 119.5,
-      "OR high": 120.57,
-      "OR low": 118.9
+      "PDH": 27.51,
+      "PDL": 25.77,
+      "PMH": 27.52,
+      "PML": 27.25,
+      "OR high": 27.74,
+      "OR low": 27.26
      }
     },
     "sweep": {
@@ -3700,47 +3588,47 @@
      "detail": ""
     },
     "rs": {
-     "status": "pass",
-     "side": "long",
-     "value": "+0.98 pp vs SPY (+1.77% vs SPY +0.79%)",
+     "status": "fail",
+     "side": null,
+     "value": "+0.23 pp vs SPY (+1.02% vs SPY +0.79%), in line with SPY",
      "detail": "",
-     "pp": 0.98
+     "pp": 0.23
     },
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.51x (needs 1.2x), P/C vol 0.50",
+     "value": "RVOL 1.01x (needs 1.2x), P/C vol 0.20",
      "detail": "",
-     "rvol": 0.51,
-     "pcVolumeRatio": 0.5
+     "rvol": 1.01,
+     "pcVolumeRatio": 0.2
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
-   "longCount": 1,
-   "shortCount": 0,
+   "longCount": 0,
+   "shortCount": 1,
    "available": 5,
    "score": 1,
    "scoreMax": 5,
    "technicalAgree": 1,
    "agreeing": [
-    "RS vs SPY"
+    "VWAP"
    ],
-   "lean": "long",
+   "lean": "short",
    "verdict": "no-go",
    "reasons": [
     "1 technical setup agrees; need at least 2."
    ],
    "invalidation": {
-    "price": 119.5,
-    "basis": "PML",
-    "distancePct": -0.33
+    "price": 27.74,
+    "basis": "OR high",
+    "distancePct": 0.22
    },
-   "expression": "Calls / call debit spread only if it sets up"
+   "expression": "Puts or put debit spread (defined risk; no naked short options)"
   },
   {
    "ticker": "PANW",
@@ -3752,13 +3640,13 @@
    "dayOpen": 498.16,
    "dayHigh": 506.91,
    "dayLow": 496.8,
-   "lastBarET": "1:30 PM",
+   "lastBarET": "2:20 PM",
    "edges": {
     "vwap": {
      "status": "fail",
      "side": null,
      "value": "0.22% below VWAP 502.07, not holding",
-     "detail": "5 VWAP crosses today",
+     "detail": "8 VWAP crosses today",
      "vwap": 502.07,
      "pct": -0.22
     },
@@ -3794,16 +3682,16 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.62x (needs 1.2x), P/C vol 0.64",
+     "value": "RVOL 0.56x (needs 1.2x), P/C vol 0.64",
      "detail": "",
-     "rvol": 0.62,
+     "rvol": 0.56,
      "pcVolumeRatio": 0.64
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 0,
@@ -3828,89 +3716,6 @@
    "expression": "Puts or put debit spread (defined risk; no naked short options)"
   },
   {
-   "ticker": "SPY",
-   "exchange": "PCX",
-   "webullUrl": "https://www.webull.com/quote/nysearca-spy",
-   "price": 740.23,
-   "changePct": 0.79,
-   "prevClose": 734.44,
-   "dayOpen": 736.62,
-   "dayHigh": 740.47,
-   "dayLow": 736.28,
-   "lastBarET": "1:30 PM",
-   "edges": {
-    "vwap": {
-     "status": "fail",
-     "side": null,
-     "value": "0.13% above VWAP 739.24, not holding",
-     "detail": "4 VWAP crosses today",
-     "vwap": 739.24,
-     "pct": 0.13
-    },
-    "level": {
-     "status": "pass",
-     "side": "long",
-     "value": "Above PDH 734.82, PMH 737.07, holding",
-     "detail": "PDH 734.82 \u00b7 PDL 726.94 \u00b7 PMH 737.07 \u00b7 PML 735.77 \u00b7 OR high 739.06 \u00b7 OR low 736.28",
-     "level": 737.07,
-     "levels": {
-      "PDH": 734.82,
-      "PDL": 726.94,
-      "PMH": 737.07,
-      "PML": 735.77,
-      "OR high": 739.06,
-      "OR low": 736.28
-     }
-    },
-    "sweep": {
-     "status": "fail",
-     "side": null,
-     "value": "No sweep and reclaim/reject in the last 60 min",
-     "detail": ""
-    },
-    "rs": {
-     "status": "na",
-     "side": null,
-     "value": "SPY is the benchmark",
-     "detail": ""
-    },
-    "volume": {
-     "status": "fail",
-     "side": null,
-     "value": "RVOL 0.67x (needs 1.2x), P/C vol 0.53",
-     "detail": "",
-     "rvol": 0.67,
-     "pcVolumeRatio": 0.53
-    },
-    "time": {
-     "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
-    }
-   },
-   "longCount": 1,
-   "shortCount": 0,
-   "available": 4,
-   "score": 1,
-   "scoreMax": 5,
-   "technicalAgree": 1,
-   "agreeing": [
-    "Key level"
-   ],
-   "lean": "long",
-   "verdict": "no-go",
-   "reasons": [
-    "1 technical setup agrees; need at least 2."
-   ],
-   "invalidation": {
-    "price": 739.06,
-    "basis": "OR high",
-    "distancePct": -0.16
-   },
-   "expression": "Calls / call debit spread only if it sets up"
-  },
-  {
    "ticker": "LULU",
    "exchange": "NMS",
    "webullUrl": "https://www.webull.com/quote/nasdaq-lulu",
@@ -3920,13 +3725,13 @@
    "dayOpen": 95.68,
    "dayHigh": 96.71,
    "dayLow": 95.02,
-   "lastBarET": "1:05 PM",
+   "lastBarET": "1:40 PM",
    "edges": {
     "vwap": {
      "status": "fail",
      "side": null,
      "value": "0.07% above VWAP 96.11, not holding",
-     "detail": "8 VWAP crosses today",
+     "detail": "10 VWAP crosses today",
      "vwap": 96.11,
      "pct": 0.07
     },
@@ -3961,16 +3766,16 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.71x (needs 1.2x), P/C vol 0.31",
+     "value": "RVOL 0.65x (needs 1.2x), P/C vol 0.31",
      "detail": "",
-     "rvol": 0.71,
+     "rvol": 0.65,
      "pcVolumeRatio": 0.31
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 1,
@@ -4004,7 +3809,7 @@
    "dayOpen": 154.9,
    "dayHigh": 161.87,
    "dayLow": 154.52,
-   "lastBarET": "1:30 PM",
+   "lastBarET": "2:30 PM",
    "edges": {
     "vwap": {
      "status": "pass",
@@ -4032,9 +3837,9 @@
     "sweep": {
      "status": "pass",
      "side": "short",
-     "value": "Swept PMH 157.15 up to 157.29 at 1:00, rejected",
+     "value": "Swept PMH 157.15 up to 157.69 at 1:50, rejected",
      "detail": "Bearish sweep: stops above the level were run, then price closed back below.",
-     "extreme": 157.29,
+     "extreme": 157.69,
      "level": 157.15
     },
     "rs": {
@@ -4047,16 +3852,16 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 1.10x (needs 1.2x), options flow n/a",
+     "value": "RVOL 0.99x (needs 1.2x), options flow n/a",
      "detail": "",
-     "rvol": 1.1,
+     "rvol": 0.99,
      "pcVolumeRatio": null
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 2,
@@ -4084,15 +3889,15 @@
    "dayOpen": 258.99,
    "dayHigh": 262.8,
    "dayLow": 258.02,
-   "lastBarET": "1:15 PM",
+   "lastBarET": "2:25 PM",
    "edges": {
     "vwap": {
      "status": "pass",
      "side": "short",
-     "value": "0.12% below VWAP 259.95, held last 3 bars",
+     "value": "0.10% below VWAP 259.90, held last 3 bars",
      "detail": "4 VWAP crosses today",
-     "vwap": 259.95,
-     "pct": -0.12
+     "vwap": 259.9,
+     "pct": -0.1
     },
     "level": {
      "status": "pass",
@@ -4125,16 +3930,94 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.68x (needs 1.2x), P/C vol 0.40",
+     "value": "RVOL 0.66x (needs 1.2x), P/C vol 0.40",
      "detail": "",
-     "rvol": 0.68,
+     "rvol": 0.66,
      "pcVolumeRatio": 0.4
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
+    }
+   },
+   "longCount": 1,
+   "shortCount": 1,
+   "available": 5,
+   "score": 0,
+   "scoreMax": 5,
+   "technicalAgree": 0,
+   "agreeing": [],
+   "lean": "none",
+   "verdict": "no-go",
+   "reasons": [
+    "No clear lean: long and short edges tie or none pass."
+   ],
+   "invalidation": null,
+   "expression": null
+  },
+  {
+   "ticker": "META",
+   "exchange": "NMS",
+   "webullUrl": "https://www.webull.com/quote/nasdaq-meta",
+   "price": 736.89,
+   "changePct": 0.91,
+   "prevClose": 730.22,
+   "dayOpen": 731.13,
+   "dayHigh": 744.64,
+   "dayLow": 729.51,
+   "lastBarET": "2:25 PM",
+   "edges": {
+    "vwap": {
+     "status": "pass",
+     "side": "short",
+     "value": "0.14% below VWAP 737.93, held last 3 bars",
+     "detail": "4 VWAP crosses today",
+     "vwap": 737.93,
+     "pct": -0.14
+    },
+    "level": {
+     "status": "pass",
+     "side": "long",
+     "value": "Above PMH 732.49, holding",
+     "detail": "PDH 737.00 \u00b7 PDL 722.76 \u00b7 PMH 732.49 \u00b7 PML 729.00 \u00b7 OR high 744.64 \u00b7 OR low 729.51",
+     "level": 732.49,
+     "levels": {
+      "PDH": 737.0,
+      "PDL": 722.76,
+      "PMH": 732.49,
+      "PML": 729.0,
+      "OR high": 744.64,
+      "OR low": 729.51
+     }
+    },
+    "sweep": {
+     "status": "fail",
+     "side": null,
+     "value": "No sweep and reclaim/reject in the last 60 min",
+     "detail": ""
+    },
+    "rs": {
+     "status": "fail",
+     "side": null,
+     "value": "+0.13 pp vs SPY (+0.91% vs SPY +0.79%), in line with SPY",
+     "detail": "",
+     "pp": 0.13
+    },
+    "volume": {
+     "status": "fail",
+     "side": null,
+     "value": "RVOL 0.64x (needs 1.2x), P/C vol 0.58",
+     "detail": "",
+     "rvol": 0.64,
+     "pcVolumeRatio": 0.58
+    },
+    "time": {
+     "status": "fail",
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 1,
@@ -4162,7 +4045,7 @@
    "dayOpen": 288.89,
    "dayHigh": 293.87,
    "dayLow": 288.24,
-   "lastBarET": "1:00 PM",
+   "lastBarET": "1:10 PM",
    "edges": {
     "vwap": {
      "status": "pass",
@@ -4203,16 +4086,16 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.79x (needs 1.2x), P/C vol 0.53",
+     "value": "RVOL 0.78x (needs 1.2x), P/C vol 0.53",
      "detail": "",
-     "rvol": 0.79,
+     "rvol": 0.78,
      "pcVolumeRatio": 0.53
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 1,
@@ -4240,7 +4123,7 @@
    "dayOpen": 140.03,
    "dayHigh": 143.57,
    "dayLow": 139.88,
-   "lastBarET": "1:30 PM",
+   "lastBarET": "2:30 PM",
    "edges": {
     "vwap": {
      "status": "pass",
@@ -4280,16 +4163,94 @@
     "volume": {
      "status": "pass",
      "side": "long",
-     "value": "RVOL 1.42x, P/C vol 0.40 (calls lead)",
+     "value": "RVOL 1.30x, P/C vol 0.40 (calls lead)",
      "detail": "",
-     "rvol": 1.42,
+     "rvol": 1.3,
      "pcVolumeRatio": 0.4
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
+    }
+   },
+   "longCount": 1,
+   "shortCount": 1,
+   "available": 5,
+   "score": 0,
+   "scoreMax": 5,
+   "technicalAgree": 0,
+   "agreeing": [],
+   "lean": "none",
+   "verdict": "no-go",
+   "reasons": [
+    "No clear lean: long and short edges tie or none pass."
+   ],
+   "invalidation": null,
+   "expression": null
+  },
+  {
+   "ticker": "NET",
+   "exchange": "NYQ",
+   "webullUrl": "https://www.webull.com/quote/nyse-net",
+   "price": 396.92,
+   "changePct": 0.39,
+   "prevClose": 395.37,
+   "dayOpen": 394.93,
+   "dayHigh": 400.31,
+   "dayLow": 393.5,
+   "lastBarET": "2:25 PM",
+   "edges": {
+    "vwap": {
+     "status": "fail",
+     "side": null,
+     "value": "0.05% below VWAP 397.11, sitting on VWAP",
+     "detail": "8 VWAP crosses today",
+     "vwap": 397.11,
+     "pct": -0.05
+    },
+    "level": {
+     "status": "pass",
+     "side": "long",
+     "value": "Above PDH 395.99, holding",
+     "detail": "PDH 395.99 \u00b7 PDL 383.78 \u00b7 PMH 398.00 \u00b7 PML 393.00 \u00b7 OR high 398.50 \u00b7 OR low 393.50",
+     "level": 395.99,
+     "levels": {
+      "PDH": 395.99,
+      "PDL": 383.78,
+      "PMH": 398.0,
+      "PML": 393.0,
+      "OR high": 398.5,
+      "OR low": 393.5
+     }
+    },
+    "sweep": {
+     "status": "fail",
+     "side": null,
+     "value": "No sweep and reclaim/reject in the last 60 min",
+     "detail": ""
+    },
+    "rs": {
+     "status": "pass",
+     "side": "short",
+     "value": "-0.40 pp vs SPY (+0.39% vs SPY +0.79%)",
+     "detail": "",
+     "pp": -0.4
+    },
+    "volume": {
+     "status": "fail",
+     "side": null,
+     "value": "RVOL 0.70x (needs 1.2x), P/C vol 0.78",
+     "detail": "",
+     "rvol": 0.7,
+     "pcVolumeRatio": 0.78
+    },
+    "time": {
+     "status": "fail",
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 1,
@@ -4317,7 +4278,7 @@
    "dayOpen": 274.83,
    "dayHigh": 275.58,
    "dayLow": 273.0,
-   "lastBarET": "1:30 PM",
+   "lastBarET": "2:25 PM",
    "edges": {
     "vwap": {
      "status": "fail",
@@ -4328,10 +4289,11 @@
      "pct": 0.03
     },
     "level": {
-     "status": "fail",
-     "side": null,
-     "value": "broke PMH but fell back; broke PML, OR low but bounced back",
+     "status": "pass",
+     "side": "long",
+     "value": "Above PDH 273.50, holding",
      "detail": "PDH 273.50 \u00b7 PDL 270.01 \u00b7 PMH 275.20 \u00b7 PML 274.12 \u00b7 OR high 275.58 \u00b7 OR low 274.15",
+     "level": 273.5,
      "levels": {
       "PDH": 273.5,
       "PDL": 270.01,
@@ -4342,12 +4304,10 @@
      }
     },
     "sweep": {
-     "status": "pass",
-     "side": "long",
-     "value": "Swept PML 274.12 down to 274.00 at 12:55, reclaimed",
-     "detail": "Bullish sweep: stops below the level were run, then price closed back above.",
-     "extreme": 274.0,
-     "level": 274.12
+     "status": "fail",
+     "side": null,
+     "value": "No sweep and reclaim/reject in the last 60 min",
+     "detail": ""
     },
     "rs": {
      "status": "pass",
@@ -4359,16 +4319,16 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.69x (needs 1.2x), P/C vol 0.36",
+     "value": "RVOL 0.62x (needs 1.2x), P/C vol 0.36",
      "detail": "",
-     "rvol": 0.69,
+     "rvol": 0.62,
      "pcVolumeRatio": 0.36
     },
     "time": {
      "status": "fail",
-     "window": "midday",
-     "value": "Midday chop (11:30-2:00)",
-     "detail": "Midday tends to chop; GO setups are downgraded to WAIT."
+     "window": "early_afternoon",
+     "value": "Early afternoon (2:00-3:00)",
+     "detail": "Before the closing hour; not a peak window."
     }
    },
    "longCount": 1,
@@ -4388,6 +4348,6 @@
   }
  ],
  "errors": [],
- "buildSeconds": 1.6,
+ "buildSeconds": 1.7,
  "disclaimer": "Informational and paper only. Not financial advice. No orders are placed."
 }
