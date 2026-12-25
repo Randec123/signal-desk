@@ -1,6 +1,6 @@
 {
- "asOfET": "7:28 PM ET, Dec 24, 2026",
- "asOfISO": "2026-12-24T19:28:21-05:00",
+ "asOfET": "8:30 PM ET, Dec 24, 2026",
+ "asOfISO": "2026-12-24T20:30:07-05:00",
  "sessionDate": "2026-12-24",
  "phase": "afterhours",
  "sessionLabel": "after hours (showing today's session)",
@@ -16,7 +16,7 @@
   "chg": 0.6916831247899102
  },
  "universe": "Webull watchlist \"Options\" (/workspace/recap/watchlists.json)",
- "optionsFlowAsOfET": "Dec 24, 2026 7:26 PM ET",
+ "optionsFlowAsOfET": "Dec 24, 2026 8:28 PM ET",
  "source": "Yahoo Finance chart API (5-minute bars incl. pre/post, daily bars); options lean from data/options-flow.json (Yahoo chains via yfinance). Quotes may be delayed.",
  "rules": {
   "vwap": "Pass when price is at least 0.05% above (long) or below (short) the regular-session VWAP and the last 3 completed 5-min bars closed on that side.",
@@ -1786,7 +1786,7 @@
    "dayOpen": 95.68,
    "dayHigh": 96.71,
    "dayLow": 95.02,
-   "lastBarET": "3:25 PM",
+   "lastBarET": "3:29 PM",
    "edges": {
     "vwap": {
      "status": "pass",
@@ -1828,9 +1828,9 @@
     "volume": {
      "status": "fail",
      "side": null,
-     "value": "RVOL 0.52x (needs 1.2x), P/C vol 0.55",
+     "value": "RVOL 0.51x (needs 1.2x), P/C vol 0.55",
      "detail": "",
-     "rvol": 0.52,
+     "rvol": 0.51,
      "pcVolumeRatio": 0.55
     },
     "time": {
@@ -1861,6 +1861,93 @@
     "price": 95.91,
     "basis": "sweep extreme",
     "distancePct": 0.22
+   },
+   "expression": "Puts or put debit spread (defined risk; no naked short options)"
+  },
+  {
+   "ticker": "OKTA",
+   "exchange": "NMS",
+   "webullUrl": "https://www.webull.com/quote/nasdaq-okta",
+   "price": 230.56,
+   "changePct": -0.22,
+   "prevClose": 231.07,
+   "dayOpen": 231.55,
+   "dayHigh": 233.82,
+   "dayLow": 229.43,
+   "lastBarET": "3:10 PM",
+   "edges": {
+    "vwap": {
+     "status": "pass",
+     "side": "short",
+     "value": "0.31% below VWAP 231.28, held last 3 bars",
+     "detail": "5 VWAP crosses today",
+     "vwap": 231.28,
+     "pct": -0.31
+    },
+    "level": {
+     "status": "pass",
+     "side": "short",
+     "value": "Below PML 231.00, OR low 230.63, holding",
+     "detail": "PDH 232.00 \u00b7 PDL 225.46 \u00b7 PMH 233.00 \u00b7 PML 231.00 \u00b7 OR high 233.65 \u00b7 OR low 230.63",
+     "level": 230.63,
+     "levels": {
+      "PDH": 232.0,
+      "PDL": 225.46,
+      "PMH": 233.0,
+      "PML": 231.0,
+      "OR high": 233.65,
+      "OR low": 230.63
+     }
+    },
+    "sweep": {
+     "status": "fail",
+     "side": null,
+     "value": "No sweep and reclaim/reject in the last 60 min",
+     "detail": ""
+    },
+    "rs": {
+     "status": "pass",
+     "side": "short",
+     "value": "-0.91 pp vs SPY (-0.22% vs SPY +0.69%)",
+     "detail": "",
+     "pp": -0.91
+    },
+    "volume": {
+     "status": "fail",
+     "side": null,
+     "value": "RVOL 0.66x (needs 1.2x), P/C vol 0.71",
+     "detail": "",
+     "rvol": 0.66,
+     "pcVolumeRatio": 0.71
+    },
+    "time": {
+     "status": "na",
+     "window": "afterhours",
+     "value": "after hours (showing today's session)",
+     "detail": "Regular session not open; checklist shows the last regular session, capped at WAIT."
+    }
+   },
+   "longCount": 0,
+   "shortCount": 3,
+   "available": 5,
+   "score": 3,
+   "scoreMax": 5,
+   "technicalAgree": 3,
+   "agreeing": [
+    "VWAP",
+    "Key level",
+    "RS vs SPY"
+   ],
+   "lean": "short",
+   "verdict": "wait",
+   "reasons": [
+    "3 technical setups agree short.",
+    "Outside the regular session."
+   ],
+   "invalidation": {
+    "price": 231.0,
+    "basis": "PML",
+    "distancePct": 0.19
    },
    "expression": "Puts or put debit spread (defined risk; no naked short options)"
   },
@@ -3483,90 +3570,6 @@
     "price": 275.2,
     "basis": "PMH",
     "distancePct": 0.49
-   },
-   "expression": "Puts or put debit spread (defined risk; no naked short options)"
-  },
-  {
-   "ticker": "OKTA",
-   "exchange": "NMS",
-   "webullUrl": "https://www.webull.com/quote/nasdaq-okta",
-   "price": 230.56,
-   "changePct": -0.22,
-   "prevClose": 231.07,
-   "dayOpen": 231.55,
-   "dayHigh": 233.82,
-   "dayLow": 229.43,
-   "lastBarET": "3:10 PM",
-   "edges": {
-    "vwap": {
-     "status": "pass",
-     "side": "short",
-     "value": "0.31% below VWAP 231.28, held last 3 bars",
-     "detail": "5 VWAP crosses today",
-     "vwap": 231.28,
-     "pct": -0.31
-    },
-    "level": {
-     "status": "fail",
-     "side": null,
-     "value": "broke PDH, PMH, OR high but fell back",
-     "detail": "PDH 232.00 \u00b7 PDL 225.46 \u00b7 PMH 233.00 \u00b7 PML 231.00 \u00b7 OR high 233.65 \u00b7 OR low 230.63",
-     "levels": {
-      "PDH": 232.0,
-      "PDL": 225.46,
-      "PMH": 233.0,
-      "PML": 231.0,
-      "OR high": 233.65,
-      "OR low": 230.63
-     }
-    },
-    "sweep": {
-     "status": "fail",
-     "side": null,
-     "value": "No sweep and reclaim/reject in the last 60 min",
-     "detail": ""
-    },
-    "rs": {
-     "status": "pass",
-     "side": "short",
-     "value": "-0.91 pp vs SPY (-0.22% vs SPY +0.69%)",
-     "detail": "",
-     "pp": -0.91
-    },
-    "volume": {
-     "status": "fail",
-     "side": null,
-     "value": "RVOL 0.66x (needs 1.2x), P/C vol 0.71",
-     "detail": "",
-     "rvol": 0.66,
-     "pcVolumeRatio": 0.71
-    },
-    "time": {
-     "status": "na",
-     "window": "afterhours",
-     "value": "after hours (showing today's session)",
-     "detail": "Regular session not open; checklist shows the last regular session, capped at WAIT."
-    }
-   },
-   "longCount": 0,
-   "shortCount": 2,
-   "available": 5,
-   "score": 2,
-   "scoreMax": 5,
-   "technicalAgree": 2,
-   "agreeing": [
-    "VWAP",
-    "RS vs SPY"
-   ],
-   "lean": "short",
-   "verdict": "wait",
-   "reasons": [
-    "Only 2 technical setups agree short; GO prefers 3."
-   ],
-   "invalidation": {
-    "price": 231.0,
-    "basis": "PML",
-    "distancePct": 0.19
    },
    "expression": "Puts or put debit spread (defined risk; no naked short options)"
   },
