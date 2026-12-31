@@ -1,6 +1,6 @@
 {
- "asOfET": "9:26 PM ET, Dec 30, 2026",
- "asOfISO": "2026-12-30T21:26:05-05:00",
+ "asOfET": "10:17 PM ET, Dec 30, 2026",
+ "asOfISO": "2026-12-30T22:17:43-05:00",
  "sessionDate": "2026-12-30",
  "phase": "afterhours",
  "sessionLabel": "after hours (showing today's session)",
@@ -16,7 +16,7 @@
   "chg": -0.9045640869538074
  },
  "universe": "Webull watchlist \"Options\" (/workspace/recap/watchlists.json)",
- "optionsFlowAsOfET": "Dec 30, 2026 9:24 PM ET",
+ "optionsFlowAsOfET": "Dec 30, 2026 10:16 PM ET",
  "source": "Yahoo Finance chart API (5-minute bars incl. pre/post, daily bars); options lean from data/options-flow.json (Yahoo chains via yfinance). Quotes may be delayed.",
  "rules": {
   "vwap": "Pass when price is at least 0.05% above (long) or below (short) the regular-session VWAP and the last 3 completed 5-min bars closed on that side.",
@@ -1184,12 +1184,12 @@
    "lastBarET": "3:55 PM",
    "edges": {
     "vwap": {
-     "status": "fail",
-     "side": null,
-     "value": "0.08% below VWAP 88.25, not holding",
-     "detail": "7 VWAP crosses today",
-     "vwap": 88.25,
-     "pct": -0.08
+     "status": "pass",
+     "side": "short",
+     "value": "1.17% below VWAP 89.23, held last 3 bars",
+     "detail": "3 VWAP crosses today",
+     "vwap": 89.23,
+     "pct": -1.17
     },
     "level": {
      "status": "pass",
@@ -1220,11 +1220,11 @@
      "pp": -2.31
     },
     "volume": {
-     "status": "pass",
-     "side": "short",
-     "value": "RVOL 2.88x, P/C vol 1.48 (puts lead)",
+     "status": "fail",
+     "side": null,
+     "value": "RVOL 1.11x (needs 1.2x), P/C vol 1.48",
      "detail": "",
-     "rvol": 2.88,
+     "rvol": 1.11,
      "pcVolumeRatio": 1.48
     },
     "time": {
@@ -1239,21 +1239,22 @@
    "available": 5,
    "score": 3,
    "scoreMax": 5,
-   "technicalAgree": 2,
+   "technicalAgree": 3,
    "agreeing": [
+    "VWAP",
     "Key level",
-    "RS vs SPY",
-    "Volume/flow"
+    "RS vs SPY"
    ],
    "lean": "short",
    "verdict": "wait",
    "reasons": [
-    "Only 2 technical setups agree short; GO prefers 3."
+    "3 technical setups agree short.",
+    "Outside the regular session."
    ],
    "invalidation": {
-    "price": 89.33,
-    "basis": "broken level",
-    "distancePct": 1.3
+    "price": 89.23,
+    "basis": "VWAP",
+    "distancePct": 1.19
    },
    "expression": "Puts or put debit spread (defined risk; no naked short options)"
   },
@@ -1445,10 +1446,10 @@
     "vwap": {
      "status": "pass",
      "side": "short",
-     "value": "0.16% below VWAP 136.80, held last 3 bars",
-     "detail": "5 VWAP crosses today",
-     "vwap": 136.8,
-     "pct": -0.16
+     "value": "0.43% below VWAP 137.16, held last 3 bars",
+     "detail": "3 VWAP crosses today",
+     "vwap": 137.16,
+     "pct": -0.43
     },
     "level": {
      "status": "pass",
@@ -1479,11 +1480,11 @@
      "pp": -1.62
     },
     "volume": {
-     "status": "pass",
-     "side": "long",
-     "value": "RVOL 2.46x, P/C vol 0.51 (calls lead)",
+     "status": "fail",
+     "side": null,
+     "value": "RVOL 0.91x (needs 1.2x), P/C vol 0.51",
      "detail": "",
-     "rvol": 2.46,
+     "rvol": 0.91,
      "pcVolumeRatio": 0.51
     },
     "time": {
@@ -1493,7 +1494,7 @@
      "detail": "Regular session not open; checklist shows the last regular session, capped at WAIT."
     }
    },
-   "longCount": 1,
+   "longCount": 0,
    "shortCount": 3,
    "available": 5,
    "score": 3,
@@ -2747,10 +2748,10 @@
     "vwap": {
      "status": "fail",
      "side": null,
-     "value": "0.14% below VWAP 278.65, not holding",
-     "detail": "3 VWAP crosses today",
-     "vwap": 278.65,
-     "pct": -0.14
+     "value": "0.07% below VWAP 278.45, not holding",
+     "detail": "5 VWAP crosses today",
+     "vwap": 278.45,
+     "pct": -0.07
     },
     "level": {
      "status": "pass",
@@ -2783,9 +2784,9 @@
     "volume": {
      "status": "pass",
      "side": "long",
-     "value": "RVOL 1.40x, P/C vol 0.64 (calls lead)",
+     "value": "RVOL 1.24x, P/C vol 0.64 (calls lead)",
      "detail": "",
-     "rvol": 1.4,
+     "rvol": 1.24,
      "pcVolumeRatio": 0.64
     },
     "time": {
@@ -4414,6 +4415,6 @@
   }
  ],
  "errors": [],
- "buildSeconds": 1.6,
+ "buildSeconds": 1.5,
  "disclaimer": "Informational and paper only. Not financial advice. No orders are placed."
 }
